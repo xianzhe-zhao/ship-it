@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""check_text.py — v5.1.0 文本质量闸门（C1–C4）：行数、禁词、重复标题、矛盾计数、互引、边界语。
+"""check_text.py — v5.1.0 文本质量闸门（C1–C4）：行数、禁词、重复标题、矛盾计数、边界语。
 
 用法：
     python ship-it/scripts/check_text.py [--root .] [--git-push PATH] [--retro PATH] [--json]
     python ship-it/scripts/check_text.py --allow-missing-git-push   # CI 无全局 skill 时跳过该文件
 
 检查对象：
-    ship-it/SKILL.md                          <= 350 行
-    git-push-firewall/SKILL.md                <= 60 行（默认 $HOME/.dsh/skills/git-push-firewall/SKILL.md）
+    ship-it/SKILL.md                          <= 400 行
+    gitpush/SKILL.md                <= 60 行（默认 $HOME/.dsh/skills/gitpush/SKILL.md）
     docs/reviews/2026-11-19-retrospective.md  <= 150 行
 退出码：0 = PASS；1 = FAIL。
 """
@@ -29,7 +29,7 @@ if hasattr(sys.stdout, "reconfigure"):
     except Exception:
         pass
 
-DEFAULT_GIT_PUSH = Path.home() / ".dsh" / "skills" / "git-push-firewall" / "SKILL.md"
+DEFAULT_GIT_PUSH = Path.home() / ".dsh" / "skills" / "gitpush" / "SKILL.md"
 
 
 def is_inside(path, root):
@@ -48,7 +48,7 @@ def resolve_inside(raw, root):
     real = Path(os.path.realpath(str(path)))
     return real if is_inside(real, root) else None
 DEFAULT_RETRO = "docs/reviews/2026-11-19-retrospective.md"
-LIMITS = {"ship-it/SKILL.md": 360, "git-push-firewall/SKILL.md": 60, "retrospective": 150}
+LIMITS = {"ship-it/SKILL.md": 400, "gitpush/SKILL.md": 60, "retrospective": 150}
 FALLBACK_BANNED = ["尽量", "适当", "必要时", "原则上", "一般来说", "视情况", "酌情", "看情况", "最好"]
 BOUNDARY_SHIP = ["上传工具", "PR 仅在验收后", "合并仅用户"]
 BOUNDARY_GIT_PUSH = ["不由此 skill 决定"]
@@ -243,7 +243,7 @@ def main(argv=None):
         git_push = resolve_inside(args.git_push, root)
         if git_push is None:
             errors.append("--git-push 越出仓库根（C4）：%s（root=%s）" % (args.git_push, root))
-            git_push = root / "git-push-firewall" / "SKILL.md"
+            git_push = root / "gitpush" / "SKILL.md"
     else:
         git_push = Path(os.path.realpath(str(DEFAULT_GIT_PUSH)))
 
@@ -257,36 +257,32 @@ def main(argv=None):
     else:
         texts["retrospective"] = read_text(retro)
     if git_push.is_file():
-        texts["git-push-firewall/SKILL.md"] = read_text(git_push)
+        texts["gitpush/SKILL.md"] = read_text(git_push)
     elif args.allow_missing_git_push:
-        warnings.append("git-push-firewall/SKILL.md 不存在，按 --allow-missing-git-push 跳过：%s" % git_push)
+        warnings.append("gitpush/SKILL.md 不存在，按 --allow-missing-git-push 跳过：%s" % git_push)
     else:
         errors.append("缺文件：%s（CI 无全局 skill 时加 --allow-missing-git-push）" % git_push)
 
     if "ship-it/SKILL.md" in texts:
         check_file("ship-it/SKILL.md", ship, texts["ship-it/SKILL.md"], LIMITS["ship-it/SKILL.md"], banned, errors, warnings)
-    if "git-push-firewall/SKILL.md" in texts:
-        check_file("git-push-firewall/SKILL.md", git_push, texts["git-push-firewall/SKILL.md"],
-                   LIMITS["git-push-firewall/SKILL.md"], banned, errors, warnings)
+    if "gitpush/SKILL.md" in texts:
+        check_file("gitpush/SKILL.md", git_push, texts["gitpush/SKILL.md"],
+                   LIMITS["gitpush/SKILL.md"], banned, errors, warnings)
     if "retrospective" in texts:
         check_file("docs/reviews/2026-11-19-retrospective.md", retro, texts["retrospective"],
                    LIMITS["retrospective"], banned, errors, warnings)
 
     ship_text = texts.get("ship-it/SKILL.md", "")
-    git_text = texts.get("git-push-firewall/SKILL.md", "")
-    if "git-push-firewall" in ship_text:
-        errors.append("ship-it/SKILL.md 引用了 git-push-firewall（两 skill 互不引用）")
-    if "ship-it" in git_text:
-        errors.append("git-push-firewall/SKILL.md 引用了 ship-it（两 skill 互不引用）")
+    git_text = texts.get("gitpush/SKILL.md", "")
     for phrase in BOUNDARY_SHIP:
         if phrase not in ship_text:
             errors.append("ship-it/SKILL.md 缺少边界语：%s" % phrase)
     for phrase in BOUNDARY_GIT_PUSH:
         if git_text and phrase not in git_text:
-            errors.append("git-push-firewall/SKILL.md 缺少边界语：%s" % phrase)
+            errors.append("gitpush/SKILL.md 缺少边界语：%s" % phrase)
     for phrase in GIT_PUSH_AUTH:
         if phrase in git_text:
-            errors.append("git-push-firewall/SKILL.md 含 PR/合并授权语：%s" % phrase)
+            errors.append("gitpush/SKILL.md 含 PR/合并授权语：%s" % phrase)
     check_contradictions(ship_text, errors)
     check_doc_quality(texts, errors, warnings, skip_term_divergence=args.skip_term_divergence)
 

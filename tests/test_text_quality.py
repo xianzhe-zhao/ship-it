@@ -3,7 +3,7 @@
 """v4.7.1 文本质量契约测试（C1–C5 / A1–A4）。
 
 契约：docs/specs/2026-11-20-skill-concision.md
-覆盖：git-push-firewall 传输边界、ship-it 远端写边界、check_text 的行数/禁词/互引/
+覆盖：gitpush 传输边界、ship-it 远端写边界、check_text 的行数/禁词/互引/
       复盘 150 行、PR/合并授权语、重复标题、矛盾计数、必含短语。
 """
 
@@ -23,8 +23,8 @@ SKILL = ROOT / "ship-it" / "SKILL.md"
 RETRO = ROOT / "docs" / "reviews" / "2026-11-19-retrospective.md"
 REAL_SPEC = ROOT / "ship-it" / "docs" / "specs" / "2026-11-20-skill-concision.md"
 REAL_SPEC_472 = ROOT / "ship-it" / "docs" / "specs" / "2026-11-21-v4.7.2-fixes.md"
-GPF = Path.home() / ".dsh" / "skills" / "git-push-firewall" / "SKILL.md"
-GPF_SCRIPT = Path.home() / ".dsh" / "skills" / "git-push-firewall" / "push-via-api.js"
+GPF = Path.home() / ".dsh" / "skills" / "gitpush" / "SKILL.md"
+GPF_SCRIPT = Path.home() / ".dsh" / "skills" / "gitpush" / "push-via-api.js"
 
 BANNED = ["尽量", "适当", "必要时", "原则上", "一般来说", "视情况", "酌情", "看情况", "最好"]
 SHIP_REQUIRED = ["上传工具", "PR 仅在验收后", "合并仅用户"]
@@ -45,7 +45,7 @@ SHIP_BASE = (
 )
 
 GPF_BASE = (
-    "# git-push-firewall\n"
+    "# gitpush\n"
     "\n"
     "只提供上传方法；可传任意分支（含 main）；具体合到哪个分支、是否 PR、是否合并，不由此 skill 决定；按原计划执行。\n"
     "\n"
@@ -111,14 +111,13 @@ class TextQualityTest(unittest.TestCase):
             label + "：期望非零退出，实际 0\nSTDOUT:\n" + (result.stdout or ""),
         )
 
-    # C1 git-push-firewall 传输边界
-    @unittest.skipUnless(GPF.is_file(), "需要 git-push-firewall skill（CI 环境无全局 skill 时跳过）")
+    # C1 gitpush 传输边界
+    @unittest.skipUnless(GPF.is_file(), "需要 gitpush skill（CI 环境无全局 skill 时跳过）")
     def test_c1_transport_boundary(self) -> None:
-        self.assertTrue(GPF.is_file(), "缺少 git-push-firewall/SKILL.md：" + str(GPF))
+        self.assertTrue(GPF.is_file(), "缺少 gitpush/SKILL.md：" + str(GPF))
         self.assertTrue(GPF_SCRIPT.is_file(), "缺少 push-via-api.js：" + str(GPF_SCRIPT))
         text = GPF.read_text(encoding="utf-8")
         self.assertIn("不由此 skill 决定", text, "C1：必须写明目的地/PR/合并不由该 skill 决定")
-        self.assertNotIn("ship-it", text, "C1：git-push-firewall 不得引用 ship-it")
         self.assertNotIn("可创建 PR", text, "C1：不得出现 PR 授权语")
         self.assertNotIn("可合并", text, "C1：不得出现合并授权语")
         self.assertLessEqual(len(text.splitlines()), 60, "C1：SKILL.md 不得超过 60 行")
@@ -133,27 +132,24 @@ class TextQualityTest(unittest.TestCase):
         text = SKILL.read_text(encoding="utf-8")
         for phrase in SHIP_REQUIRED:
             self.assertIn(phrase, text, "C2：ship-it/SKILL.md 缺 " + phrase)
-        self.assertNotIn("git-push-firewall", text, "C2：ship-it 不得点名 git-push-firewall")
-        self.assertLessEqual(len(text.splitlines()), 360, "C2：ship-it/SKILL.md 不得超过 360 行")
+        self.assertLessEqual(len(text.splitlines()), 400, "C2：ship-it/SKILL.md 不得超过 400 行")
         step7 = text[text.find("Step 7"):]
         self.assertIn("读", step7, "C2：Step 7 必须要求远端写前读上传工具")
         self.assertIn("分支", step7, "C2：Step 7 必须要求确认目标分支")
 
     # C3 文本质量（真实文件）
-    @unittest.skipUnless(GPF.is_file(), "需要 git-push-firewall skill（CI 环境无全局 skill 时跳过）")
+    @unittest.skipUnless(GPF.is_file(), "需要 gitpush skill（CI 环境无全局 skill 时跳过）")
     def test_c3_text_quality(self) -> None:
         ship = SKILL.read_text(encoding="utf-8")
         gpf = GPF.read_text(encoding="utf-8")
         retro = RETRO.read_text(encoding="utf-8")
-        self.assertLessEqual(len(ship.splitlines()), 360, "C3：ship-it ≤360 行")
-        self.assertLessEqual(len(gpf.splitlines()), 60, "C3：git-push-firewall ≤60 行")
+        self.assertLessEqual(len(ship.splitlines()), 400, "C3：ship-it ≤400 行")
+        self.assertLessEqual(len(gpf.splitlines()), 60, "C3：gitpush ≤60 行")
         self.assertLessEqual(len(retro.splitlines()), 150, "C3：复盘文件 ≤150 行")
-        for name, text in (("ship-it", ship), ("git-push-firewall", gpf), ("retro", retro)):
+        for name, text in (("ship-it", ship), ("gitpush", gpf), ("retro", retro)):
             for word in BANNED:
                 with self.subTest(file=name, word=word):
                     self.assertNotIn(word, text, name + " 含禁词：" + word)
-        self.assertNotIn("git-push-firewall", ship, "C3：两 skill 不得互引")
-        self.assertNotIn("ship-it", gpf, "C3：两 skill 不得互引")
         for rel in ("ship-it/SKILL.md", "README.md", "ship-it/references/spec-template.md"):
             self.assertNotIn("尽早", (ROOT / rel).read_text(encoding="utf-8"), rel + " 不得写“尽早”")
 
@@ -163,8 +159,8 @@ class TextQualityTest(unittest.TestCase):
         self.assert_pass(real, "C4：真实仓库 check_text 应 PASS")
         self.assert_pass(check_fixture(), "C4：基线 fixture 应 PASS")
 
-        self.assert_pass(check_fixture(ship=pad_lines(SHIP_BASE, 360)), "C4：ship-it 360 行应 PASS")
-        self.assert_fail(check_fixture(ship=pad_lines(SHIP_BASE, 361)), "C4：ship-it 361 行应 FAIL")
+        self.assert_pass(check_fixture(ship=pad_lines(SHIP_BASE, 400)), "C4：ship-it 400 行应 PASS")
+        self.assert_fail(check_fixture(ship=pad_lines(SHIP_BASE, 401)), "C4：ship-it 401 行应 FAIL")
         self.assert_pass(check_fixture(gpf=pad_lines(GPF_BASE, 60)), "C4：git-push 60 行应 PASS")
         self.assert_fail(check_fixture(gpf=pad_lines(GPF_BASE, 61)), "C4：git-push 61 行应 FAIL")
         self.assert_pass(check_fixture(retro=pad_lines(RETRO_BASE, 150)), "C4：复盘 150 行应 PASS")
@@ -177,10 +173,6 @@ class TextQualityTest(unittest.TestCase):
                 self.assert_fail(check_fixture(gpf=GPF_BASE + "\n- " + word + "处理。\n"),
                                  "C4：git-push 禁词应 FAIL：" + word)
 
-        self.assert_fail(check_fixture(ship=SHIP_BASE + "\n见 git-push-firewall。\n"),
-                         "C4：ship-it 互引应 FAIL")
-        self.assert_fail(check_fixture(gpf=GPF_BASE + "\n见 ship-it。\n"),
-                         "C4：git-push 互引应 FAIL")
         self.assert_fail(check_fixture(gpf=GPF_BASE + "\n- 可创建 PR。\n"), "C4：PR 授权语应 FAIL")
         self.assert_fail(check_fixture(gpf=GPF_BASE + "\n- 可合并。\n"), "C4：合并授权语应 FAIL")
         for phrase in SHIP_REQUIRED:

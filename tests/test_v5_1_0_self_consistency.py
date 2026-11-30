@@ -10,7 +10,7 @@
   - C4 不传 --spec 时 check_docs 选文件名版本号最高（v5.1.0）
   - C5 无版本号时空目录降级日期+mtime+warning（不崩溃）
   - C6 check_text.py docstring 与 argparse 版本一致（5.1.0）
-  - C7 SKILL.md 行数 ≤350
+  - C7 SKILL.md 行数 ≤400
   - C8 附录关键词清单全部可在 SKILL.md grep 到（关键词清单运行时从 spec 附录解析）
   - C9 check_text / check_docs(+--spec) 退出码 0
   - C10 两份 CHANGELOG 顶部有 5.1.0 条目
@@ -260,11 +260,11 @@ def test_c6_checktext_version_unified():
 # C7
 # ---------------------------------------------------------------------------
 
-def test_c7_skill_md_under_350():
-    """C7：SKILL.md 行数 ≤350（python splitlines）。"""
+def test_c7_skill_md_under_400():
+    """C7：SKILL.md 行数 ≤400（python splitlines）。"""
     text = _read(SKILL_MD)
     n = len(text.splitlines())
-    assert n <= 350, f"SKILL.md 行数 {n} > 350"
+    assert n <= 400, f"SKILL.md 行数 {n} > 400"
 
 
 # ---------------------------------------------------------------------------

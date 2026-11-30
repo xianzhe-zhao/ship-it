@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>2026-11-28 改名+行数上限+删互引+清死引用 — 方案分析决策树</title>
+<style>
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;max-width:900px;margin:40px auto;padding:0 20px;color:#222;line-height:1.7}
+h1{border-bottom:2px solid #333;padding-bottom:8px}
+h2{margin-top:32px;border-left:4px solid #2563eb;padding-left:10px}
+.decision{background:#f0f7ff;border:1px solid #bcd;border-radius:6px;padding:14px 18px;margin:12px 0}
+.decision .chosen{color:#16a34a;font-weight:bold}
+.option{margin:6px 0;padding:6px 10px;border-radius:4px}
+.option.recommended{background:#fef9c3;border-left:3px solid #ca8a04}
+.option.chosen{background:#dcfce7;border-left:3px solid #16a34a}
+.option .tag{font-size:12px;color:#666;margin-left:8px}
+.reason{color:#555;font-size:14px;margin-top:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #ccc;padding:8px;text-align:left}
+th{background:#f5f5f5}
+.code{background:#f4f4f4;padding:2px 6px;border-radius:3px;font-family:Consolas,monospace;font-size:13px}
+.impact{background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:12px;margin:12px 0}
+.impact h3{margin-top:0;color:#c2410c}
+</style>
+</head>
+<body>
+
+<h1>2026-11-28 改名 + 行数上限提升 + 删除互引校验 + 清理死引用 — 方案分析</h1>
+
+<p><strong>背景</strong>:v5.3.0 拉取后扫描暴露 3 个测试失败。本分析对四项联动的关键决策做决策树展开,供 spec 签约前确认。</p>
+
+<h2>R1:四项关键决策(一次性提问)</h2>
+
+<div class="decision">
+<strong>决策 1:git-push-firewall → gitpush 改名范围</strong>
+<div class="option recommended chosen">✅ 只改活代码+测试,历史 spec/reviews 不动<span class="tag">(推荐·已选)</span>
+<div class="reason">仓库内 48 处引用 git-push-firewall,横跨 check_text.py/test_text_quality.py/test_process_gates.py/历史 spec/reviews。只改活代码改动面可控,历史档案忠实记录当时事实。</div>
+</div>
+<div class="option">全仓 48 处一刀切全改<span class="tag">(未选)</span>
+<div class="reason">会让历史档案失去"当时叫 git-push-firewall"的时间真实性,改动面最大。</div>
+</div>
+<div class="option">只改 check_text.py 一处<span class="tag">(未选)</span>
+<div class="reason">测试与脚本口径分裂,test_text_quality 仍找旧名,治标不治本。</div>
+</div>
+</div>
+
+<div class="decision">
+<strong>决策 2:SKILL.md 行数上限目标</strong>
+<div class="option recommended chosen">✅ 统一提到 400,两处都对齐<span class="tag">(推荐·已选)</span>
+<div class="reason">check_text.py LIMITS=360 与 test_c7 断言=350 本就不一致。统一到 400 既满足用户诉求,又消除口径分裂。当前 355 行即在 400 以内。</div>
+</div>
+<div class="option">提到 400 但只改 test_c7,check_text 保持 360<span class="tag">(未选)</span>
+<div class="reason">口径仍分裂,不推荐。</div>
+</div>
+<div class="option">提到 380(折中)<span class="tag">(未选)</span>
+<div class="reason">缓冲较小,且仍需两处对齐,不如 400 直观。</div>
+</div>
+</div>
+
+<div class="decision">
+<strong>决策 3:互引校验去留</strong>
+<div class="option">保留规则+字符串跟名<span class="tag">(初轮未选)</span>
+<div class="reason">互引校验逻辑不变,只把字符串 git-push-firewall→gitpush。改动面最小,保留 skill 隔离设计。</div>
+</div>
+<div class="option chosen">✅ 删除互引校验<span class="tag">(用户选·经二轮确认)</span>
+<div class="reason">用户在知悉连锁后果后坚持删除。gitpush 改名后 skill 隔离由目录隔离保证,互引校验视为冗余。</div>
+</div>
+</div>
+
+<div class="decision">
+<strong>决策 4:test_c8 死引用删法</strong>
+<div class="option recommended chosen">✅ 删除整个针对该 spec 的 subTest 块<span class="tag">(推荐·已选)</span>
+<div class="reason">test_c8 引用的历史 spec 已在 commit 1e3fca7 删除。删掉针对它的 legacy 校验块(2463-2470 行),保留其他历史 base 校验。最小改动,精准去除死引用。</div>
+</div>
+<div class="option">改为 skipTest<span class="tag">(未选)</span>
+<div class="reason">保留代码但永不再跑,不如直接删除干净。</div>
+</div>
+</div>
+
+<h2>R2:删除互引校验的连锁影响(二次确认)</h2>
+
+<div class="impact">
+<h3>⚠️ 删除互引校验的连锁影响(已向用户披露并获坚持)</h3>
+<table>
+<tr><th>影响项</th><th>具体内容</th><th>处置</th></tr>
+<tr><td>test_text_quality C1</td><td>第 121 行 <span class="code">assertNotIn("ship-it", text)</span></td><td>删除该断言</td></tr>
+<tr><td>test_text_quality C2</td><td>第 136 行 <span class="code">assertNotIn("git-push-firewall", text)</span></td><td>删除该断言</td></tr>
+<tr><td>test_text_quality C3</td><td>第 155-156 行两条互引断言</td><td>删除</td></tr>
+<tr><td>test_text_quality C4</td><td>第 180-183 行两条互引 FAIL 用例</td><td>删除</td></tr>
+<tr><td>历史 spec 2026-11-20</td><td>C1(传输边界含互引)/A1/A3(互引校验)条款</td><td>本 spec 显式声明废止,以本 spec 为准</td></tr>
+</table>
+<p><strong>性质</strong>:这是规则变更(拆除 skill 隔离安全栏),非简单字符串替换。<strong>用户答复</strong>:坚持删除互引校验(知悉后果)。</p>
+</div>
+
+<h2>决策树汇总</h2>
+<table>
+<tr><th>#</th><th>决策</th><th>选定</th><th>理由标记</th></tr>
+<tr><td>1</td><td>改名范围</td><td>只改活代码+测试</td><td>改动面可控·历史保真</td></tr>
+<tr><td>2</td><td>行数上限</td><td>统一 400 两处对齐</td><td>消除口径分裂·满足诉求</td></tr>
+<tr><td>3</td><td>互引校验</td><td>删除(规则变更)</td><td>用户决策·经二轮确认·知悉连锁</td></tr>
+<tr><td>4</td><td>test_c8 死引用</td><td>删除 subTest 块</td><td>精准去除·保留有效校验</td></tr>
+</table>
+
+<p><strong>结论</strong>:四项决策均已用户确认(决策 3 经二轮确认)。方案分析产出物即本文件,供 spec <span class="code">2026-11-28-rename-and-limit-bump.md</span> §1 引用。</p>
+
+</body>
+</html>
