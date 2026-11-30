@@ -1,5 +1,17 @@
 # Changelog — ship-it
 
+## 5.4.0（2026-11-28）
+
+**改名 + 行数上限提升 + 删除互引校验 + 清理死引用（minor）**：
+
+- C1 删除 test_c8 对已删历史 spec `2026-11-18-process-violation-retrospective-and-gates.md` 的死引用 subTest 块（该 spec 在 commit 1e3fca7 已删）。
+- C2 SKILL.md 行数上限统一提到 400（check_text.py LIMITS 360→400、test_c7 断言 350→400、test_text_quality 行数断言 360→400 三处对齐，消除既有口径分裂）。
+- C3 活代码与测试中 `git-push-firewall`→`gitpush` 改名（check_text.py / test_text_quality.py / test_process_gates.py，历史 spec/reviews 保留原名不追溯）。
+- C4 🔒 删除两 skill 互引校验（check_text.py 互引 error + test_text_quality C1/C2/C3/C4 互引断言与 FAIL 用例，规则变更经用户二轮确认，废止历史 spec 2026-11-20 的 C1/A1/A3 互引条款）。
+- C5 版本号 v5.4.0 三处同步。
+
+spec：`ship-it/docs/specs/2026-11-28-rename-and-limit-bump.md`。minor。
+
 ## 5.3.0（2026-11-27）
 
 **测试服务器分支策略（minor，含测试套件修复）**：C1 SKILL.md Step 7 新增「测试服务器分支策略」——有测试服务器（Step 2 查 runbook 判定：test/staging 分支、服务器地址、部署脚本）时先提 PR 到 `test`，测试通过后再提 PR 到 `main`，无则直接进 `main`；C2 Step 2 方案自审新增第 7 项与 `project-adaptation.md` 检查清单同步；C3/C4 方案分析与可视化修复报告产出物入契约。同步修复 PR #17 的 7 处测试不同步（路径对齐 `ship-it/docs/specs/`、版本动态读、run_suite FAIL 优先于 SKIP、local_check 编码兜底、check_docs raw docstring、测试残留清理）；check_text SKILL 行数上限 350→360。spec：`ship-it/docs/specs/2026-11-27-test-server-branch-strategy.md`。minor。

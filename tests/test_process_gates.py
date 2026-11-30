@@ -2460,14 +2460,6 @@ class ProcessGatesContractTest(unittest.TestCase):
             with self.subTest(base=base):
                 result = run_py(CHECK_SPEC, [spec_rel, "--stage", "spec", "--git-check", "--base", base], cwd=ROOT)
                 self.assert_pass(result, "C8/A8：历史 base " + base + " 应 PASS")
-        legacy = run_py(CHECK_SPEC, [
-            "ship-it/docs/specs/2026-11-18-process-violation-retrospective-and-gates.md",
-            "--stage", "spec", "--git-check", "--base", "d94613d", "--json",
-        ], cwd=ROOT)
-        legacy_data = json.loads(legacy.stdout)
-        self.assertEqual(legacy_data.get("mode"), "legacy", "C8：2026-11-18 提案必须走 legacy")
-        self.assertTrue(any("跳过 --git-check" in item for item in legacy_data.get("warnings", [])),
-                        "C8：legacy 必须跳过 --git-check")
 
     def test_c9_test_speed(self) -> None:
         """C9：四套 <5 分钟；@slow + --fast；报告有 run window/hash；不写死调用次数。"""
@@ -2724,7 +2716,7 @@ class ProcessGatesContractTest(unittest.TestCase):
                        "# ship-it\n\n- 远端写前读上传工具。\n- PR 仅在验收后创建。\n- 合并仅用户。\n")
             write_text(root / "docs" / "reviews" / "retro.md", "# 复盘\n\n- 一句能说清不写两句。\n")
             write_text(root / "gpf" / "SKILL.md",
-                       "# git-push-firewall\n\n不由此 skill 决定目的地/PR/合并。\n")
+                       "# gitpush\n\n不由此 skill 决定目的地/PR/合并。\n")
             write_text(root.parent / "outside.md", "# outside\n")
             try:
                 self.assert_pass(invoke_script(CHECK_TEXT, ["--root", ".", "--git-push", "gpf/SKILL.md",
