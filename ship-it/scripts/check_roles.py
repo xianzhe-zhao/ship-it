@@ -339,13 +339,16 @@ def check_patrol_v472(filename, text, spec, root, errors, warnings, c12_threshol
                 if stamp is not None and (heartbeat_at is None or stamp >= heartbeat_at):
                     if not any(pause_at <= stamp <= resume_at for pause_at, resume_at in pause_segments):
                         round_times.append(stamp)
+        # C12 轮间隔：识别"事件触发降级声明"（巡检间隔含"事件触发"），有声明则豁免 >60 秒检查（向后兼容）
+        interval_text = extract_field(text, "巡检间隔") or ""
+        event_trigger = "事件触发" in interval_text
         for index in range(1, len(round_times)):
             previous, current = round_times[index - 1], round_times[index]
             crosses_pause = any(previous < resume_at and current > pause_at for pause_at, resume_at in pause_segments)
             if crosses_pause:
                 continue
             gap = (current - previous).total_seconds()
-            if gap > 60:
+            if gap > 60 and not event_trigger:
                 errors.append("%s 第 %d 轮与第 %d 轮间隔 %d 秒 > 60 秒（C12）" % (
                     filename, index, index + 1, int(gap)))
 
