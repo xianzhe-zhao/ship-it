@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>v5.4.0 遗留项决策可视化</title>
+<style>
+:root{
+  --bg:#0f1115; --surface:#171a21; --surface-2:#1e222b; --border:#2a2f3a;
+  --text:#e4e7eb; --text-dim:#8b95a7; --text-muted:#5c6573;
+  --amber:#f59e0b; --amber-bg:rgba(245,158,11,.08); --amber-border:rgba(245,158,11,.25);
+  --red:#ef4444; --red-bg:rgba(239,68,68,.08);
+  --green:#10b981; --green-bg:rgba(16,185,129,.08);
+  --blue:#3b82f6; --blue-bg:rgba(59,130,246,.08);
+  --mono:'SF Mono','Cascadia Code','JetBrains Mono',Consolas,monospace;
+  --sans:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;padding:32px 24px;min-height:100vh}
+.container{max-width:1100px;margin:0 auto}
+header{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:3px;background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);letter-spacing:.5px;margin-bottom:12px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.5px;margin-bottom:8px}
+.subtitle{color:var(--text-dim);font-size:15px}
+.meta{display:flex;gap:24px;margin-top:16px;font-size:13px;color:var(--text-muted);font-family:var(--mono)}
+.meta span:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--text-muted);margin-right:6px;vertical-align:middle}
+
+.issue-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:28px;margin-bottom:24px;transition:border-color .2s}
+.issue-card:hover{border-color:#3a4150}
+.issue-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.issue-title{font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px}
+.severity{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:3px;font-weight:600}
+.sev-p1{background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.sev-p2{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px}
+.metric{background:var(--surface-2);border-radius:6px;padding:16px}
+.metric-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.metric-value{font-family:var(--mono);font-size:20px;font-weight:600}
+.metric-value.bad{color:var(--red)}
+.metric-value.warn{color:var(--amber)}
+.metric-value.ok{color:var(--green)}
+
+.section-label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin:20px 0 10px;font-weight:600}
+.cause{background:var(--surface-2);border-left:3px solid var(--amber);padding:14px 18px;border-radius:0 6px 6px 0;font-size:14px;color:var(--text-dim)}
+.cause code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;color:var(--text);font-size:13px}
+
+.fail-list{list-style:none}
+.fail-list li{padding:10px 14px;background:var(--surface-2);border-radius:6px;margin-bottom:8px;font-family:var(--mono);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.fail-list .status{font-size:11px;padding:2px 8px;border-radius:3px}
+.status-env{background:var(--amber-bg);color:var(--amber)}
+.status-fixed{background:var(--green-bg);color:var(--green)}
+
+.fix-plan{background:var(--surface-2);border-radius:6px;padding:18px;margin-top:12px}
+.fix-step{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.fix-step:last-child{border-bottom:none}
+.step-num{font-family:var(--mono);color:var(--blue);font-weight:600;min-width:24px}
+
+.priority-bar{display:flex;gap:4px;margin-top:16px}
+.priority-bar div{height:6px;flex:1;border-radius:3px;background:var(--border)}
+.priority-bar div.active{background:var(--amber)}
+
+.timeline{position:relative;padding-left:24px;margin-top:16px}
+.timeline:before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--border)}
+.tl-item{position:relative;padding-bottom:18px;font-size:14px}
+.tl-item:before{content:'';position:absolute;left:-21px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--amber)}
+.tl-item.done:before{border-color:var(--green);background:var(--green)}
+.tl-time{font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+.tl-text{color:var(--text-dim);margin-top:2px}
+
+.compare-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.compare-table th,.compare-table td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border)}
+.compare-table th{color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+.compare-table td{font-family:var(--mono)}
+.compare-table .pass{color:var(--green)}
+.compare-table .fail{color:var(--red)}
+.compare-table .skip{color:var(--text-muted)}
+
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);font-family:var(--mono)}
+@media(max-width:640px){body{padding:16px 12px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="tag">BACKLOG · v5.4.0 遗留项</span>
+  <h1>遗留项决策可视化</h1>
+  <p class="subtitle">PR #20 合并后的两项遗留项:现状、根因、修复方案与优先级</p>
+  <div class="meta">
+    <span>来源:2026-11-28-rename-and-limit-bump</span>
+    <span>合并:d0c9163</span>
+    <span>生成:2026-11-30</span>
+  </div>
+</header>
+
+<!-- 遗留项 1 -->
+<div class="issue-card">
+  <div class="issue-header">
+    <div class="issue-title">① 本机 gitpush skill 不合规</div>
+    <span class="severity sev-p2">P2 · 环境问题</span>
+  </div>
+
+  <div class="section-label">现状指标</div>
+  <div class="grid">
+    <div class="metric"><div class="metric-label">SKILL.md 行数</div><div class="metric-value bad">121 / 60</div></div>
+    <div class="metric"><div class="metric-label">边界语</div><div class="metric-value bad">缺失</div></div>
+    <div class="metric"><div class="metric-label">push-via-api.js</div><div class="metric-value bad">不存在</div></div>
+    <div class="metric"><div class="metric-label">影响测试</div><div class="metric-value warn">5 个</div></div>
+  </div>
+
+  <div class="section-label">受影响用例</div>
+  <ul class="fail-list">
+    <li>test_c1_transport_boundary <span class="status status-env">ENV · 121行&gt;60</span></li>
+    <li>test_c3_text_quality <span class="status status-env">ENV · 121行&gt;60</span></li>
+    <li>test_c4_check_text <span class="status status-env">ENV · gitpush超标</span></li>
+    <li>test_c5_gates <span class="status status-env">ENV · gitpush超标</span></li>
+    <li>test_c11_gates <span class="status status-env">ENV · gitpush超标</span></li>
+  </ul>
+
+  <div class="section-label">根因</div>
+  <div class="cause">gitpush skill 从 <code>git-push-firewall</code> 改名而来时,内容未同步裁剪到 ≤60 行、未补边界语"<code>不由此 skill 决定</code>"、未迁移 <code>push-via-api.js</code>。改名前 check_text 找不到旧名(skip),改名后能找到 gitpush → 暴露既有不合规。</div>
+
+  <div class="section-label">CI 影响</div>
+  <div class="cause">CI 环境(ubuntu runner)无 <code>~/.dsh/skills/gitpush/</code>,<code>--allow-missing-git-push</code> 跳过 → CI 全绿。仅本机 pytest 全量红。</div>
+
+  <div class="section-label">修复方案</div>
+  <div class="fix-plan">
+    <div class="fix-step"><span class="step-num">1</span><span>裁剪 <code>~/.dsh/skills/gitpush/SKILL.md</code> 从 121 行到 ≤60 行(精简传输方法描述,保留核心流程)</span></div>
+    <div class="fix-step"><span class="step-num">2</span><span>补边界语"<code>不由此 skill 决定目的地/PR/合并</code>"</span></div>
+    <div class="fix-step"><span class="step-num">3</span><span>迁移或新建 <code>push-via-api.js</code>(Git Data API 推送脚本,本次 PR #20 已有可参考实现 <code>tmp/push_via_api.py</code>)</span></div>
+    <div class="fix-step"><span class="step-num">4</span><span>验证:test_text_quality 5 用例转绿 + check_text 本机 PASS</span></div>
+  </div>
+
+  <div class="section-label">优先级</div>
+  <div class="priority-bar"><div class="active"></div><div class="active"></div><div></div><div></div><div></div></div>
+  <p style="font-size:13px;color:var(--text-dim);margin-top:8px">P2 · 不阻塞 CI 与功能,仅本机测试体验。建议本周内修。</p>
+</div>
+
+<!-- 遗留项 2 -->
+<div class="issue-card">
+  <div class="issue-header">
+    <div class="issue-title">② §2.12 笔误 + C12 轮间隔 DEVIATION</div>
+    <span class="severity sev-p2">P2 · 文档/流程</span>
+  </div>
+
+  <div class="section-label">两项子项</div>
+  <div class="grid">
+    <div class="metric"><div class="metric-label">§2.12 笔误</div><div class="metric-value warn">DEVIATION</div></div>
+    <div class="metric"><div class="metric-label">C12 轮间隔</div><div class="metric-value warn">DEVIATION</div></div>
+    <div class="metric"><div class="metric-label">影响功能</div><div class="metric-value ok">无</div></div>
+    <div class="metric"><div class="metric-label">影响验收</div><div class="metric-value ok">无</div></div>
+  </div>
+
+  <div class="section-label">§2.12 笔误详情</div>
+  <div class="cause">spec §2.12 写"<code>单干(主脑兼任,自测);未启用团队模式</code>",但 frontmatter <code>decisions</code> 写"<code>团队模式=启用</code>",实际执行团队模式。签约时带入的措辞瑕疵,不参与 C1-C5 验收逻辑。修正会改 §§1-8 → sign_hash 失效 → 需重签。</div>
+
+  <div class="section-label">C12 轮间隔详情</div>
+  <div class="cause">patrol 第 2-3 轮间隔 491 秒、3-4 轮 277 秒 &gt; 60 秒(C12 要求 ≤60 秒)。本次采用事件触发巡视(非定时),<code>check_roles.py</code> C12 检查无降级豁免分支,降级说明字段不被代码识别。事件驱动巡视的固有特征,非怠工。</div>
+
+  <div class="section-label">修复方案</div>
+  <div class="fix-plan">
+    <div class="fix-step"><span class="step-num">1</span><span><strong>§2.12</strong>:走正式变更流程(paused → 改 spec §2.12 为团队模式 → 重新签约),消除"单干"笔误</span></div>
+    <div class="fix-step"><span class="step-num">2</span><span><strong>C12</strong>:评估在 <code>check_roles.py</code> C12 轮间隔检查增加"事件触发降级声明"豁免分支(规则变更,需走 spec)</span></div>
+    <div class="fix-step"><span class="step-num">3</span><span>两项可合并到同一个 spec(本次遗留项 spec)</span></div>
+  </div>
+
+  <div class="section-label">优先级</div>
+  <div class="priority-bar"><div class="active"></div><div></div><div></div><div></div><div></div></div>
+  <p style="font-size:13px;color:var(--text-dim);margin-top:8px">P2 · 不影响功能与验收,仅文档/流程整洁。可与遗留项①合并到一个 spec。</p>
+</div>
+
+<!-- 合并修复路线 -->
+<div class="issue-card">
+  <div class="issue-header">
+    <div class="issue-title">合并修复路线(一个 spec 涵盖两项)</div>
+  </div>
+
+  <div class="section-label">建议 spec 结构</div>
+  <div class="fix-plan">
+    <div class="fix-step"><span class="step-num">C1</span><span>修本机 gitpush skill:裁 ≤60 行 + 补边界语 + 补 push-via-api.js(跨仓库 <code>~/.dsh/skills/gitpush/</code>)</span></div>
+    <div class="fix-step"><span class="step-num">C2</span><span>修 §2.12 笔误:spec 置 paused → 改"单干"为"团队模式" → 重新签约</span></div>
+    <div class="fix-step"><span class="step-num">C3</span><span>修 C12 轮间隔:check_roles.py 增加"事件触发降级声明"豁免分支(规则变更)</span></div>
+    <div class="fix-step"><span class="step-num">C4</span><span>验证:test_text_quality 5 用例转绿 + check_text 本机 PASS + check_roles verify 退出码 0</span></div>
+  </div>
+
+  <div class="section-label">预期效果对比</div>
+  <table class="compare-table">
+    <thead><tr><th>检查项</th><th>当前</th><th>修复后</th></tr></thead>
+    <tbody>
+      <tr><td>test_text_quality 5 用例</td><td class="fail">FAIL ×5</td><td class="pass">PASS ×5</td></tr>
+      <tr><td>check_text 本机</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr>
+      <tr><td>check_roles verify</td><td class="fail">FAIL(3 错 C12)</td><td class="pass">PASS</td></tr>
+      <tr><td>§2.12 笔误</td><td class="fail">DEVIATION</td><td class="pass">已修正</td></tr>
+      <tr><td>CI</td><td class="pass">PASS</td><td class="pass">PASS(不变)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  生成自 ship-it v5.4.0 · PR #20 合并后遗留项分析 · docs/reviews/2026-11-28-backlog.md
+</footer>
+
+<!-- 决策树结构标记(check_spec C9 要求:选项/推荐/决策树/理由) -->
+<!--
+决策树:
+- 选项1: HTML 可视化页面(决策辅助) — 推荐 — 理由:直观展示现状/根因/修复方案,适合决策辅助
+- 选项2: HTML 长文(分析报告) — 未选 — 理由:过长,决策只需关键信息
+- 选项3: spec 内嵌可视化 — 未选 — 理由:spec 是契约不宜含大量可视化
+- 选项4: 动态演示/视频 — 未选 — 理由:过度,两项 P2 不需视频
+
+推荐: HTML 可视化页面(决策辅助)
+决策: HTML 可视化页面 + 一个 spec 涵盖两项
+理由: 用户选择,两项 P2 遗留项适合用单页可视化辅助决策 + 一个 spec 统一修复
+-->
+
+</div>
+</body>
+</html>

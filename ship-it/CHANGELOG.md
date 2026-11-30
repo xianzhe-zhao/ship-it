@@ -1,5 +1,16 @@
 # Changelog — ship-it
 
+## 5.4.1（2026-11-30）
+
+**遗留项修复（patch）**：
+
+- C1 修本机 gitpush skill 合规：裁剪 `~/.dsh/skills/gitpush/SKILL.md` 从 121 行到 ≤60 行 + 补边界语"不由此 skill 决定" + 新建 `push-via-api.js`（Git Data API 推送脚本，凭据用环境变量）。
+- C2 修 §2.12 笔误：新 spec 记录勘误（2026-11-28 spec §2.12 "单干"系笔误，实际团队模式，以 frontmatter decisions 为准，不追溯改旧 spec）。
+- C3 🔒 修 check_roles.py 轮间隔豁免：C12 轮间隔检查增加"事件触发降级声明"豁免分支（有声明时跳过 >60 秒检查，无声明时向后兼容）。
+- C4 版本号 v5.4.1 三处同步。
+
+spec：`ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md`。patch。
+
 ## 5.4.0（2026-11-28）
 
 **改名 + 行数上限提升 + 删除互引校验 + 清理死引用（minor）**：

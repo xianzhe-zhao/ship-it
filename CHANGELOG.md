@@ -2,6 +2,10 @@
 
 > 本仓库的分发记录。skill 自身的版本变更见 [`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md)。
 
+## 5.4.1（2026-11-30）
+
+ship-it v5.4.1：遗留项修复（patch）——C1 修本机 gitpush skill 合规（裁≤60行+补边界语+补push-via-api.js）；C2 §2.12 笔误勘误（新 spec 记录，不追溯改旧 spec）；C3 🔒 check_roles.py 轮间隔豁免（事件触发降级声明豁免分支）；C4 版本号三处同步。详见 [`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md)。
+
 ## 5.4.0（2026-11-28）
 
 ship-it v5.4.0：改名 + 行数上限提升 + 删除互引校验 + 清理死引用（minor）——C1 删 test_c8 对已删历史 spec 的死引用；C2 SKILL.md 行数上限统一提到 400（check_text LIMITS / test_c7 / test_text_quality 三处对齐）；C3 活代码与测试 git-push-firewall→gitpush 改名（历史 spec/reviews 不动）；C4 🔒 删除两 skill 互引校验（规则变更经用户二轮确认）；C5 版本号三处同步。详见 [`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md)。
@@ -22,6 +26,7 @@ ship-it v5.2.0：开发流程增强，17 条优化（5 轨道/性能工程师/�
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| v5.4.1 | 2026-11-30 | 遗留项修复（patch）：C1 修本机 gitpush skill 合规（裁≤60行+补边界语+补push-via-api.js）；C2 §2.12 笔误勘误（新 spec 记录）；C3 🔒 check_roles.py 轮间隔豁免（事件触发降级声明豁免分支）；C4 版本号三处同步。spec：ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md。patch。 |
 | v5.4.0 | 2026-11-28 | 改名 + 行数上限提升 + 删除互引校验 + 清理死引用（minor）：C1 删 test_c8 对已删历史 spec 的死引用 subTest 块；C2 SKILL.md 行数上限统一 400（check_text LIMITS 360→400、test_c7 350→400、test_text_quality 360→400 三处对齐）；C3 活代码与测试 git-push-firewall→gitpush 改名（历史 spec/reviews 保留原名）；C4 🔒 删除两 skill 互引校验（规则变更经用户二轮确认，废止历史 spec 2026-11-20 互引条款）；C5 版本号三处同步。spec：ship-it/docs/specs/2026-11-28-rename-and-limit-bump.md。minor。 |
 | v5.3.0 | 2026-11-27 | 测试服务器分支策略（minor）：Step 7 有测试服务器先 PR 到 test 再进 main（Step 2 查 runbook 判定）+ project-adaptation 检查项；含 PR #17 测试套件 7 处修复（路径/版本/返回码/编码/转义/残留）。spec：ship-it/docs/specs/2026-11-27-test-server-branch-strategy.md。minor。 |
 | v5.2.1 | 2026-11-26 | 可靠性修复（patch，8 条）：spec 目录统一 ship-it/docs/specs/、版本号单一事实源（动态读 SKILL.md）、spec_flow sign/accept/reconcile、local_check 复刻 CI、文档质量盲区（DUP 短文本+流程术语）、已验收条款解冻重跑、分轮澄清可查、出错点沉淀记忆。spec：ship-it/docs/specs/2026-11-26-v5.2.1-reliability-fixes.md。patch。 |
