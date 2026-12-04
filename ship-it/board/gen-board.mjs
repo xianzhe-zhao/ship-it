@@ -82,8 +82,24 @@ const tagType = (r) => (r === 'PASS' ? 'green' : r === 'FAIL' ? 'red' : r === 'S
 const KIND = { user: '我拍的板', agent: 'agent 自主' }
 const doneCount = rings.filter((r) => r.state === 'done' || r.state === 'skip').length
 const pct = rings.length ? Math.round((doneCount / rings.length) * 100) : 0
-const fmt = (t) => String(t ?? '').replace('T', ' ').slice(0, 16)
-const short = (t) => String(t ?? '').slice(11, 16)
+// 时间一律按北京时间渲染（+08:00），与浏览者所在时区无关：先转毫秒、加 8 小时，再取 UTC 字段
+const BJ_OFFSET_MS = 8 * 3600 * 1000
+const pad2 = (n) => String(n).padStart(2, '0')
+const toBeijing = (t) => {
+  const d = new Date(String(t ?? ''))
+  if (isNaN(d.getTime())) return null
+  return new Date(d.getTime() + BJ_OFFSET_MS)
+}
+const fmt = (t) => {
+  const d = toBeijing(t)
+  if (!d) return String(t ?? '').replace('T', ' ').slice(0, 16)
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`
+}
+const short = (t) => {
+  const d = toBeijing(t)
+  if (!d) return String(t ?? '').slice(11, 16)
+  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`
+}
 
 // ---------------- BOARD.md ----------------
 const md = []

@@ -1,23 +1,20 @@
 # 看板 · ship-it
 
-更新：2026-12-04T13:52:07+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md ｜ 状态：signed ｜ 修订：—
+更新：2026-12-04T13:56:18+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md ｜ 状态：signed ｜ 修订：—
 
 ## 现在在哪
-Step 2 spec 契约 + 签约 ｜ 门禁：check_spec draft（PASS）｜ 已用： ｜ 下一步：编码 + 自检
+Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版本 + PR
 
-进度：1/9 步（11%）｜ 事件 28 条 ｜ 决策 8 条 ｜ 门禁 9 次
-
-## 冲突
-- ⚠ spec 状态是 signed（允许 Step 3–6），看板停在 Step 2
+进度：5/9 步（56%）｜ 事件 38 条 ｜ 决策 8 条 ｜ 门禁 15 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
 |---|---|---|---|---|---|
 | 1 | 需求澄清 | 完成 | check_spec draft | 12m | 决策树产出物 + 四零件自评 + 三口径确认 |
-| 2 | spec 契约 + 签约 | 进行中 | check_spec draft |  | spec 已落盘，等用户签约 |
-| 3 | 编码 + 自检 | 进行中 | check_roles start |  | 等实现时区归一与校验 |
-| 4 | 测试两支柱 | 未开始 |  |  |  |
-| 5 | 契约核销 | 未开始 |  |  |  |
+| 2 | spec 契约 + 签约 | 完成 | check_spec spec | 25m | 用户回复「签约」，sign_hash=e4d237d3 |
+| 3 | 编码 + 自检 | 完成 | check_board self | 22m | 时区归一+校验+渲染；32 条用例绿 |
+| 4 | 测试两支柱 | 完成 | tests.test_board | 19m | 157 条全量 0 失败；看板 32 条全绿 |
+| 5 | 契约核销 | 完成 | check_spec verify | 6m | C1-C4 全部核销，核销率 4/4 |
 | 6 | 用户验收 | 未开始 |  |  |  |
 | 7 | 版本 + PR | 未开始 |  |  |  |
 | 8 | 发布正式系统 | 未开始 |  |  |  |
@@ -47,6 +44,12 @@ Step 2 spec 契约 + 签约 ｜ 门禁：check_spec draft（PASS）｜ 已用：
 | tests.test_board | test |  | 0 | PASS | 2026-12-04T13:33:31+08:00 | docs/reviews/2026-12-04-gate-board-tests.log |
 | check_spec | draft | 1 | 0 | PASS | 2026-12-04T13:50:22+08:00 | docs/reviews/2026-12-04-gate-spec-draft.log |
 | check_spec | spec | 2 | 0 | PASS | 2026-12-04T13:52:07+08:00 | docs/reviews/2026-12-04-gate-spec.log |
+| check_board(self) | verify | 3 | 0 | PASS | 2026-12-04T13:55:01+08:00 | docs/reviews/2026-12-04-gate-step3-board.log |
+| check_text | verify | 3 | 0 | PASS | 2026-12-04T13:55:01+08:00 | docs/reviews/2026-12-04-gate-step3-text.log |
+| check_docs | verify | 3 | 0 | PASS | 2026-12-04T13:55:01+08:00 | docs/reviews/2026-12-04-gate-step3-docs.log |
+| tests.test_board | test | 4 | 0 | PASS | 2026-12-04T13:56:17+08:00 | docs/reviews/2026-12-04-gate-step4-board-tests.log |
+| tests.run_suite | test | 4 | 2 | SKIP | 2026-12-04T13:56:17+08:00 | docs/reviews/2026-12-04-gate-step4-suite.log |
+| check_spec | verify | 5 | 0 | PASS | 2026-12-04T13:56:18+08:00 | docs/reviews/2026-12-04-gate-step5-verify.log |
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）

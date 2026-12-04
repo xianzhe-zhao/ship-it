@@ -48,7 +48,7 @@ import argparse
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -87,6 +87,11 @@ EVIDENCE_PREFIX = ("docs/specs/", "docs/reviews/")
 
 STATUS_RANGE = {"draft": (1, 2), "signed": (3, 6), "accepted": (7, 9)}
 
+# 全库唯一时区口径：北京时间（+08:00，无夏令时）
+BEIJING = timezone(timedelta(hours=8))
+TZ_SUFFIX = "+08:00"
+_EXPLICIT_TZ = re.compile(r"(?:[+-]\d{2}:?\d{2}|Z)$")
+
 
 # ---------------------------------------------------------------- 路径与时间
 
@@ -107,13 +112,17 @@ def config_path(root: Path) -> Path:
 
 
 def now_iso() -> str:
-    return datetime.now().astimezone().isoformat(timespec="seconds")
+    """事件时间一律北京时间（+08:00）：看板不接受其它时区口径。"""
+    return datetime.now(BEIJING).isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------- 时间
 
 def parse_at(value) -> datetime | None:
-    """把事件时间解析成带时区的 datetime；解析不了返回 None。"""
+    """把事件时间解析成带时区的 datetime；解析不了返回 None。
+
+    不写时区的一律按北京时间理解（看板只有这一个口径）。
+    """
     s = str(value or "").strip()
     if not s:
         return None
@@ -122,9 +131,21 @@ def parse_at(value) -> datetime | None:
     except ValueError:
         return None
     if dt.tzinfo is None:
-        # 没写时区就按 UTC 排序用；只影响次序判断，不解释语义
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=BEIJING)
     return dt
+
+
+def has_explicit_offset(value) -> bool:
+    """字符串里有没有写明时区（Z / +08:00 / -05:00）。"""
+    return bool(_EXPLICIT_TZ.search(str(value or "").strip()))
+
+
+def to_beijing(value) -> str | None:
+    """归一成北京时间字符串（秒级）；解析不了返回 None。"""
+    dt = parse_at(value)
+    if dt is None:
+        return None
+    return dt.astimezone(BEIJING).isoformat(timespec="seconds")
 
 
 def at_le(a, b) -> bool:
@@ -470,7 +491,16 @@ def validate_event(ev: dict) -> list[str]:
 
 def cmd_emit(args) -> int:
     root = Path(args.root).resolve()
-    ev: dict = {"at": args.at or now_iso(), "type": args.type, "by": args.by}
+    if args.at:
+        # C1：写入口归一为北京时间；解析不了直接拒绝，不落盘
+        at = to_beijing(args.at)
+        if at is None:
+            print("emit 被拒绝：")
+            print("  - --at 不是合法 ISO 8601 时间：%r（例：2026-12-04T10:00:00+08:00 或 2026-12-04T02:00:00Z）" % (args.at,))
+            return 1
+    else:
+        at = now_iso()
+    ev: dict = {"at": at, "type": args.type, "by": args.by}
 
     if args.type == "ring":
         try:

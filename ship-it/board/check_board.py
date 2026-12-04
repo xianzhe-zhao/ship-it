@@ -74,12 +74,24 @@ def check_ledger(root: Path, events: list[dict], spec: dict, spec_path, board_ob
     else:
         passes.append("时间单调：%d 条事件按追加序递增" % len(events))
 
-    # A2b 时间格式：解析不了就没法排先后，事后也查不出来
-    bad_at = [e.get("at") for e in events if e.get("at") and L.parse_at(e.get("at")) is None]
-    if bad_at:
-        errors.append("有 %d 条事件的 at 不是合法 ISO 8601：%s" % (len(bad_at), bad_at[:3]))
+    # A2b 时区口径：全库必须是 +08:00（北京时间）；别的偏移只可能来自手改或绕过 emit
+    bad_tz = []
+    for e in events:
+        at = str(e.get("at") or "")
+        if not at:
+            continue
+        dt = L.parse_at(at)
+        if dt is None:
+            bad_tz.append((e.get("_line", "-"), at, "不是合法 ISO 8601"))
+        elif not L.has_explicit_offset(at):
+            bad_tz.append((e.get("_line", "-"), at, "缺时区后缀（要写 +08:00）"))
+        elif dt.utcoffset() != L.BEIJING.utcoffset(None):
+            bad_tz.append((e.get("_line", "-"), at, "偏移不是 +08:00"))
+    if bad_tz:
+        for line, at, why in bad_tz[:3]:
+            errors.append("第 %s 行的 at 不合规：%s（%s）" % (line, at, why))
     else:
-        passes.append("时间格式：全部可按 ISO 8601 解析")
+        passes.append("时区口径：%d 条事件全部 +08:00（北京时间）" % len(events))
 
     # A3 gate 来源
     forged = [e for e in events if e.get("type") == "gate" and e.get("by") != "gate"]

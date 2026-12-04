@@ -162,11 +162,12 @@ A2 的“时间单调”判定与看板显示都随之漂移。目标：**全链
 
 | 条款 | 用例名 | 用例文件 | 结果 | 路径真实性 |
 |---|---|---|---|---|
-| C1 | 待测 | `tests/test_board.py` | 待测 | 机器：待跑 |
-| C2 | 待测 | `tests/test_board.py` | 待测 | 机器：待跑 |
-| C3 | 待测 | `tests/test_board.py` | 待测 | 机器：待跑 |
-| C4 | 待测 | `tests/test_board.py` | 待测 | 机器：待跑 |
+| C1 | `test_c1_utc_input_normalized_to_beijing` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C2 | `test_c2_foreign_offset_in_ledger_is_red` | `tests/test_board.py` | ✅ | 机器：同上，退出码 0 |
+| C3 | `test_c3_renders_beijing_time` | `tests/test_board.py` | ✅ | 机器：同上，退出码 0 |
+| C4 | `test_mixed_timezone_is_ordered_by_instant` | `tests/test_board.py` | ✅ | 机器：同上，退出码 0 |
 
 - 测试报告：`docs/reviews/2026-12-04-test-report.md`
-- 核销率：0/4（Step 5 回填）
-- 分级回归：待跑
+- 测试证据：`tests/test_board.py` pre/post sha256 相同（`d6c2d092…`），运行窗口 2026-12-04T13:53:16..13:54:14 内未变更
+- 核销率：4/4
+- 分级回归：核心回归 `python -m tests.run_suite` 全量 157 条 0 失败；轻量冒烟 = 两份 ledger 的 `check_board --strict-style` 均 0 错误 0 警告

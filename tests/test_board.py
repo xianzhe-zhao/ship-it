@@ -136,6 +136,85 @@ class BoardCase(unittest.TestCase):
         self.assertEqual(self.derive().returncode, 0)
 
 
+class TimezoneTest(BoardCase):
+    """C1 / C2：写入口归一为北京时间；既有非 +08:00 判红。"""
+
+    def test_c1_utc_input_normalized_to_beijing(self) -> None:
+        r = self.gate(1, at="2026-12-04T03:00:00Z")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        at = self.ledger_lines()[0]["at"]
+        self.assertEqual(at, "2026-12-04T11:00:00+08:00", "UTC 输入必须归一成 +08:00 且时刻不变")
+
+    def test_c1_foreign_offset_normalized(self) -> None:
+        r = self.gate(1, at="2026-12-03T22:00:00-05:00")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual(self.ledger_lines()[0]["at"], "2026-12-04T11:00:00+08:00")
+
+    def test_c1_naive_input_treated_as_beijing(self) -> None:
+        r = self.gate(1, at="2026-12-04T11:00:00")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual(self.ledger_lines()[0]["at"], "2026-12-04T11:00:00+08:00")
+
+    def test_c1_default_at_is_beijing(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        at = self.ledger_lines()[0]["at"]
+        self.assertTrue(at.endswith("+08:00"), "默认时间必须是 +08:00，实际 %s" % at)
+
+    def test_c2_foreign_offset_in_ledger_is_red(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+        p = self.root / "docs" / "board" / "ledger.jsonl"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        ev = json.loads(lines[0])
+        ev["at"] = "2026-12-04T03:00:00+00:00"          # 手改成 UTC
+        lines[0] = json.dumps(ev, ensure_ascii=False)
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, "手改成非 +08:00 必须判红")
+        self.assertIn("+08:00", r.stdout)
+
+    def test_c2_missing_offset_is_red(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+        p = self.root / "docs" / "board" / "ledger.jsonl"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        ev = json.loads(lines[0])
+        ev["at"] = "2026-12-04T11:00:00"                # 手写丢了时区
+        lines[0] = json.dumps(ev, ensure_ascii=False)
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        r = self.check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("缺时区", r.stdout)
+
+    def test_c2_garbage_time_is_red(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+        p = self.root / "docs" / "board" / "ledger.jsonl"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        ev = json.loads(lines[0])
+        ev["at"] = "昨天下午"
+        lines[0] = json.dumps(ev, ensure_ascii=False)
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        r = self.check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("ISO 8601", r.stdout)
+
+
+@unittest.skipUnless(NODE, "需要 node 才能生成看板")
+class GenBoardTimezoneTest(BoardCase):
+    """C3：无论浏览器/机器时区，看板都渲染北京时间。"""
+
+    def test_c3_renders_beijing_time(self) -> None:
+        self.assertEqual(self.gate(1, at="2026-12-04T03:00:00Z").returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+        r = subprocess.run([NODE, str(GEN)], cwd=str(self.root), text=True, encoding="utf-8",
+                           errors="replace", capture_output=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        html = (self.root / "docs" / "board" / "BOARD.html").read_text(encoding="utf-8")
+        self.assertIn("2026-12-04 11:00", html, "03:00Z 必须显示成北京时间 11:00")
+        self.assertNotIn("2026-12-04 03:00", html, "不能显示 UTC 时间")
+
+
 class EmitPermissionTest(BoardCase):
     """写入权限：错的人写错的事件，emit 当场拒，不留垃圾行。"""
 
@@ -171,19 +250,18 @@ class EventLayerTest(BoardCase):
         self.assertIn("时间倒序", r.stdout)
 
     def test_mixed_timezone_is_ordered_by_instant(self) -> None:
-        # 10:00+08:00 比 03:00Z 早一小时，字符串比较会误判为倒序
+        # 10:00+08:00 比 03:00Z 早一小时；写入归一后两者都应是 +08:00
         self.assertEqual(self.gate(1, at="2026-12-04T10:00:00+08:00").returncode, 0)
         self.assertEqual(self.ring(1, at="2026-12-04T03:00:00Z").returncode, 0)
         self.assertEqual(self.derive().returncode, 0)
         r = self.check()
-        self.assertEqual(r.returncode, 0, "混时区应按真实时刻比较，不该误报倒序：%s" % r.stdout)
+        self.assertEqual(r.returncode, 0, "混时区输入归一后不该误报倒序：%s" % r.stdout)
 
-    def test_bad_timestamp_is_caught(self) -> None:
-        self.assertEqual(self.gate(1, at="昨天下午").returncode, 0)
-        self.assertEqual(self.derive().returncode, 0)
-        r = self.check()
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("ISO 8601", r.stdout)
+    def test_bad_timestamp_rejected_at_write(self) -> None:
+        r = self.gate(1, at="昨天下午")
+        self.assertEqual(r.returncode, 1, "解析不了的 --at 必须在写入口被拒")
+        self.assertIn("emit 被拒绝", r.stdout)
+        self.assertEqual(self.ledger_lines(), [], "被拒的事件不能落盘")
 
     def test_ring_done_without_gate_is_caught(self) -> None:
         self.assertEqual(self.ring(1).returncode, 0)

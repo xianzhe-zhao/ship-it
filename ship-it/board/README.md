@@ -128,7 +128,7 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 | --- | --- | --- |
 | A1 | 每条事件都有 `type` | 坏行 |
 | A2 | 时间单调（追加序 = 时间序，按真实时刻比，混时区也准） | 事后补记 |
-| A2b | `at` 必须能按 ISO 8601 解析 | 手写坏时间 |
+| A2b | **时区口径唯一**：`at` 必须是带显式 `+08:00` 的 ISO 8601；缺后缀 / 别的偏移 / 解析不了都判红 | 手改 ledger、绕过 `emit` 直写 |
 | A3 | `gate` 必须 `by=gate` | agent 伪造闸门 |
 | A4 | `ring` 标 done/concerns 之前必须有 `exit=0` 且 `--step` 匹配、时间不晚于它的 gate | 无证据的"完成" |
 | A5 | `decision.evidence` 必须落在 `docs/specs/` 或 `docs/reviews/` 且存在 | 拿无关文件凑依据 |
@@ -214,6 +214,7 @@ CI（`.github/workflows/ship-it-gates.yml`）两步都会跑：`check_board` 用
 4. `meta.project` 是显示名，取自目录，不参与幂等比对；`meta.spec` 存相对路径，换机器不误报。
 5. 事件顺序即时间顺序：**补记历史会被 A2 判红**，这是有意的。
 6. **Windows 落门禁日志别用 PowerShell 的 `*>`**：会写成 UTF-16，git 认成二进制文件。用 `| Out-File -Encoding utf8NoBOM`，或让脚本自己 `write_text(..., encoding="utf-8")`。
+7. **时间只有北京时间一个口径（+08:00）**：`emit` 会把 `--at` 归一（`Z` / `±HH:MM` / 无时区都行，无时区按北京时间理解），解析不了直接拒写；`check_board` 发现非 `+08:00` 的事件判红；`BOARD.html` 渲染时显式 +8 小时，与浏览器时区无关。
 
 ## 暂未做
 
