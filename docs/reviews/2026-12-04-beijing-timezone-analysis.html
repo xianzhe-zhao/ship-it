@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案分析 · 看板时间统一北京时间（+08:00）</title>
+<style>
+  :root {
+    --bg: #f5f5f5; --surface: #ffffff; --border: #f0f0f0; --text: #000000e0;
+    --text-2: #000000a6; --text-3: #00000073; --blue: #1677ff; --green: #52c41a;
+    --gold: #faad14; --red: #ff4d4f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+    font: 14px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 16px; font-weight: 600; margin: 32px 0 12px; }
+  .sub { color: var(--text-3); margin-bottom: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 20px; margin-bottom: 12px; }
+  .q { font-weight: 600; margin-bottom: 8px; }
+  .rec { border-left: 3px solid var(--green); padding-left: 12px; margin: 8px 0 0; }
+  .why { color: var(--text-2); }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 6px; font-size: 12px;
+    line-height: 20px; margin-right: 6px; }
+  .t-rec { background: #f6ffed; color: var(--green); border: 1px solid #b7eb8f; }
+  .t-no { background: #fff2f0; color: var(--red); border: 1px solid #ffccc7; }
+  .t-mid { background: #fffbe6; color: #ad6800; border: 1px solid #ffe58f; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #fafafa; font-weight: 600; color: var(--text-2); }
+  code { background: #f5f5f5; border-radius: 4px; padding: 1px 6px; font-size: 13px; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  .tree { font-family: ui-monospace, Consolas, monospace; font-size: 13px; white-space: pre;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; }
+  .foot { color: var(--text-3); font-size: 12px; margin-top: 32px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>方案分析 · 看板时间统一北京时间（+08:00）</h1>
+  <div class="sub">日期 2026-12-04 ｜ 产出物类型 方案分析（决策树 + 选项 + 推荐 + 理由）｜ 触发 Step 1 澄清</div>
+
+  <div class="card">
+    <div class="q">需求原话</div>
+    <div class="why">「市区肯定要固定在北京时间」——看板的事件时间统一按北京时间（+08:00）处理，不留「任何时区都能进」的口子。</div>
+  </div>
+
+  <h2>决策树</h2>
+  <div class="tree">看板时间怎么定
+├─ D1 写入口收到非 +08:00 的时间
+│   ├─ 选项 A 归一成 +08:00 再落盘        ← 推荐
+│   ├─ 选项 B 直接拒绝（报错不写）
+│   └─ 选项 C 原样落盘，只在检查时告警
+├─ D2 已有事件里出现非 +08:00 的时间
+│   ├─ 选项 A 判红（说明手改过 ledger）   ← 推荐
+│   └─ 选项 B 只告警
+└─ D3 看板渲染用哪个时区
+    ├─ 选项 A 固定 +08:00，与浏览器无关   ← 推荐
+    └─ 选项 B 跟随浏览器时区</div>
+
+  <h2>逐项分析与理由</h2>
+
+  <div class="card">
+    <div class="q">D1 写入口收到非 +08:00 的时间</div>
+    <div><span class="tag t-rec">推荐 A</span><span class="tag t-no">否决 B</span><span class="tag t-mid">否决 C</span></div>
+    <div class="rec"><b>归一成 +08:00 再落盘</b>。<code>--at 2026-12-04T03:00:00Z</code> 实际存成 <code>2026-12-04T11:00:00+08:00</code>；不带时区的 <code>--at 2026-12-04T11:00:00</code> 按北京时间理解。</div>
+    <ul>
+      <li><b>理由 1</b>：ledger 是唯一写入源，入口归一 = 全库只有一个时区口径，后续任何比较都不用再想时区。</li>
+      <li><b>理由 2</b>：拒绝（B）会让「知道自己在用 UTC 的人」被迫手算 +8 小时，反而制造手写错误；归一保留了输入意图。</li>
+      <li><b>理由 3</b>：C 是现在的问题——原样落盘，靠检查兜底，等于让脏数据先入库。</li>
+      <li><b>代价</b>：归一后原始输入不可回溯（原始值不保留）。可接受：事件的「事实」是时刻，不是字符串。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">D2 已有事件里出现非 +08:00 的时间</div>
+    <div><span class="tag t-rec">推荐 A</span><span class="tag t-no">否决 B</span></div>
+    <div class="rec"><b>判红</b>：A2 新增一条「时区必须是 +08:00」，违反即 FAIL。</div>
+    <ul>
+      <li><b>理由</b>：归一之后还出现别的时区，只有两种可能——手改了 ledger，或绕过了 <code>emit</code> 直接写文件。两种都该被抓，这正是看板的立身之本（唯一写入点）。</li>
+      <li><b>代价</b>：跨机器协作时若有人手工补行会被判红；这是有意的摩擦。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">D3 看板渲染用哪个时区</div>
+    <div><span class="tag t-rec">推荐 A</span><span class="tag t-no">否决 B</span></div>
+    <div class="rec"><b>固定 +08:00</b>：HTML 里的时间做显式换算（UTC 毫秒 + 8 小时再格式化），不依赖浏览器时区。</div>
+    <ul>
+      <li><b>理由</b>：同一份看板发给同事、贴到 PR、导出 PDF，时间必须一模一样；跟浏览器走会出现「我看 13:33，他看 05:33」的对账灾难。</li>
+      <li><b>代价</b>：海外同事看到的不是本地时间；本项目只服务北京时间，可接受。</li>
+    </ul>
+  </div>
+
+  <h2>现状盘点（复用 / 扩展 / 新建）</h2>
+  <table>
+    <tr><th>层</th><th>现状</th><th>结论</th></tr>
+    <tr><td>写入</td><td><code>ledger.py now_iso()</code> 用 <code>datetime.now().astimezone()</code>，跟本机时区走</td><td>改：固定 <code>+08:00</code></td></tr>
+    <tr><td>解析</td><td><code>parse_at()</code> 已能解析任意偏移，naive 按 UTC 补</td><td>扩展：新增归一 + 时区校验</td></tr>
+    <tr><td>校验</td><td><code>check_board</code> A2 比真实时刻，A2b 只查「能否解析」</td><td>扩展：A2b 升级为「必须是 +08:00」</td></tr>
+    <tr><td>渲染</td><td><code>gen-board.mjs</code> 的 <code>fmt()</code> 直接切字符串</td><td>扩展：显式换算 +08:00</td></tr>
+    <tr><td>数据</td><td>本仓库 21 条 + 样例 15 条，全是 <code>+08:00</code></td><td>不迁移</td></tr>
+  </table>
+  <div class="card" style="margin-top:12px">
+    <b>三选一</b>：<b>B 扩展</b>（现有 4 个处理点各加一层归一/校验，不改事件格式、不改 schema）→ 选 B 放弃了 C 的「彻底重写时间层」解耦收益，但避免了 schema 变更与全量迁移。
+  </div>
+
+  <h2>影响面</h2>
+  <table>
+    <tr><th>文件</th><th>改动</th><th>回归范围</th></tr>
+    <tr><td><code>ship-it/board/ledger.py</code></td><td>时区常量、now_iso、parse_at、新增 to_beijing、emit 归一</td><td>全部 9 类事件的写入</td></tr>
+    <tr><td><code>ship-it/board/check_board.py</code></td><td>A2b 改为时区校验</td><td>任何 ledger 校验</td></tr>
+    <tr><td><code>ship-it/board/gen-board.mjs</code></td><td>fmt/short 显式换算</td><td>BOARD.html 全部时间显示</td></tr>
+    <tr><td><code>tests/test_board.py</code></td><td>混时区用例改写 + 新增归一/判红用例</td><td>24 条 → 约 27 条</td></tr>
+    <tr><td><code>ship-it/board/README.md</code></td><td>A2b 说明、已知限制</td><td>文档</td></tr>
+  </table>
+  <div class="card" style="margin-top:12px">
+    入口清单：无 UI 变更（看板 HTML 是产物，非交互入口；唯一可见变化是时间字符串时区后缀与显示口径）。
+  </div>
+
+  <h2>最危险的三个假设与验证方式</h2>
+  <table>
+    <tr><th>#</th><th>假设</th><th>怎么验证</th></tr>
+    <tr><td>1</td><td>现有 36 条事件全是 <code>+08:00</code>，不需要迁移</td><td>用 <code>grep</code> 扫两份 ledger 的所有 <code>at</code> 值，统计偏移分布（已扫：全部 +08:00）</td></tr>
+    <tr><td>2</td><td>归一不影响时间先后判定</td><td>用例：<code>--at ...03:00:00Z</code> 与 <code>...11:00:00+08:00</code> 混写，A2 不报倒序</td></tr>
+    <tr><td>3</td><td>显式换算后渲染与在浏览器时区无关</td><td>用例：断言 HTML 里出现 <code>2026-12-04 11:00</code>（不是 <code>03:00</code>）</td></tr>
+  </table>
+
+  <div class="foot">本产出物用于 Step 1 澄清 → Step 2 spec 引用；改动一旦进入 spec，正文改动需重新签约。</div>
+</div>
+</body>
+</html>

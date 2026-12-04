@@ -1,0 +1,8 @@
+spec   : C:\xianzhe.zhao\project\ship-it\ship-it\docs\specs\2026-12-04-beijing-timezone.md
+stage  : spec
+mode   : new
+条款   : C1, C2, C3, C4
+验收   : A1, A2, A3
+sign   : e4d237d3035353561a67bb4e622c755600c0658549f716a9700080626da4fcfd
+scope  : sections_1_8
+结果   : PASS（0 错误 / 0 警告）

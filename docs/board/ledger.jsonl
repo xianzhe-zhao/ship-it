@@ -19,3 +19,10 @@
 {"at": "2026-12-04T13:33:02+08:00", "type": "block", "by": "lead", "id": "K-1", "desc": "推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187", "since": "2026-12-04T13:33:02+08:00", "rounds": 1}
 {"at": "2026-12-04T13:33:02+08:00", "type": "block", "by": "lead", "id": "K-2", "desc": "版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升", "since": "2026-12-04T13:33:02+08:00", "rounds": 1}
 {"at": "2026-12-04T13:33:31+08:00", "type": "gate", "by": "gate", "name": "tests.test_board", "stage": "test", "step": null, "exit": 0, "log": "docs/reviews/2026-12-04-gate-board-tests.log"}
+{"at": "2026-12-04T13:48:48+08:00", "type": "backlog", "by": "lead", "id": "B-5", "desc": "时间口径待定：D1 非 +08:00 输入归一还是拒绝 / D2 已有非 +08:00 判红还是告警 / D3 渲染固定还是跟随浏览器", "severity": "P1", "source": "2026-12-04 Step 1 澄清"}
+{"at": "2026-12-04T13:50:22+08:00", "type": "gate", "by": "gate", "name": "check_spec", "stage": "draft", "step": 1, "exit": 0, "log": "docs/reviews/2026-12-04-gate-spec-draft.log"}
+{"at": "2026-12-04T13:50:23+08:00", "type": "ring", "by": "lead", "id": 1, "state": "done", "gate": "check_spec draft", "elapsed": "12m", "note": "决策树产出物 + 四零件自评 + 三口径确认"}
+{"at": "2026-12-04T13:50:23+08:00", "type": "decision", "by": "user", "id": "D-008", "step": 1, "question": "看板时间口径：归一 / 判红 / 渲染固定？", "options": [], "chosen": "全按推荐：归一 + 判红 + 固定 +08:00", "rationale": "全库一个时区口径，手改 ledger 能被抓，跨机器显示一致", "evidence": ["docs/reviews/2026-12-04-beijing-timezone-analysis.html"], "reversible": true}
+{"at": "2026-12-04T13:50:23+08:00", "type": "ring", "by": "lead", "id": 2, "state": "active", "gate": "check_spec draft", "elapsed": "", "note": "spec 已落盘，等用户签约"}
+{"at": "2026-12-04T13:52:07+08:00", "type": "gate", "by": "gate", "name": "check_spec", "stage": "spec", "step": 2, "exit": 0, "log": "docs/reviews/2026-12-04-gate-spec.log"}
+{"at": "2026-12-04T13:52:07+08:00", "type": "ring", "by": "lead", "id": 3, "state": "active", "gate": "check_roles start", "elapsed": "", "note": "等实现时区归一与校验"}

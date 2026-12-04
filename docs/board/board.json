@@ -2,45 +2,50 @@
   "schema": 2,
   "meta": {
     "project": "ship-it",
-    "spec": "",
+    "spec": "ship-it/docs/specs/2026-12-04-beijing-timezone.md",
     "revision": "",
-    "sign_hash": "",
-    "status": "",
-    "updated": "2026-12-04T13:33:31+08:00"
+    "sign_hash": "e4d237d3035353561a67bb4e622c755600c0658549f716a9700080626da4fcfd",
+    "status": "signed",
+    "updated": "2026-12-04T13:52:07+08:00"
   },
   "current": {
-    "step": 1,
-    "name": "需求澄清",
-    "gate": "",
-    "gate_state": "PENDING",
+    "step": 2,
+    "name": "spec 契约 + 签约",
+    "gate": "check_spec draft",
+    "gate_state": "PASS",
     "elapsed": "",
-    "next": "spec 契约 + 签约"
+    "next": "编码 + 自检"
   },
-  "conflicts": [],
+  "conflicts": [
+    {
+      "kind": "status_step",
+      "msg": "spec 状态是 signed（允许 Step 3–6），看板停在 Step 2"
+    }
+  ],
   "rings": [
     {
       "id": 1,
       "name": "需求澄清",
-      "state": "pending",
-      "gate": "",
-      "elapsed": "",
-      "note": "本变更未走 9 步流程（无 spec/签约/核销/验收）；进度 0/9 不代表零工作量，真实进度看门禁/决策/待办三块"
+      "state": "done",
+      "gate": "check_spec draft",
+      "elapsed": "12m",
+      "note": "决策树产出物 + 四零件自评 + 三口径确认"
     },
     {
       "id": 2,
       "name": "spec 契约 + 签约",
-      "state": "pending",
-      "gate": "",
+      "state": "active",
+      "gate": "check_spec draft",
       "elapsed": "",
-      "note": ""
+      "note": "spec 已落盘，等用户签约"
     },
     {
       "id": 3,
       "name": "编码 + 自检",
-      "state": "pending",
-      "gate": "",
+      "state": "active",
+      "gate": "check_roles start",
       "elapsed": "",
-      "note": ""
+      "note": "等实现时区归一与校验"
     },
     {
       "id": 4,
@@ -154,6 +159,24 @@
       "at": "2026-12-04T13:33:31+08:00",
       "log": "docs/reviews/2026-12-04-gate-board-tests.log",
       "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "draft",
+      "step": 1,
+      "exit": 0,
+      "at": "2026-12-04T13:50:22+08:00",
+      "log": "docs/reviews/2026-12-04-gate-spec-draft.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "spec",
+      "step": 2,
+      "exit": 0,
+      "at": "2026-12-04T13:52:07+08:00",
+      "log": "docs/reviews/2026-12-04-gate-spec.log",
+      "result": "PASS"
     }
   ],
   "decisions": [
@@ -254,6 +277,20 @@
         "docs/reviews/2026-12-04-pr-body.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-008",
+      "at": "2026-12-04T13:50:23+08:00",
+      "step": 1,
+      "question": "看板时间口径：归一 / 判红 / 渲染固定？",
+      "options": [],
+      "chosen": "全按推荐：归一 + 判红 + 固定 +08:00",
+      "decided_by": "user",
+      "rationale": "全库一个时区口径，手改 ledger 能被抓，跨机器显示一致",
+      "evidence": [
+        "docs/reviews/2026-12-04-beijing-timezone-analysis.html"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -298,115 +335,22 @@
       "desc": "给看板这批变更补 mini-spec 或走完整 9 步（当前无 spec/签约/核销/验收）",
       "severity": "P1",
       "source": ""
+    },
+    {
+      "id": "B-5",
+      "desc": "时间口径待定：D1 非 +08:00 输入归一还是拒绝 / D2 已有非 +08:00 判红还是告警 / D3 渲染固定还是跟随浏览器",
+      "severity": "P1",
+      "source": "2026-12-04 Step 1 澄清"
     }
   ],
   "stats": {
-    "events": 21,
-    "done": 0,
+    "events": 28,
+    "done": 1,
     "total": 9,
-    "gates": 7,
-    "decisions": 7
+    "gates": 9,
+    "decisions": 8
   },
   "recent": [
-    {
-      "at": "2026-12-04T13:01:09+08:00",
-      "type": "decision",
-      "by": "user",
-      "id": "D-001",
-      "step": null,
-      "question": "看板长什么样：20 套设计规范里选一套",
-      "options": [],
-      "chosen": "Ant Design",
-      "rationale": "20 套里唯一像「工作台」的：Tab 无底色、Steps 圆点、表格灰表头",
-      "evidence": [
-        "docs/reviews/2026-12-04-pr-body.md"
-      ],
-      "reversible": true
-    },
-    {
-      "at": "2026-12-04T13:01:09+08:00",
-      "type": "decision",
-      "by": "user",
-      "id": "D-002",
-      "step": null,
-      "question": "样式检查要不要拦闸门",
-      "options": [],
-      "chosen": "只告警不拦",
-      "rationale": "规范化优先，不做砸门红；--strict-style 才拦",
-      "evidence": [
-        "docs/reviews/2026-12-04-pr-body.md"
-      ],
-      "reversible": true
-    },
-    {
-      "at": "2026-12-04T13:01:09+08:00",
-      "type": "decision",
-      "by": "user",
-      "id": "D-003",
-      "step": null,
-      "question": "做不做视觉回归测试",
-      "options": [],
-      "chosen": "不做",
-      "rationale": "用户明确不需要",
-      "evidence": [
-        "docs/reviews/2026-12-04-pr-body.md"
-      ],
-      "reversible": true
-    },
-    {
-      "at": "2026-12-04T13:01:09+08:00",
-      "type": "decision",
-      "by": "user",
-      "id": "D-004",
-      "step": null,
-      "question": "先拆 skill 集合还是先补流程缺失项",
-      "options": [],
-      "chosen": "先补缺失项",
-      "rationale": "拆分会改流程口径，得先有 spec 和签约",
-      "evidence": [
-        "docs/reviews/2026-12-04-pr-body.md"
-      ],
-      "reversible": true
-    },
-    {
-      "at": "2026-12-04T13:01:09+08:00",
-      "type": "decision",
-      "by": "user",
-      "id": "D-005",
-      "step": null,
-      "question": "设计规范 hub 现在做还是推迟",
-      "options": [],
-      "chosen": "推迟并记 backlog",
-      "rationale": "living-styleguide 仓库当前 404 / 无凭据",
-      "evidence": [
-        "docs/reviews/2026-12-04-pr-body.md"
-      ],
-      "reversible": true
-    },
-    {
-      "at": "2026-12-04T13:04:27+08:00",
-      "type": "decision",
-      "by": "user",
-      "id": "D-006",
-      "step": null,
-      "question": "分支直接合 main 还是只提交分支",
-      "options": [],
-      "chosen": "只提交分支，不合并 main",
-      "rationale": "用户要求不影响主分支；PR #22 已关闭未合并",
-      "evidence": [
-        "docs/reviews/2026-12-04-pr-body.md"
-      ],
-      "reversible": true
-    },
-    {
-      "at": "2026-12-04T13:04:27+08:00",
-      "type": "backlog",
-      "by": "lead",
-      "id": "B-1",
-      "desc": "把 /ship-it 拆成 skill 集合（插件化管理）",
-      "severity": "P2",
-      "source": ""
-    },
     {
       "at": "2026-12-04T13:04:27+08:00",
       "type": "backlog",
@@ -536,6 +480,80 @@
       "step": null,
       "exit": 0,
       "log": "docs/reviews/2026-12-04-gate-board-tests.log"
+    },
+    {
+      "at": "2026-12-04T13:48:48+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-5",
+      "desc": "时间口径待定：D1 非 +08:00 输入归一还是拒绝 / D2 已有非 +08:00 判红还是告警 / D3 渲染固定还是跟随浏览器",
+      "severity": "P1",
+      "source": "2026-12-04 Step 1 澄清"
+    },
+    {
+      "at": "2026-12-04T13:50:22+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "draft",
+      "step": 1,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-gate-spec-draft.log"
+    },
+    {
+      "at": "2026-12-04T13:50:23+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 1,
+      "state": "done",
+      "gate": "check_spec draft",
+      "elapsed": "12m",
+      "note": "决策树产出物 + 四零件自评 + 三口径确认"
+    },
+    {
+      "at": "2026-12-04T13:50:23+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-008",
+      "step": 1,
+      "question": "看板时间口径：归一 / 判红 / 渲染固定？",
+      "options": [],
+      "chosen": "全按推荐：归一 + 判红 + 固定 +08:00",
+      "rationale": "全库一个时区口径，手改 ledger 能被抓，跨机器显示一致",
+      "evidence": [
+        "docs/reviews/2026-12-04-beijing-timezone-analysis.html"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-04T13:50:23+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 2,
+      "state": "active",
+      "gate": "check_spec draft",
+      "elapsed": "",
+      "note": "spec 已落盘，等用户签约"
+    },
+    {
+      "at": "2026-12-04T13:52:07+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "spec",
+      "step": 2,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-gate-spec.log"
+    },
+    {
+      "at": "2026-12-04T13:52:07+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "active",
+      "gate": "check_roles start",
+      "elapsed": "",
+      "note": "等实现时区归一与校验"
     }
   ]
 }
