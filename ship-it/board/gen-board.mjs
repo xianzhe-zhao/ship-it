@@ -63,6 +63,8 @@ const reviews = Array.isArray(b.reviews) ? b.reviews : []
 const tests = Array.isArray(b.tests) ? b.tests : []
 const blocks = Array.isArray(b.blocks) ? b.blocks : []
 const backlog = Array.isArray(b.backlog) ? b.backlog : []
+const blocksClosed = Array.isArray(b.blocks_closed) ? b.blocks_closed : []
+const backlogClosed = Array.isArray(b.backlog_closed) ? b.backlog_closed : []
 const conflicts = Array.isArray(b.conflicts) ? b.conflicts : []
 const recent = Array.isArray(b.recent) ? b.recent : []
 const stats = b.stats ?? {}
@@ -146,10 +148,12 @@ if (tests.length) {
   for (const t of tests) md.push(`- ${t.at ?? ''} 条款 ${(t.clauses ?? []).join('/')}：用例 ${t.cases ?? '—'}，通过 ${t.pass ?? '—'}，失败 ${t.fail ?? '—'}，跳过 ${t.skip ?? '—'}`)
   md.push('')
 }
-if (blocks.length || backlog.length) {
+if (blocks.length || backlog.length || blocksClosed.length || backlogClosed.length) {
   md.push('## 待办与阻塞')
   for (const x of backlog) md.push(`- [待办] ${x.id}（${x.severity ?? '—'}）${x.desc}`)
   for (const x of blocks) md.push(`- [阻塞] ${x.id} ${x.desc}（自 ${x.since ?? '—'}，第 ${x.rounds ?? 0} 轮）`)
+  for (const x of backlogClosed) md.push(`- [已完成] ${x.id} ${x.desc}`)
+  for (const x of blocksClosed) md.push(`- [已解除] ${x.id} ${x.desc}`)
   md.push('')
 }
 const mdText = md.join('\n')
@@ -215,26 +219,45 @@ const gateRows = gates.length
       .join('')
   : ''
 
+// 时间线：全量事件 + 默认折叠更早的部分 + 环事件详细化（C1/C2/C4）
+const TL_VISIBLE = 20
+const ringNameOf = (id) => (rings.find((r) => r.id === id) || {}).name || `环 ${id}`
+const renderEvent = (e) => {
+  const k = e.type ?? '?'
+  let what = ''
+  if (k === 'ring') {
+    const st = stepOf(e.state).text
+    const extra = []
+    if (e.gate) extra.push(`门禁 ${e.gate}`)
+    if (e.elapsed) extra.push(`用时 ${e.elapsed}`)
+    if (e.note) extra.push(e.note.length > 40 ? `${e.note.slice(0, 40)}…` : e.note)
+    const detail = extra.length ? `（${extra.join('，')}）` : ''
+    what = `环 ${e.id} ${esc(ringNameOf(Number(e.id)))} → ${st}${esc(detail)}`
+    if (e.note && e.note.length > 40) what = `<span title="${esc(e.note)}">${what}</span>`
+  } else if (k === 'gate') what = `${esc(e.name)} 退出码 ${esc(e.exit)} ${tag(e.exit === 0 ? 'PASS' : e.exit === 2 ? 'SKIP' : 'FAIL', e.exit === 0 ? 'green' : e.exit === 2 ? 'default' : 'red')}`
+  else if (k === 'decision') what = `${esc(e.id)} 选 ${esc(e.chosen)} · ${esc(KIND[e.by === 'user' ? 'user' : 'agent'])}`
+  else if (k === 'patrol') what = `第 ${esc(e.round)} 轮巡视，异常 ${esc(e.abnormal ?? 0)}`
+  else if (k === 'pause') what = `暂停，快照 rev ${esc(e.spec_before_revision ?? '—')}`
+  else if (k === 'review') what = `${esc(e.role ?? 'review')} ${esc(e.verdict)}（${esc(e.stage ?? '')}）`
+  else if (k === 'test') what = `测试 ${esc(e.cases ?? '—')} 例，失败 ${esc(e.fail ?? 0)}，跳过 ${esc(e.skip ?? 0)}`
+  else if (k === 'block') what = `阻塞 ${esc(e.id)}${e.state === 'resolved' ? '（已解除）' : ''}：${esc(e.desc ?? '')}`
+  else if (k === 'backlog') what = `待办 ${esc(e.id)}${e.state === 'done' ? '（已完成）' : ''}：${esc(e.desc ?? '')}`
+  return `<li data-kind="${esc(k)}"><time>${esc(short(e.at))}</time><span class="tl-kind">${esc(k)}</span><span>${what}</span></li>`
+}
+// recent 已是时间正序（追加序）；更早的部分默认折叠，展开后全部可见
+const tlOlder = recent.slice(0, Math.max(0, recent.length - TL_VISIBLE))
+const tlNewest = recent.slice(Math.max(0, recent.length - TL_VISIBLE))
+const olderItems = tlOlder.map((e) => renderEvent(e).replace('<li ', '<li hidden class="tl-early" ')).join('')
+const toggleRow = tlOlder.length
+  ? `<li class="tl-toggle-row" data-toggle-row="1"><button type="button" id="tl-toggle" aria-expanded="false">展开更早的 ${tlOlder.length} 条</button></li>`
+  : ''
 const timeline = recent.length
-  ? recent
-      .slice()
-      .reverse()
-      .map((e) => {
-        const k = e.type ?? '?'
-        let what = ''
-        if (k === 'ring') what = `环 ${e.id} → ${e.state}`
-        else if (k === 'gate') what = `${esc(e.name)} 退出码 ${esc(e.exit)} ${tag(e.exit === 0 ? 'PASS' : e.exit === 2 ? 'SKIP' : 'FAIL', e.exit === 0 ? 'green' : e.exit === 2 ? 'default' : 'red')}`
-        else if (k === 'decision') what = `${esc(e.id)} 选 ${esc(e.chosen)} · ${esc(KIND[e.by === 'user' ? 'user' : 'agent'])}`
-        else if (k === 'patrol') what = `第 ${esc(e.round)} 轮巡视，异常 ${esc(e.abnormal ?? 0)}`
-        else if (k === 'pause') what = `暂停，快照 rev ${esc(e.spec_before_revision ?? '—')}`
-        else if (k === 'review') what = `${esc(e.role ?? 'review')} ${esc(e.verdict)}（${esc(e.stage ?? '')}）`
-        else if (k === 'test') what = `测试 ${esc(e.cases ?? '—')} 例，失败 ${esc(e.fail ?? 0)}，跳过 ${esc(e.skip ?? 0)}`
-        else if (k === 'block') what = `阻塞 ${esc(e.id)}：${esc(e.desc ?? '')}`
-        else if (k === 'backlog') what = `待办 ${esc(e.id)}：${esc(e.desc ?? '')}`
-        return `<li data-kind="${esc(k)}"><time>${esc(short(e.at))}</time><span class="tl-kind">${esc(k)}</span><span>${what}</span></li>`
-      })
-      .join('')
+  ? olderItems + toggleRow + tlNewest.map(renderEvent).join('')
   : '<li class="empty">还没有事件。</li>'
+
+const closedRow = (x) => `<li><s>${esc(x.id)}</s> ${esc(x.desc ?? '')}</li>`
+const backlogClosedItems = (backlogClosed ?? []).map(closedRow).join('')
+const blockClosedItems = (blocksClosed ?? []).map(closedRow).join('')
 
 const patrolRows = patrol.length
   ? patrol
@@ -308,6 +331,9 @@ ${CSS}
         <span>修订 <b>${esc(meta.revision ?? '—')}</b></span>`
           : '<span>未关联 spec（本看板只记事件，不做契约联动）</span>'}
         ${meta.sign_hash ? `<span>签名 <b class="mono">${esc(String(meta.sign_hash).slice(0, 12))}…</b></span>` : ''}
+        ${meta.track ? `<span>轨道 <b>${esc(meta.track)}</b></span>` : ''}
+        ${meta.mode ? `<span>形态 <b>${esc(meta.mode)}</b></span>` : ''}
+        ${meta.issue ? `<span>issue <b>${esc(meta.issue)}</b></span>` : ''}
         <span>更新 <b>${esc(fmt(meta.updated))}</b></span>
       </div>
     </div>
@@ -390,6 +416,11 @@ ${alert}
     <div class="box"><div class="hd">待办 ${backlog.length}</div><ul>${backlogItems}</ul></div>
     <div class="box"><div class="hd">阻塞 ${blocks.length}</div><ul>${blockItems}</ul></div>
   </div>
+
+  ${backlogClosed.length || blocksClosed.length
+    ? `<h2 class="section">已完成 <span class="n">${backlogClosed.length + blocksClosed.length} 条</span></h2>
+  <div class="box"><ul>${backlogClosedItems}${blockClosedItems}</ul></div>`
+    : ''}
 </section>
 
 <div class="notice"><b>说明</b>：本页内容由 <code>ledger.jsonl + spec</code> 重算得出，手改会被覆盖。
@@ -435,6 +466,19 @@ cp?.addEventListener('click', () => {
   const t = cp.textContent; cp.textContent = '已复制';
   setTimeout(() => (cp.textContent = t), 1400);
 });
+
+// 时间线折叠：默认只展开最近 20 条，点一下展开更早的（C4）
+const tlToggle = document.getElementById('tl-toggle');
+if (tlToggle) {
+  const moreText = tlToggle.textContent;
+  let expanded = false;
+  tlToggle.addEventListener('click', () => {
+    expanded = !expanded;
+    document.querySelectorAll('.tl-early').forEach((li) => { li.hidden = !expanded; });
+    tlToggle.setAttribute('aria-expanded', String(expanded));
+    tlToggle.textContent = expanded ? '收起更早的事件' : moreText;
+  });
+}
 </script>
 </body>
 </html>

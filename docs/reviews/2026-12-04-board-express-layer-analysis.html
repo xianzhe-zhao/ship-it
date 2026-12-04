@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>方案分析 · 看板表达层（#27 #28 #30 #31）</title>
+<title>方案分析 · 看板表达层与流程规则（9 条 issue）</title>
 <style>
   :root { --bg:#f5f5f5; --surface:#fff; --border:#f0f0f0; --text:#000000e0; --text-2:#000000a6;
     --text-3:#00000073; --green:#52c41a; --gold:#faad14; --red:#ff4d4f; }
@@ -34,98 +34,153 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>方案分析 · 看板表达层（#27 / #28 / #30 / #31）</h1>
-  <div class="sub">2026-12-04 ｜ 轨道：新增功能（feature）｜ 形态：0 单干 ｜ 版本：5.4.2 ｜ 产出物类型：方案分析（决策树 + 选项 + 推荐 + 理由）</div>
+  <h1>方案分析 · 看板表达层与流程规则（#27 / #28 / #29 / #30 / #31 / #36 / #37 / #38 / #39）</h1>
+  <div class="sub">2026-12-04 ｜ 轨道：新增功能（feature）｜ 形态：0 单干 ｜ issue：记录并跟进 ｜ 版本：5.4.2 ｜ 产出物：决策树 + 选项 + 推荐 + 理由</div>
 
-  <div class="card">
-    <div class="q">要修的四件事（用户原话）</div>
-    <div class="why">
-      ① 时间线要「从上往下」= 时间正序（#27）<br>
-      ② 环事件太笼统，要详细（#28）<br>
-      ③ 已解决的待办/阻塞要能关掉，别一直挂着（#30）<br>
-      ④ 时间线只看得到最近 20 条，要能看全部（#31）
-    </div>
-  </div>
+  <h2>需求清单（9 条，一条不漏）</h2>
+  <table>
+    <tr><th>Issue</th><th>要解决什么</th><th>落到的条款</th></tr>
+    <tr><td>#27</td><td>事件时间线反序（最新在上），要改成从上往下 = 时间正序</td><td>C1</td></tr>
+    <tr><td>#28</td><td>环事件太笼统（<code>环 5 → done</code>），要带环名 / 门禁 / 用时 / 备注</td><td>C2</td></tr>
+    <tr><td>#30</td><td>已解决的待办与阻塞一直挂着，要能关闭且关闭必须有依据</td><td>C3</td></tr>
+    <tr><td>#31</td><td>时间线只显示最近 20 条，历史看不到；要全量 + 默认折叠可展开</td><td>C4</td></tr>
+    <tr><td>#36</td><td>交付方式：不要截图、不要本地服务，要可点击文件卡片</td><td>C5</td></tr>
+    <tr><td>#29</td><td>每轮开始先确认决策包（轨道 / 形态 / issue 口径）并写进契约与看板</td><td>C6</td></tr>
+    <tr><td>#39</td><td>「需求定稿」怎么界定：五问门槛 + 范围锁定 + 草稿复核</td><td>C7</td></tr>
+    <tr><td>#37</td><td>签约提醒不得提前出现，定稿后只发一次</td><td>C8</td></tr>
+    <tr><td>#38</td><td>追问必须分轮、用选择器、留下 R 轮记录</td><td>C9</td></tr>
+    <tr><td>本期新发现</td><td>概览「Step 2」与「1/9 步」并排却不解释；契约标题漏 issue</td><td>C10 + 标题与范围清单校验</td></tr>
+  </table>
 
   <h2>决策树</h2>
-  <div class="tree">看板表达层怎么改
+  <div class="tree">看板表达层与流程规则怎么改
+├─ Q0 签约/验收时看板怎么给（#36）
+│   ├─ 选项 A 可点击文件卡片（GUI 内预览/默认应用打开）      ← 推荐
+│   ├─ 选项 B 会话内起一次静态服务给 http 链接（用户已否决）
+│   └─ 选项 C 截图（用户已否决）
 ├─ Q1 #30 怎么「关闭」待办与阻塞
-│   ├─ 选项 A 事件加 state 字段（done / resolved）+ 一条关闭事件   ← 推荐
-│   ├─ 选项 B 新增事件类型 close
-│   └─ 选项 C 只在前端隐藏，不改数据
+│   ├─ 选项 A 事件加 state（done/resolved）+ 关闭必须带依据   ← 推荐
+│   ├─ 选项 B 新增 close 事件类型
+│   └─ 选项 C 只在前端隐藏
 ├─ Q2 #31 时间线怎么「看全部」
-│   ├─ 选项 A 后端给全量，前端默认折叠 + 「展开全部」            ← 推荐
+│   ├─ 选项 A 后端全量 + 前端默认折叠最近 20 条、可展开      ← 推荐
 │   ├─ 选项 B 后端只给 100 条
-│   └─ 选项 C 新增一个独立「全部事件」视图页
+│   └─ 选项 C 新增独立「全部事件」视图页
 ├─ Q3 #28 环事件详细到什么程度
-│   ├─ 选项 A 环名 + 门禁 + 用时 + 备注（取现有字段）            ← 推荐
+│   ├─ 选项 A 环名 + 门禁 + 用时 + 备注（备注超 40 字截断悬停）← 推荐
 │   └─ 选项 B 只加环名
-└─ Q4 一单做完四条，还是拆两单
-    ├─ 选项 A 一个契约 4 条 C + 2 条 P                          ← 推荐
-    └─ 选项 B #27/#28 先做一单，#30/#31 再一单</div>
+├─ Q4 一单做完还是拆两单
+│   ├─ 选项 A 一个契约（4 条 C）                              ← 推荐
+│   └─ 选项 B 拆两单
+├─ Q5 #39 需求定稿怎么判定
+│   ├─ 选项 A gstack 式：五问门槛 + 范围锁定 + 草稿复核        ← 推荐
+│   ├─ 选项 B 只做机器可查的 G1–G5 清单
+│   └─ 选项 C 不写进契约，靠口头
+├─ Q6 #37 签约提醒什么时候发
+│   ├─ 选项 A 定稿 + draft 绿之后，只发一次                   ← 推荐
+│   └─ 选项 B 每条汇报尾部都贴（本轮实际翻车做法）
+├─ Q7 #38 怎么追问
+│   ├─ 选项 A 每轮 3–5 问、编号、选择器、留 R 轮记录           ← 推荐
+│   └─ 选项 B 聊天里用表格让用户手打（本轮实际翻车做法）
+└─ Q8 概览「进度」与「当前步」不一致怎么修
+    ├─ 选项 A 同时显示「已完成 N / 9」与「当前第 M 步」并解释  ← 推荐
+    └─ 选项 B 分子含进行中（显示 2/9）</div>
 
   <h2>逐项分析</h2>
 
   <div class="card">
+    <div class="q">Q0 · #36 交付方式</div>
+    <div><span class="tag t-rec">推荐 A</span><span class="tag t-no">否决 B</span><span class="tag t-no">否决 C</span></div>
+    <div class="rec"><b>可点击文件卡片</b>：GUI 内点击可右侧预览或用默认应用打开；不起服务、不用截图。</div>
+    <ul>
+      <li><b>理由 1</b>：HTML 是静态产物，重生成即更新，服务只解决「链接能不能点」，而卡片本来就能点。</li>
+      <li><b>理由 2</b>：截图不可交互、不可核对数据；服务要每个会话重启。用户原话：「截图没有用 我要 html 实时的看」「不要起服务，关闭服务」。</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <div class="q">Q1 · #30 关闭机制</div>
     <div><span class="tag t-rec">推荐 A</span><span class="tag t-no">否决 B</span><span class="tag t-no">否决 C</span></div>
-    <div class="rec"><b>事件加 <code>state</code></b>：<code>emit backlog --id B-5 --state done</code>、<code>emit block --id K-1 --state resolved</code>；同一 id 后写覆盖前写，derive 时把已关闭项分到「已完成」。</div>
+    <div class="rec"><b>事件加 <code>state</code></b>，同 id 后写覆盖；关闭必须带 <code>evidence</code>，无依据判红；已关闭进独立「已完成」区。</div>
     <ul>
-      <li><b>理由 1</b>：ledger 只能追加，覆盖语义天然由「同 id 后写胜」实现，不需要新事件类型（B 会多一条要维护的类型与校验）。</li>
-      <li><b>理由 2</b>：C 是假关闭——数据里还是「未完成」，换个视图又冒出来，而且没法机器校验。</li>
-      <li><b>代价</b>：关闭必须给依据（同 id 的 decision 或含 exit=0 的 gate），否则 <code>check_board</code> 判红——这是有意的摩擦，防止「一键假装完成」。</li>
+      <li><b>理由</b>：ledger 只能追加，覆盖语义天然由「同 id 后写胜」实现；新增事件类型要多维护一套校验；前端隐藏是假关闭。</li>
+      <li><b>代价</b>：关闭时有摩擦（必须给依据），防止「一键假装完成」。</li>
     </ul>
   </div>
 
   <div class="card">
     <div class="q">Q2 · #31 看全部</div>
-    <div><span class="tag t-rec">推荐 A</span><span class="tag t-mid">B 可退</span><span class="tag t-no">否决 C</span></div>
-    <div class="rec"><b>后端给全量，前端默认折叠最近 20 条 + 「展开全部」</b>。</div>
+    <div><span class="tag t-rec">推荐 A</span></div>
+    <div class="rec"><b>后端全量 + 前端折叠最近 20 条</b>（用户已选「固定 20 条」，不按屏高）。</div>
     <ul>
-      <li><b>理由 1</b>：数据完整性优先——HTML 里必须能找到任意一条事件（可 grep 校验），这是 C2 条款的验收口径。</li>
-      <li><b>理由 2</b>：默认折叠保住首屏可读性，不因为事件变多而把「现在在哪」挤出视野。</li>
-      <li><b>代价</b>：事件量上来后 HTML 体积变大（200 条约 +40KB），用 200 条做一次体积实测。</li>
+      <li><b>理由</b>：数据完整性优先（HTML 里能找到任意一条事件）；固定值可预测，同一份 HTML 在不同机器上一致。</li>
+      <li><b>代价</b>：事件多了 HTML 变大，用 200 条做体积实测。</li>
     </ul>
   </div>
 
   <div class="card">
-    <div class="q">Q3 · #28 详细度</div>
-    <div><span class="tag t-rec">推荐 A</span><span class="tag t-no">否决 B</span></div>
-    <div class="rec"><b>环名 + 门禁 + 用时 + 备注</b>：<code>环 5 契约核销 → 完成（门禁 check_spec verify，用时 6m，备注…）</code>。</div>
-    <ul>
-      <li><b>理由</b>：四个字段在事件里本来就都有（<code>id</code> / <code>gate</code> / <code>elapsed</code> / <code>note</code>），只是渲染没用；缺字段降级显示，不新增数据采集成本。</li>
-    </ul>
+    <div class="q">Q3 · #28 详细度与长备注</div>
+    <div><span class="tag t-rec">用户选：详细 + 截断悬停</span></div>
+    <div class="rec">环名 + 门禁 + 用时 + 备注；备注超 40 字显示前 40 字 + <code>…</code>，全文放 <code>title</code> 悬停可看。</div>
+    <ul><li><b>理由</b>：四个字段事件里都有；截断避免长备注把时间线撑爆。</li></ul>
   </div>
 
   <div class="card">
     <div class="q">Q4 · 一单还是两单</div>
-    <div><span class="tag t-rec">推荐 A</span></div>
-    <div class="rec"><b>一个契约</b>：4 条 C + 2 条 P（清理 <code>tmp/test-conn.txt</code>、改 PR 描述口径）。</div>
+    <div><span class="tag t-rec">一单（9 条）</span></div>
+    <div class="rec">用户选 B：功能 4 + 交付 1 + 流程 4 全部放本轮，一次签约一次验收。</div>
+    <ul><li><b>代价</b>：验收清单 A1–A10 较长；收益是流程规则与功能同批生效，不会「功能改完流程还错」。</li></ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q5 · #39 需求定稿判定</div>
+    <div><span class="tag t-rec">推荐 A（用户已选）</span></div>
+    <div class="rec"><b>gstack 式三步</b>：①Phase 1 五问全答 ②范围锁定 ③草稿复核（用户说「对」才算定稿），之后才允许提醒签约。</div>
     <ul>
-      <li><b>理由</b>：四条改动都在 <code>gen-board.mjs</code> + <code>ledger.py</code> 这一层，共用同一套用例与同一次验收；拆两单等于两次签约、两次验收、两次核销。</li>
-      <li><b>代价</b>：一单 4 条 C，验收清单长一点。</li>
+      <li><b>理由</b>：gstack 的 `spec` 技能把定稿定义为「Phase 4 用户确认草稿」，机器只做质量门；这正是本轮反复出问题的点（我没定义「什么时候算定稿」）。</li>
+      <li><b>代价</b>：多一轮复核交互，但能挡住「先干后问」。</li>
     </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q6 · #37 签约提醒时机</div>
+    <div><span class="tag t-rec">推荐 A</span></div>
+    <div class="rec"><b>定稿 + draft 绿之后，只发一次</b>；未定稿最多说「后面会请你签约」。</div>
+    <ul><li><b>理由</b>：本轮真实翻车——契约还在 draft、用户还在提意见时我就贴了正式提醒，被指「还没到契约那一步」。</li></ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q7 · #38 追问方式</div>
+    <div><span class="tag t-rec">推荐 A</span></div>
+    <div class="rec"><b>每轮 3–5 问、编号、选择器、留 R 轮记录</b>；无选择器时降级为「编号选项 + 回编号」。</div>
+    <ul><li><b>理由</b>：本轮前两版追问是聊天表格，用户要手打回答；选择器一次点完，且结果可直接写进 R 轮记录。</li></ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q8 · 进度与当前步（本期新发现）</div>
+    <div><span class="tag t-rec">推荐 A</span></div>
+    <div class="rec">概览同时显示「已完成 N / 9」与「当前第 M 步」，并保证 M ∈ {N, N+1}。</div>
+    <ul><li><b>理由</b>：用户看到「Step 2」+「1/9 步」认为是 bug；语义上没错（走完 1 步、在第 2 步），但必须写清。</li></ul>
   </div>
 
   <h2>影响面</h2>
   <table>
     <tr><th>文件</th><th>改什么</th><th>回归范围</th></tr>
-    <tr><td><code>ship-it/board/gen-board.mjs</code></td><td>时间线正序、环事件详细化、折叠/展开、已关闭项分区</td><td>BOARD.html / BOARD.md 全部视图</td></tr>
-    <tr><td><code>ship-it/board/ledger.py</code></td><td>backlog/block 的 <code>--state</code>；<code>recent</code> 由 20 条改全量；derive 分区</td><td>全部 9 类事件派生</td></tr>
-    <tr><td><code>ship-it/board/check_board.py</code></td><td>关闭项必须有依据（decision 或 exit=0 gate）</td><td>B 层校验</td></tr>
-    <tr><td><code>tests/test_board.py</code></td><td>新增 4 条（正序 / 环详细 / 关闭 / 全量）</td><td>34 条 → 38 条</td></tr>
-    <tr><td><code>ship-it/board/README.md</code>、<code>docs/board/*</code></td><td>文档同步 + 产物重生成</td><td>—</td></tr>
+    <tr><td><code>ship-it/board/gen-board.mjs</code></td><td>时间线正序、环事件详细 + 截断悬停、折叠、已完成区、进度卡语义</td><td>BOARD.html / BOARD.md 全部视图</td></tr>
+    <tr><td><code>ship-it/board/ledger.py</code></td><td>backlog/block 的 state + evidence；recent 全量；关闭分区；config 记决策包</td><td>9 类事件派生</td></tr>
+    <tr><td><code>ship-it/board/check_board.py</code></td><td>关闭必须有依据</td><td>B 层校验</td></tr>
+    <tr><td><code>ship-it/scripts/check_spec.py</code></td><td>决策包校验（§1 三项）+ 标题与范围清单一致校验</td><td>全部 spec 的 draft 阶段</td></tr>
+    <tr><td><code>ship-it/SKILL.md</code> + <code>references/spec-template.md</code></td><td>五问 / 范围锁定 / 草稿复核 / 提醒时机 / 选择器追问 / 决策包</td><td>流程文档</td></tr>
+    <tr><td><code>tests/test_board.py</code></td><td>新增 C1–C6 用例，43 → 50+ 条</td><td>全量回归</td></tr>
   </table>
-  <div class="card" style="margin-top:12px">
-    入口清单：无 UI 变更（看板 HTML 是产物，非交互入口；本次只在同页内加折叠开关）。
-  </div>
+  <div class="card" style="margin-top:12px">入口清单：无 UI 变更（看板 HTML 是产物，非交互入口）。</div>
 
   <h2>最危险的三个假设与验证方式</h2>
   <table>
     <tr><th>#</th><th>假设</th><th>怎么验证</th></tr>
-    <tr><td>1</td><td>「同 id 后写胜」不会误伤历史</td><td>用例：对 B-5 先写 P1、再写 done，derive 后 B-5 落在已完成区，且 ledger 两条都在</td></tr>
-    <tr><td>2</td><td>全量事件不影响看板打开速度</td><td>造 200 条事件，测生成后 HTML 体积与首屏渲染；超过 200KB 则退回「折叠 + 按需」</td></tr>
-    <tr><td>3</td><td>正序后「最新在哪」仍然好找</td><td>正序 + 最新条高亮 + 页面锚点；用例断言首条时间 ≤ 末条</td></tr>
+    <tr><td>1</td><td>「同 id 后写胜」不会误伤历史</td><td>用例：B-5 先写 open 再写 done，derive 后进「已完成」，ledger 两条都在</td></tr>
+    <tr><td>2</td><td>全量事件不影响打开速度</td><td>造 200 条事件测 HTML 体积与首屏；超 200KB 退回「折叠 + 按需」</td></tr>
+    <tr><td>3</td><td>标题与范围清单校验不误杀</td><td>负向测试：故意从标题删 #29/#36/#37/#38/#39 → draft 必须判红（已实测通过）</td></tr>
   </table>
 
   <div class="foot">本产出物用于 Step 1 澄清 → Step 2 spec 引用；改动进入 spec 后正文变化需重新签约。</div>

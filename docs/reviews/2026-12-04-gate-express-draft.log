@@ -1,1 +1,8 @@
-draft 闸门：PASS（0 错误 / 0 警告），见 sign_hash 输出
+spec   : C:\xianzhe.zhao\project\ship-it\ship-it\docs\specs\2026-12-04-board-express-layer.md
+stage  : draft
+mode   : new
+条款   : C1, C2, C3, C4
+验收   : A1, A2, A3, A4, A5
+sign   : 0d2ecf228c5947f3adfd980f5ccb3e5f8eba9cd4a563126333f16602a82a5ea7
+scope  : sections_1_8
+结果   : PASS（0 错误 / 0 警告）

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -237,6 +238,133 @@ class EvidenceScopeTest(BoardCase):
         self.assertTrue(ledger.evidence_in_scope("ship-it/docs/reviews/b.md"))
         self.assertFalse(ledger.evidence_in_scope("ship-it/board/ledger.py"))
         self.assertFalse(ledger.evidence_in_scope("README.md"))
+
+
+@unittest.skipUnless(NODE, "需要 node 才能生成看板")
+class ExpressLayerTest(BoardCase):
+    """C1–C4：时间线正序 / 环事件详细化 / 待办可关闭 / 时间线全量折叠。"""
+
+    def render_html(self) -> str:
+        self.assertEqual(self.derive().returncode, 0)
+        r = subprocess.run([NODE, str(GEN)], cwd=str(self.root), text=True, encoding="utf-8",
+                           errors="replace", capture_output=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return (self.root / "docs" / "board" / "BOARD.html").read_text(encoding="utf-8")
+
+    def evidence(self) -> str:
+        p = self.root / "docs" / "reviews" / "e.md"
+        p.write_text("证据\n", encoding="utf-8")
+        return "docs/reviews/e.md"
+
+    # ---------------- C1
+
+    def test_c1_timeline_is_ascending(self) -> None:
+        for step in (1, 2, 3):
+            at = "2026-12-04T0%d:00:00+08:00" % (step + 1)
+            self.assertEqual(self.gate(step, at=at).returncode, 0)
+        html = self.render_html()
+        times = re.findall(r"<time>(\d{2}:\d{2})</time>", html)
+        self.assertGreaterEqual(len(times), 3)
+        self.assertEqual(times, sorted(times), "时间线必须从上往下 = 时间正序")
+
+    # ---------------- C2
+
+    def test_c2_ring_event_shows_name_and_detail(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        r = self.emit("ring", "--id", "1", "--state", "done", "--gate", "check_roles start", "--elapsed", "18m")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        html = self.render_html()
+        self.assertIn("环 1 需求澄清", html, "环事件必须带环名")
+        self.assertIn("check_roles start", html, "环事件必须带门禁名")
+        self.assertIn("18m", html, "环事件必须带用时")
+        self.assertNotIn("undefined", html)
+
+    # ---------------- C3
+
+    def test_c3_close_requires_evidence(self) -> None:
+        self.assertEqual(self.emit("backlog", "--id", "B-1", "--desc", "x").returncode, 0)
+        bad = self.emit("backlog", "--id", "B-1", "--desc", "x", "--state", "done")
+        self.assertEqual(bad.returncode, 1, "无依据关闭必须在写入口被拒")
+        self.assertIn("evidence", bad.stdout)
+
+    def test_c3_closed_moves_to_closed_bucket(self) -> None:
+        ev = self.evidence()
+        self.assertEqual(self.emit("backlog", "--id", "B-1", "--desc", "x").returncode, 0)
+        self.assertEqual(self.emit("backlog", "--id", "B-1", "--desc", "x",
+                                   "--state", "done", "--evidence", ev).returncode, 0)
+        self.assertEqual(self.emit("block", "--id", "K-1", "--desc", "y").returncode, 0)
+        self.assertEqual(self.emit("block", "--id", "K-1", "--desc", "y",
+                                   "--state", "resolved", "--evidence", ev).returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+        board = self.board_json()
+        self.assertEqual([x["id"] for x in board["backlog"]], [], "关闭后不再出现在待办区")
+        self.assertEqual([x["id"] for x in board["backlog_closed"]], ["B-1"])
+        self.assertEqual([x["id"] for x in board["blocks_closed"]], ["K-1"])
+        html = self.render_html()
+        self.assertIn("已完成", html)
+
+    def test_c3_hand_written_close_without_evidence_is_red(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+        p = self.root / "docs" / "board" / "ledger.jsonl"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        forged = {"at": "2026-12-05T10:00:00+08:00", "type": "backlog", "by": "lead",
+                  "id": "B-9", "desc": "手工塞进来的关闭", "severity": "P2", "state": "done"}
+        lines.append(json.dumps(forged, ensure_ascii=False))
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.assertEqual(self.derive().returncode, 0)
+        r = self.check()
+        self.assertEqual(r.returncode, 1, "绕过 emit 的关闭必须判红")
+        self.assertIn("缺依据", r.stdout)
+
+    # ---------------- C4
+
+    def test_c4_all_events_present_with_toggle(self) -> None:
+        for step in range(1, 26):
+            at = "2026-12-04T%02d:00:00+08:00" % (step % 24)
+            self.gate(1, at=at)
+        self.assertEqual(self.derive().returncode, 0)
+        board = self.board_json()
+        self.assertEqual(len(board["recent"]), board["stats"]["events"], "recent 必须是全量")
+        self.assertEqual(board["stats"]["events"], 25)
+        html = self.render_html()
+        self.assertEqual(len(re.findall(r"<time>\d{2}:\d{2}</time>", html)), 25,
+                         "全量事件都要在 HTML 里")
+        self.assertIn('data-toggle-row="1"', html, "超过 20 条要有「展开更早」控件")
+        self.assertEqual(html.count('class="tl-early"'), 5, "默认折叠 25-20=5 条")
+
+    def test_c4_no_toggle_when_few_events(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        html = self.render_html()
+        self.assertNotIn('data-toggle-row="1"', html, "≤20 条不该出现折叠控件")
+
+
+class DecisionPackTest(BoardCase):
+    """C6：决策包三项（轨道 / 形态 / issue）写进 config 与看板徽标。"""
+
+    def set_pack(self) -> None:
+        r = run([LEDGER, "config", "--track", "feature", "--mode", "0 单干",
+                 "--issue", "记录并跟进", "--root", self.root], self.root)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_config_writes_meta(self) -> None:
+        self.set_pack()
+        self.assertEqual(self.derive().returncode, 0)
+        meta = self.board_json()["meta"]
+        self.assertEqual(meta["track"], "feature")
+        self.assertEqual(meta["mode"], "0 单干")
+        self.assertEqual(meta["issue"], "记录并跟进")
+
+    @unittest.skipUnless(NODE, "需要 node 才能生成看板")
+    def test_badge_in_html(self) -> None:
+        self.set_pack()
+        self.assertEqual(self.derive().returncode, 0)
+        r = subprocess.run([NODE, str(GEN)], cwd=str(self.root), text=True, encoding="utf-8",
+                           errors="replace", capture_output=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        html = (self.root / "docs" / "board" / "BOARD.html").read_text(encoding="utf-8")
+        for token in ("轨道", "feature", "形态", "0 单干", "issue", "记录并跟进"):
+            self.assertIn(token, html, "看板顶部缺 %s 徽标" % token)
 
 
 class EmitPermissionTest(BoardCase):

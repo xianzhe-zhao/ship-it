@@ -855,6 +855,72 @@ def check_analysis_artifact(text, sections, stage, root, errors, warnings):
         errors.append("C9[A5-C]：方案分析产出物 %s 缺决策树结构标记（须含 ≥2 个：选项/推荐/决策树/理由，实际 %s）" % (found_path, "、".join(hits) if hits else "无"))
 
 
+def check_title_scope(text, sections, stage, errors):
+    """C10：H1 标题里的 issue 编号必须与 §1「范围清单」行完全一致。
+
+    漏写标题会让人以为这单只改了几条（真实翻车：标题写 #27/#28/#30/#31，正文 9 条）。
+    """
+    if stage != "draft":
+        return
+    head = ""
+    for line in text.splitlines():
+        if line.startswith("# "):
+            head = line
+            break
+    if not head:
+        return
+    scope_line = ""
+    body = sections.get(1, ("", ""))[1]
+    for line in body.splitlines():
+        if "范围清单" in line:
+            scope_line = line
+            break
+    if not scope_line:
+        return
+    title_ids = set(re.findall(r"#(\d+)", head))
+    scope_ids = set(re.findall(r"#(\d+)", scope_line))
+    if not scope_ids:
+        return
+    missing = sorted(scope_ids - title_ids, key=int)
+    extra = sorted(title_ids - scope_ids, key=int)
+    if missing:
+        errors.append("C10：标题缺 issue 编号 %s（范围清单里有，标题里没有）"
+                      % "、".join("#" + x for x in missing))
+    if extra:
+        errors.append("C10：标题多出范围外的 issue %s（范围清单里没有）"
+                      % "、".join("#" + x for x in extra))
+
+
+def check_decision_pack(sections, stage, spec_version, errors, warnings):
+    """C6：spec_version >= 3 的 spec 必须在 §1 写「决策包」三项。
+
+    - 轨道：feature / bug / refactor / perf / framework / spike
+    - 形态：0 单干 / 1 小改 / 2 中改 / 3 大改
+    - issue 记录：不记录 / 只记录 / 记录并跟进（**只记录不判红**：选「不记录」也是合法结果）
+    """
+    if stage != "draft":
+        return
+    try:
+        major = int(str(spec_version).split(".")[0])
+    except (TypeError, ValueError):
+        return
+    if major < 3:
+        return
+    body = sections.get(1, ("", ""))[1]
+    if "决策包" not in body:
+        errors.append("C6：§1 缺「决策包」——每轮开始必须写下 轨道 / 形态 / issue 记录 三项")
+        return
+    missing = [k for k in ("轨道", "形态", "issue") if k not in body]
+    if missing:
+        errors.append("C6：决策包缺项：%s（三项必须一次写全）" % "、".join(missing))
+    if not re.search(r"(feature|bug|refactor|perf|framework|spike)", body):
+        errors.append("C6：决策包未写变更轨道（feature/bug/refactor/perf/framework/spike）")
+    if not re.search(r"(0\s*单干|1\s*小改|2\s*中改|3\s*大改|单干|团队)", body):
+        errors.append("C6：决策包未写执行形态（0 单干 / 1 小改 / 2 中改 / 3 大改）")
+    if not re.search(r"(不记录|只记录|记录并跟进)", body):
+        errors.append("C6：决策包未写 issue 口径（不记录 / 只记录 / 记录并跟进）")
+
+
 def _is_v5_or_later(spec_version):
     """C13/C31 仅对 v5.0.0+ spec 生效（执行模式节、产出物 schema 是 v5.0.0 新增）。
 
@@ -1719,6 +1785,12 @@ def main(argv=None):
         check_new_specific(normalized, sections, clauses, args.stage, root, errors, warnings)
         # C9[A5-C]：draft 阶段校验方案分析产出物（先分析后契约）
         check_analysis_artifact(normalized, sections, args.stage, root, errors, warnings)
+        # C10：标题里的 issue 编号必须与 §1 范围清单一致（防标题漏 issue）
+        check_title_scope(normalized, sections, args.stage, errors)
+        # C6（本轮新增）：spec_version >= 3 的 spec 必须在 §1 写「决策包」（轨道 / 形态 / issue 记录）
+        check_decision_pack(sections, args.stage,
+                            (fm_info["fm"].get("spec_version", "") or "").strip().strip('"').strip("'"),
+                            errors, warnings)
         # C8[A4-C]：paused 状态校验 pause/复盘记录文件存在
         if fm_info["fm"].get("status", "").strip() == "paused":
             check_pause_files(spec_real.name, root, errors, warnings)

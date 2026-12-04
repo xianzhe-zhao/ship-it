@@ -78,6 +78,9 @@ STEPS = [
 STEP_NAME = dict(STEPS)
 
 RING_STATES = ("done", "active", "fail", "stale", "pending", "skip", "concerns")
+BACKLOG_STATES = ("open", "done")
+BLOCK_STATES = ("open", "resolved")
+CLOSED_STATES = ("done", "resolved")
 RING_BY = ("lead",)
 GATE_BY = ("gate",)
 PATROL_BY = ("auditor",)
@@ -320,6 +323,10 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
                 st = ev.get("state")
                 if st:
                     rings[rid]["state"] = st
+                    # 回到 pending = 本轮重开，旧证据（门禁/用时/备注）必须清掉，否则卡片会自相矛盾
+                    if st == "pending":
+                        for k in ("gate", "elapsed", "note"):
+                            rings[rid][k] = ""
                 for k in ("gate", "elapsed", "note"):
                     if ev.get(k):
                         rings[rid][k] = ev[k]
@@ -360,9 +367,25 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
         elif t == "test":
             tests.append(ev)
         elif t == "block":
-            blocks[ev.get("id", "")] = {"id": ev.get("id", ""), "desc": ev.get("desc", ""), "since": ev.get("at", ""), "rounds": ev.get("rounds", 1)}
+            bid = ev.get("id", "")
+            blocks[bid] = {
+                "id": bid,
+                "desc": ev.get("desc", ""),
+                "since": ev.get("at", ""),
+                "rounds": ev.get("rounds", 1),
+                "state": ev.get("state") or "open",
+                "evidence": ev.get("evidence") or [],
+            }
         elif t == "backlog":
-            backlog[ev.get("id", "")] = {"id": ev.get("id", ""), "desc": ev.get("desc", ""), "severity": ev.get("severity", "P2"), "source": ev.get("source", "")}
+            bid = ev.get("id", "")
+            backlog[bid] = {
+                "id": bid,
+                "desc": ev.get("desc", ""),
+                "severity": ev.get("severity", "P2"),
+                "source": ev.get("source", ""),
+                "state": ev.get("state") or "open",
+                "evidence": ev.get("evidence") or [],
+            }
 
     current = _current(rings, gates)
     ring_list = [rings[i] for i, _ in STEPS]
@@ -370,6 +393,16 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
     done = sum(1 for r in ring_list if r["state"] in ("done", "skip"))
     updated = max((ev.get("at", "") for ev in events), default="")
     conflicts = compute_conflicts(rings, ring_at, gates, spec, current)
+
+    def _split(items: dict) -> tuple[list, list]:
+        """按 state 分成「未完成」与「已完成」两段；关闭项保留依据便于追溯。"""
+        opened, closed = [], []
+        for item in items.values():
+            (closed if item.get("state") in CLOSED_STATES else opened).append(item)
+        return opened, closed
+
+    backlog_open, backlog_closed = _split(backlog)
+    blocks_open, blocks_closed = _split(blocks)
 
     return {
         "schema": 2,
@@ -380,6 +413,10 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
             "revision": spec.get("revision", ""),
             "sign_hash": spec.get("sign_hash", ""),
             "status": spec.get("status", ""),
+            # 本轮决策包（轨道 / 形态 / issue 口径）来自 docs/board/config.json，看板顶部据此显示
+            "track": str((read_config(root) if root else {}).get("track") or ""),
+            "mode": str((read_config(root) if root else {}).get("mode") or ""),
+            "issue": str((read_config(root) if root else {}).get("issue") or ""),
             "updated": updated,
         },
         "current": current,
@@ -391,8 +428,10 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
         "pauses": pauses,
         "reviews": reviews,
         "tests": tests,
-        "blocks": list(blocks.values()),
-        "backlog": list(backlog.values()),
+        "blocks": blocks_open,
+        "blocks_closed": blocks_closed,
+        "backlog": backlog_open,
+        "backlog_closed": backlog_closed,
         "stats": {
             "events": len(events),
             "done": done,
@@ -400,7 +439,8 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
             "gates": len(gates),
             "decisions": len(decisions),
         },
-        "recent": [{k: v for k, v in ev.items() if k != "_line"} for ev in events[-20:]],
+        # 全量：看板要能看到任意一条历史事件（C4），折叠由渲染层负责
+        "recent": [{k: v for k, v in ev.items() if k != "_line"} for ev in events],
     }
 
 
@@ -499,6 +539,22 @@ def validate_event(ev: dict) -> list[str]:
         errs.append(f"review 只允许 by ∈ {REVIEW_BY}")
     if t == "test" and by not in TEST_BY:
         errs.append(f"test 只允许 by ∈ {TEST_BY}")
+    if t == "backlog":
+        if not str(ev.get("id", "")).startswith("B-"):
+            errs.append("backlog 的 id 必须是 B-<数字>")
+        state = ev.get("state") or "open"
+        if state not in BACKLOG_STATES:
+            errs.append(f"backlog 的 state 必须是 {BACKLOG_STATES}")
+        if state == "done" and not ev.get("evidence"):
+            errs.append("关闭待办（state=done）必须带 evidence（依据路径），否则等于一键假装完成")
+    if t == "block":
+        if not str(ev.get("id", "")).startswith("K-"):
+            errs.append("block 的 id 必须是 K-<数字>")
+        state = ev.get("state") or "open"
+        if state not in BLOCK_STATES:
+            errs.append(f"block 的 state 必须是 {BLOCK_STATES}")
+        if state == "resolved" and not ev.get("evidence"):
+            errs.append("解除阻塞（state=resolved）必须带 evidence（依据路径）")
     return errs
 
 
@@ -554,9 +610,23 @@ def cmd_emit(args) -> int:
         )
         ev["pass"] = ev.pop("pass_")
     elif args.type == "block":
-        ev.update(id=args.id, desc=args.desc, since=ev["at"], rounds=args.rounds or 1)
+        ev.update(
+            id=args.id,
+            desc=args.desc,
+            since=ev["at"],
+            rounds=args.rounds or 1,
+            state=args.state or "open",
+            evidence=args.evidence or [],
+        )
     elif args.type == "backlog":
-        ev.update(id=args.id, desc=args.desc, severity=args.severity or "P2", source=args.source or "")
+        ev.update(
+            id=args.id,
+            desc=args.desc,
+            severity=args.severity or "P2",
+            source=args.source or "",
+            state=args.state or "open",
+            evidence=args.evidence or [],
+        )
 
     errs = validate_event(ev)
     if errs:
@@ -626,6 +696,7 @@ def cmd_status(args) -> int:
 
 def cmd_config(args) -> int:
     root = Path(args.root).resolve()
+    updates: dict = {}
     if args.spec:
         p = Path(args.spec)
         target = p if p.is_absolute() else (root / p)
@@ -633,8 +704,17 @@ def cmd_config(args) -> int:
             print("config 被拒绝：spec 不存在：%s" % args.spec)
             return 1
         rel = target.resolve().relative_to(root.resolve()).as_posix() if target.resolve().is_relative_to(root.resolve()) else target.as_posix()
-        path = write_config(root, {"spec": rel, "pinned_at": args.at or now_iso()})
-        print("已锁定当前 spec → %s（%s）" % (rel, path))
+        updates["spec"] = rel
+        updates["pinned_at"] = args.at or now_iso()
+    for key in ("track", "mode", "issue"):
+        val = getattr(args, key, None)
+        if val:
+            updates[key] = val
+    if updates:
+        path = write_config(root, updates)
+        for k, v in updates.items():
+            print("%-9s: %s" % (k, v))
+        print("已写入 %s" % path)
         return 0
     cfg = read_config(root)
     print("docs/board/%s" % CONFIG_NAME)
@@ -643,6 +723,9 @@ def cmd_config(args) -> int:
         print("（空）未锁定 spec，derive 会取 docs/specs/ 里文件名最新的一个")
         return 0
     print("spec      : %s" % (cfg.get("spec") or "—"))
+    print("track     : %s" % (cfg.get("track") or "—"))
+    print("mode      : %s" % (cfg.get("mode") or "—"))
+    print("issue     : %s" % (cfg.get("issue") or "—"))
     print("pinned_at : %s" % (cfg.get("pinned_at") or "—"))
     return 0
 
@@ -663,7 +746,9 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("type", choices=["ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog"])
     e.add_argument("--by", default="lead", help="写入者：gate/lead/user/auditor/referee/security/tester")
     e.add_argument("--id", default=None, help="ring 用步号 1..9；decision/block/backlog 用 D-n / K-n / B-n")
-    e.add_argument("--state", default=None, choices=list(RING_STATES))
+    e.add_argument("--state", default=None,
+                   choices=list(RING_STATES) + ["open", "resolved"],
+                   help="ring 用进度状态；backlog 用 open|done；block 用 open|resolved")
     e.add_argument("--gate", default=None)
     e.add_argument("--elapsed", default=None)
     e.add_argument("--note", default=None)
@@ -706,9 +791,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--spec", default=None)
     s.add_argument("--project", default=None)
 
-    c = sub.add_parser("config", help="锁定当前 spec（避免新 spec 改变看板选取）")
+    c = sub.add_parser("config", help="锁定当前 spec / 记录本轮轨道与形态")
     add_common(c)
     c.add_argument("--spec", default=None, help="要锁定的 spec 路径（省略则显示当前配置）")
+    c.add_argument("--track", default=None, help="本轮变更轨道：feature/bug/refactor/perf/framework/spike")
+    c.add_argument("--mode", default=None, help="本轮执行形态：0 单干 / 1 小改 / 2 中改 / 3 大改")
+    c.add_argument("--issue", default=None, help="本轮 issue 口径：不记录 / 只记录 / 记录并跟进")
 
     return ap
 

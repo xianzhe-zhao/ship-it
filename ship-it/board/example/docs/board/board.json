@@ -6,6 +6,9 @@
     "revision": "1",
     "sign_hash": "3a7f5c9e2b8d4f6a1c0e7b3d9a5f2e8c4b1d6a9e7c3f0b5d8a2e6c1f4b7d0a93",
     "status": "signed",
+    "track": "",
+    "mode": "",
+    "issue": "",
     "updated": "2026-12-04T10:28:00+08:00"
   },
   "current": {
@@ -225,17 +228,23 @@
       "id": "K-1",
       "desc": "check_docs 红：team-mode 有旧口径",
       "since": "2026-12-04T10:21:00+08:00",
-      "rounds": 1
+      "rounds": 1,
+      "state": "open",
+      "evidence": []
     }
   ],
+  "blocks_closed": [],
   "backlog": [
     {
       "id": "B-1",
       "desc": "看板支持按环折叠历史",
       "severity": "P2",
-      "source": "2026-12-04 讨论"
+      "source": "2026-12-04 讨论",
+      "state": "open",
+      "evidence": []
     }
   ],
+  "backlog_closed": [],
   "stats": {
     "events": 15,
     "done": 2,

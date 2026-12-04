@@ -226,6 +226,28 @@ def check_board_obj(board: dict, root: Path, spec: dict | None, spec_path):
     if decisions and bad_d == 0:
         passes.append("决策台账：%d 条合格" % len(decisions))
 
+    # B7 已关闭的待办/阻塞必须能追到依据（防「一键假装完成」）
+    closed_total = 0
+    bad_closed = 0
+    for label, key in (("待办", "backlog_closed"), ("阻塞", "blocks_closed")):
+        for item in board.get(key) or []:
+            closed_total += 1
+            evidence = item.get("evidence") or []
+            if not evidence:
+                errors.append("%s %s 已关闭但缺依据（关闭要带 evidence）" % (label, item.get("id")))
+                bad_closed += 1
+                continue
+            for path in evidence:
+                p = str(path).split("#", 1)[0].strip()
+                if not L.evidence_in_scope(p):
+                    errors.append("%s %s 的依据不在 docs/specs 或 docs/reviews：%s" % (label, item.get("id"), p))
+                    bad_closed += 1
+                elif not (root / p).exists():
+                    errors.append("%s %s 的依据路径不存在：%s" % (label, item.get("id"), p))
+                    bad_closed += 1
+    if closed_total and bad_closed == 0:
+        passes.append("关闭留痕：%d 条已关闭项都有依据" % closed_total)
+
     if spec is not None:
         status = str(spec.get("status") or "").strip()
         if status in L.STATUS_RANGE:

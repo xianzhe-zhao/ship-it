@@ -1,24 +1,24 @@
 # 看板 · ship-it
 
-更新：2026-12-04T14:21:12+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-04T15:20:08+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-express-layer.md ｜ 状态：signed ｜ 修订：—
 
 ## 现在在哪
-Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：3m ｜ 下一步：交付完成
+Step 3 编码 + 自检 ｜ 门禁：check_board self（PENDING）｜ 已用： ｜ 下一步：测试两支柱
 
-进度：9/9 步（100%）｜ 事件 61 条 ｜ 决策 11 条 ｜ 门禁 20 次
+进度：2/9 步（22%）｜ 事件 104 条 ｜ 决策 20 条 ｜ 门禁 27 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
 |---|---|---|---|---|---|
-| 1 | 需求澄清 | 完成 | check_spec draft | 12m | 决策树产出物 + 四零件自评 + 三口径确认 |
-| 2 | spec 契约 + 签约 | 完成 | check_spec spec | 25m | 用户回复「签约」，sign_hash=e4d237d3 |
-| 3 | 编码 + 自检 | 完成 | check_board self | 22m | 时区归一+校验+渲染；32 条用例绿 |
-| 4 | 测试两支柱 | 完成 | tests.test_board | 19m | 157 条全量 0 失败；看板 32 条全绿 |
-| 5 | 契约核销 | 完成 | check_spec verify | 6m | C1-C4 全部核销，核销率 4/4 |
-| 6 | 用户验收 | 完成 | check_spec accept | 4m | 用户验收，A1-A3 全勾，accept_commit=621b2de |
-| 7 | 版本 + PR | 完成 | git push | 6m | 不建 PR（用户决定），4 个提交推到 feature/board-ledger-antd-theme；版本号按决策保持 5.4.1 |
-| 8 | 发布正式系统 | 跳过 |  |  | 单系统形态：无测试/正式环境，Step 8 发布跳过（沿用 SKILL 形态表） |
-| 9 | 清理 + 记录 | 完成 | check_board self | 3m | tmp 临时文件清零；测试报告补验收后追加段；159 条全量 0 失败 |
+| 1 | 需求澄清 | 完成 | check_spec draft | 28m | 需求定稿：五问+范围锁定+草稿复核（R1/R2 选择器追问） |
+| 2 | spec 契约 + 签约 | 完成 | check_spec spec | 9m | 用户回复「签约」；sign_hash=8497c1d5（C1-C10） |
+| 3 | 编码 + 自检 | 进行中 | check_board self |  | 实现 C10 进度卡 + 版本 5.4.2 + 清理 |
+| 4 | 测试两支柱 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
+| 5 | 契约核销 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
+| 6 | 用户验收 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
+| 7 | 版本 + PR | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
+| 8 | 发布正式系统 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
+| 9 | 清理 + 记录 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |
@@ -34,6 +34,15 @@ Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：3m �
 | D-009 | 6 | 时区契约是否验收通过 | A1-A3 全勾，验收通过 | 我拍的板 | ship-it/docs/specs/2026-12-04-beijing-timezone.md |
 | D-010 | 7 | Step 7 是否创建 PR | 不建 PR，全部提交到分支 | 我拍的板 | docs/reviews/2026-12-04-test-report.md |
 | D-011 | 1 | 看板风格 / 样式检查严格度 / 时间线方向 要不要每单再问 | 不问，写死为既定规范 | 我拍的板 | docs/reviews/2026-12-04-board-standards.md |
+| D-012 | 1 | R1-Q3 本轮范围 | 9 条全做 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-013 | 1 | R1-Q2 需求定稿判定 | gstack 那套：五问门槛 + 范围锁定 + 草稿复核 + 定稿后一次签约提醒 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-014 | 1 | R1-Q1 版本号 | 5.4.2（patch） | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-015 | 1 | R2-Q1 已关闭项怎么显示 | 独立「已完成」区 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-016 | 1 | R2-Q2 时间线默认展开条数 | 固定 20 条 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-017 | 1 | R2-Q3 长备注渲染 | 截断 40 字 + 悬停看全文 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-018 | 1 | R2-Q4 Phase 1 五问是否认可 | 认可 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-019 | 1 | 契约草稿（C1-C9）是否准确、可否定稿 | 准确，可以定稿；九条完全对应 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-020 | 1 | 改版后（标题含 9 条 + C10）草稿能否定稿 | 可以定稿；C10 显示「已完成 N/9 + 当前第 M 步」 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -58,6 +67,13 @@ Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：3m �
 | check_text | verify | 9 | 0 | PASS | 2026-12-04T14:03:44+08:00 | docs/reviews/2026-12-04-gate-step9-text.log |
 | check_docs | verify | 9 | 0 | PASS | 2026-12-04T14:03:44+08:00 | docs/reviews/2026-12-04-gate-step9-docs.log |
 | check_board(self) | verify | 9 | 0 | PASS | 2026-12-04T14:03:54+08:00 | docs/reviews/2026-12-04-gate-step9-board.log |
+| check_spec | draft | 1 | 0 | PASS | 2026-12-04T14:42:06+08:00 | docs/reviews/2026-12-04-gate-express-draft.log |
+| check_spec | spec | 2 | 0 | PASS | 2026-12-04T14:42:06+08:00 | docs/reviews/2026-12-04-gate-express-spec.log |
+| check_spec | draft | 2 | 0 | PASS | 2026-12-04T14:47:42+08:00 | docs/reviews/2026-12-04-gate-express-redraft.log |
+| check_spec | draft | 2 | 0 | PASS | 2026-12-04T14:52:30+08:00 | docs/reviews/2026-12-04-gate-express-redraft2.log |
+| check_spec | draft | 2 | 0 | PASS | 2026-12-04T14:56:48+08:00 | docs/reviews/2026-12-04-gate-express-redraft3.log |
+| check_spec | draft | 1 | 0 | PASS | 2026-12-04T15:10:56+08:00 | docs/reviews/2026-12-04-gate-dor-draft.log |
+| check_spec | spec | 2 | 0 | PASS | 2026-12-04T15:20:08+08:00 | docs/reviews/2026-12-04-gate-express-sign.log |
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）
@@ -73,5 +89,13 @@ Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：3m �
 - [待办] B-11（P2）PR 描述过期：仍写未经 9 步流程/版本号未 bump
 - [待办] B-12（P3）仓库跟踪了垃圾文件 tmp/test-conn.txt
 - [待办] B-13（P2）ship-it x gstack 整合：gstack=router+56 子技能集合；流程/闸门/看板归 ship-it，手艺按环派 gstack；推荐方案 A（只借不并），禁用 gstack /ship
+- [待办] B-14（P1）签约/验收汇报必须给可点击的实时 HTML 链接（本地静态服务 http://127.0.0.1:8791/docs/board/BOARD.html），截图与纯路径不合格
+- [待办] B-15（P1）看板/分析页交付必须给可点击实时链接（会话内起一次静态服务，HTML 重生成刷新即更新；截图与纯路径不合格）
+- [待办] B-16（P1）#29 已并入本轮：决策包三项（轨道/形态/issue）写进 spec §1 + config.json + 看板徽标，check_spec 对 spec_version>=3 校验
+- [待办] B-17（P1）签约提醒不得提前：需 draft 绿 + 用户明确说讨论完 + 本轮未提醒过，且只提醒一次
+- [待办] B-18（P1）Step 1 必须真正分轮追问：记录 查验→据此提问→用户答；未确认假设不得进条款、不得请签约
+- [待办] B-20（P1）追问必须用选择器（一次 3-5 问、选项带推荐、保留自由输入），不用聊天表格让用户手打
+- [待办] B-21（P2）概览「Step 2」与「1/9 步」并排不解释，需同时显示已完成 N/9 与当前第 M 步（C10）
+- [待办] B-22（P2）契约标题漏 issue（只写 4 条，正文 9 条）；新增 check_spec 标题与范围清单一致校验
 - [阻塞] K-1 推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187（自 2026-12-04T13:33:02+08:00，第 1 轮）
 - [阻塞] K-2 版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升（自 2026-12-04T13:33:02+08:00，第 1 轮）
