@@ -6,7 +6,7 @@
     "revision": "",
     "sign_hash": "e4d237d3035353561a67bb4e622c755600c0658549f716a9700080626da4fcfd",
     "status": "accepted",
-    "updated": "2026-12-04T14:10:09+08:00"
+    "updated": "2026-12-04T14:11:45+08:00"
   },
   "current": {
     "step": 9,
@@ -505,26 +505,22 @@
       "desc": "仓库跟踪了垃圾文件 tmp/test-conn.txt",
       "severity": "P3",
       "source": "GitHub #33"
+    },
+    {
+      "id": "B-13",
+      "desc": "ship-it x gstack 整合：gstack=router+56 子技能集合；流程/闸门/看板归 ship-it，手艺按环派 gstack；推荐方案 A（只借不并），禁用 gstack /ship",
+      "severity": "P2",
+      "source": "GitHub #35"
     }
   ],
   "stats": {
-    "events": 57,
+    "events": 58,
     "done": 9,
     "total": 9,
     "gates": 20,
     "decisions": 10
   },
   "recent": [
-    {
-      "at": "2026-12-04T13:56:18+08:00",
-      "type": "ring",
-      "by": "lead",
-      "id": 5,
-      "state": "done",
-      "gate": "check_spec verify",
-      "elapsed": "6m",
-      "note": "C1-C4 全部核销，核销率 4/4"
-    },
     {
       "at": "2026-12-04T14:00:17+08:00",
       "type": "backlog",
@@ -717,6 +713,15 @@
       "desc": "仓库跟踪了垃圾文件 tmp/test-conn.txt",
       "severity": "P3",
       "source": "GitHub #33"
+    },
+    {
+      "at": "2026-12-04T14:11:45+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-13",
+      "desc": "ship-it x gstack 整合：gstack=router+56 子技能集合；流程/闸门/看板归 ship-it，手艺按环派 gstack；推荐方案 A（只借不并），禁用 gstack /ship",
+      "severity": "P2",
+      "source": "GitHub #35"
     }
   ]
 }

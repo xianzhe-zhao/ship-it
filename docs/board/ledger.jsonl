@@ -55,3 +55,4 @@
 {"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-10", "desc": "概览时间线只显示最近 20 条，53 条里 33 条看不到", "severity": "P2", "source": "GitHub #31"}
 {"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-11", "desc": "PR 描述过期：仍写未经 9 步流程/版本号未 bump", "severity": "P2", "source": "GitHub #32"}
 {"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-12", "desc": "仓库跟踪了垃圾文件 tmp/test-conn.txt", "severity": "P3", "source": "GitHub #33"}
+{"at": "2026-12-04T14:11:45+08:00", "type": "backlog", "by": "lead", "id": "B-13", "desc": "ship-it x gstack 整合：gstack=router+56 子技能集合；流程/闸门/看板归 ship-it，手艺按环派 gstack；推荐方案 A（只借不并），禁用 gstack /ship", "severity": "P2", "source": "GitHub #35"}

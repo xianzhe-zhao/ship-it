@@ -109,3 +109,12 @@ ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存�
 
 - **状态**：保留 ｜ **严重度**：P2 ｜ **Issue**：[#34](https://github.com/xianzhe-zhao/ship-it/issues/34)
 - **说明**：决策 D-007 要求走完流程再升；下次契约收尾时按 minor 升 5.5.0 并三处同步。
+
+## 2026-12-04 · ship-it × gstack 整合（B-13）
+
+- **状态**：待开契约 ｜ **严重度**：P2 ｜ **Issue**：[#35](https://github.com/xianzhe-zhao/ship-it/issues/35)
+- **结论**：gstack 是「router + 56 个子技能」的**技能集合**（扁平装 ~/.claude/skills，sections/ 按需加载），不是单个 skill。
+- **分工**：流程 / 闸门 / 看板归 ship-it；具体手艺（写 spec、审查、安全审、QA、复盘）按环派 gstack 子技能，产物落 docs/reviews/ 由闸门校验。
+- **红线**：gstack 技能不得改 spec、不得写 docs/board/、不得自己合并 PR；**禁用 gstack 的 /ship**，发布只走 ship-it Step 7/8。
+- **方案**：推荐 A（只借不并：按环派发 + 产物契约），B（ship-it 当 router）/ C（按环重写）= 后置。
+- **顺序**：先 #23 拆分 → 本项试点 Step 3/4（/review + /qa）→ 结论为正再扩环。
