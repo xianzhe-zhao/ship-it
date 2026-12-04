@@ -89,7 +89,7 @@ const short = (t) => String(t ?? '').slice(11, 16)
 const md = []
 md.push(`# 看板 · ${meta.project ?? '未命名'}`)
 md.push('')
-md.push(`更新：${meta.updated ?? '—'} ｜ spec：${meta.spec ?? '—'} ｜ 状态：${meta.status ?? '—'} ｜ 修订：${meta.revision ?? '—'}`)
+md.push(`更新：${meta.updated ?? '—'} ｜ spec：${meta.spec || '未关联'} ｜ 状态：${meta.status || '—'} ｜ 修订：${meta.revision || '—'}`)
 md.push('')
 md.push('## 现在在哪')
 md.push(`Step ${cur.step ?? '—'} ${cur.name ?? ''} ｜ 门禁：${cur.gate ?? '—'}（${cur.gate_state ?? 'PENDING'}）｜ 已用：${cur.elapsed ?? '—'} ｜ 下一步：${cur.next ?? '—'}`)
@@ -286,9 +286,11 @@ ${CSS}
     <div>
       <h1>ship-it 看板 <span class="light">· ${esc(meta.project ?? '未命名')}</span></h1>
       <div class="meta-line">
-        <span>spec <b class="mono">${esc(meta.spec || '—')}</b></span>
+        ${meta.spec
+          ? `<span>spec <b class="mono">${esc(meta.spec)}</b></span>
         <span>状态 <b>${esc(meta.status || '—')}</b></span>
-        <span>修订 <b>${esc(meta.revision ?? '—')}</b></span>
+        <span>修订 <b>${esc(meta.revision ?? '—')}</b></span>`
+          : '<span>未关联 spec（本看板只记事件，不做契约联动）</span>'}
         ${meta.sign_hash ? `<span>签名 <b class="mono">${esc(String(meta.sign_hash).slice(0, 12))}…</b></span>` : ''}
         <span>更新 <b>${esc(fmt(meta.updated))}</b></span>
       </div>

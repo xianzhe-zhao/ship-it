@@ -357,5 +357,23 @@ class GenBoardTest(BoardCase):
         self.assertNotIn("undefined", html, "占位符没替换")
 
 
+@unittest.skipUnless(NODE, "需要 node 才能生成看板")
+class GenBoardNoSpecTest(BoardCase):
+    """没有 spec 的项目（本仓库自己就是这样）：看板照样能画，且不出现空字段。"""
+
+    def test_board_without_spec_says_unlinked(self) -> None:
+        self.spec.unlink()
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+        board = self.board_json()
+        self.assertFalse(board["meta"]["spec"], "没有 spec 时 meta.spec 应为空")
+        r = subprocess.run([NODE, str(GEN)], cwd=str(self.root), text=True, encoding="utf-8",
+                           errors="replace", capture_output=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        html = (self.root / "docs" / "board" / "BOARD.html").read_text(encoding="utf-8")
+        self.assertIn("未关联 spec", html, "没有 spec 时要写明「未关联」，不能留空字段")
+        self.assertNotIn("undefined", html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
