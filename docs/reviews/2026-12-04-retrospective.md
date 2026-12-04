@@ -77,3 +77,18 @@
 2. **D3 版本号单一事实源**：让 `check_docs` 从 `SKILL.md` 读版本，别硬编码；
 3. **B1/B2 扩展到分析产出物**：产出物里的 issue 清单也纳入一致性校验；
 4. **E3 `.dsh-project-memory`** 是否移出版本库（需用户拍板）。
+
+## 五、未解决项已登记为 issue（2026-12-04 归档时补）
+
+| Issue | 内容 | 对应复盘条目 |
+|---|---|---|
+| [#40](https://github.com/xianzhe-zhao/ship-it/issues/40) | 看板同一轮次无法复位 | E1 |
+| [#41](https://github.com/xianzhe-zhao/ship-it/issues/41) | `recent` 全量后 HTML 体积无阈值、未实测 | E2 |
+| [#42](https://github.com/xianzhe-zhao/ship-it/issues/42) | `.dsh-project-memory` 被 git 跟踪 | E3 |
+| [#43](https://github.com/xianzhe-zhao/ship-it/issues/43) | 版本号非单一事实源（`EXPECTED_VERSION` 硬编码） | D3 |
+| [#44](https://github.com/xianzhe-zhao/ship-it/issues/44) | `SKILL.md` 398/400 行，只剩 2 行余量 | 本轮实测 |
+| [#45](https://github.com/xianzhe-zhao/ship-it/issues/45) | 分析产出物与条款无一致性校验 | B2 |
+| [#46](https://github.com/xianzhe-zhao/ship-it/issues/46) | 闸门日志缺少「证据受保护」校验 | D1 |
+| [#47](https://github.com/xianzhe-zhao/ship-it/issues/47) | `emit` 参数含中文引号/括号被 shell 吃掉 | D2 |
+
+**已解决的不再登记**（C1–C10 全部核销，13 个 issue 已关闭）。
