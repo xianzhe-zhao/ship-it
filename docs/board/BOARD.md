@@ -1,11 +1,11 @@
 # 看板 · ship-it
 
-更新：2026-12-04T14:02:16+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-04T14:03:54+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 7 版本 + PR ｜ 门禁：PR（PENDING）｜ 已用： ｜ 下一步：发布正式系统
+Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：3m ｜ 下一步：交付完成
 
-进度：6/9 步（67%）｜ 事件 45 条 ｜ 决策 10 条 ｜ 门禁 16 次
+进度：9/9 步（100%）｜ 事件 52 条 ｜ 决策 10 条 ｜ 门禁 20 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -16,9 +16,9 @@ Step 7 版本 + PR ｜ 门禁：PR（PENDING）｜ 已用： ｜ 下一步：发
 | 4 | 测试两支柱 | 完成 | tests.test_board | 19m | 157 条全量 0 失败；看板 32 条全绿 |
 | 5 | 契约核销 | 完成 | check_spec verify | 6m | C1-C4 全部核销，核销率 4/4 |
 | 6 | 用户验收 | 完成 | check_spec accept | 4m | 用户验收，A1-A3 全勾，accept_commit=621b2de |
-| 7 | 版本 + PR | 进行中 | PR |  | 版本号按决策保持 5.4.1；准备 PR |
-| 8 | 发布正式系统 | 未开始 |  |  |  |
-| 9 | 清理 + 记录 | 未开始 |  |  |  |
+| 7 | 版本 + PR | 完成 | git push | 6m | 不建 PR（用户决定），4 个提交推到 feature/board-ledger-antd-theme；版本号按决策保持 5.4.1 |
+| 8 | 发布正式系统 | 跳过 |  |  | 单系统形态：无测试/正式环境，Step 8 发布跳过（沿用 SKILL 形态表） |
+| 9 | 清理 + 记录 | 完成 | check_board self | 3m | tmp 临时文件清零；测试报告补验收后追加段；159 条全量 0 失败 |
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |
@@ -53,6 +53,10 @@ Step 7 版本 + PR ｜ 门禁：PR（PENDING）｜ 已用： ｜ 下一步：发
 | tests.run_suite | test | 4 | 2 | SKIP | 2026-12-04T13:56:17+08:00 | docs/reviews/2026-12-04-gate-step4-suite.log |
 | check_spec | verify | 5 | 0 | PASS | 2026-12-04T13:56:18+08:00 | docs/reviews/2026-12-04-gate-step5-verify.log |
 | check_spec | accept | 6 | 0 | PASS | 2026-12-04T14:01:16+08:00 | docs/reviews/2026-12-04-gate-step6-accept.log |
+| git push | push | 7 | 0 | PASS | 2026-12-04T14:03:43+08:00 | docs/reviews/2026-12-04-gate-step7-push.log |
+| check_text | verify | 9 | 0 | PASS | 2026-12-04T14:03:44+08:00 | docs/reviews/2026-12-04-gate-step9-text.log |
+| check_docs | verify | 9 | 0 | PASS | 2026-12-04T14:03:44+08:00 | docs/reviews/2026-12-04-gate-step9-docs.log |
+| check_board(self) | verify | 9 | 0 | PASS | 2026-12-04T14:03:54+08:00 | docs/reviews/2026-12-04-gate-step9-board.log |
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）

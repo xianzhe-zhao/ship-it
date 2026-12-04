@@ -43,3 +43,10 @@
 {"at": "2026-12-04T14:01:17+08:00", "type": "ring", "by": "lead", "id": 6, "state": "done", "gate": "check_spec accept", "elapsed": "4m", "note": "用户验收，A1-A3 全勾，accept_commit=621b2de"}
 {"at": "2026-12-04T14:01:17+08:00", "type": "ring", "by": "lead", "id": 7, "state": "active", "gate": "PR", "elapsed": "", "note": "版本号按决策保持 5.4.1；准备 PR"}
 {"at": "2026-12-04T14:02:16+08:00", "type": "decision", "by": "user", "id": "D-010", "step": 7, "question": "Step 7 是否创建 PR", "options": [], "chosen": "不建 PR，全部提交到分支", "rationale": "用户要求先不提交 PR；PR #22 已关闭，main 不动", "evidence": ["docs/reviews/2026-12-04-test-report.md"], "reversible": true}
+{"at": "2026-12-04T14:03:43+08:00", "type": "gate", "by": "gate", "name": "git push", "stage": "push", "step": 7, "exit": 0, "log": "docs/reviews/2026-12-04-gate-step7-push.log"}
+{"at": "2026-12-04T14:03:44+08:00", "type": "ring", "by": "lead", "id": 7, "state": "done", "gate": "git push", "elapsed": "6m", "note": "不建 PR（用户决定），4 个提交推到 feature/board-ledger-antd-theme；版本号按决策保持 5.4.1"}
+{"at": "2026-12-04T14:03:44+08:00", "type": "ring", "by": "lead", "id": 8, "state": "skip", "gate": "", "elapsed": "", "note": "单系统形态：无测试/正式环境，Step 8 发布跳过（沿用 SKILL 形态表）"}
+{"at": "2026-12-04T14:03:44+08:00", "type": "gate", "by": "gate", "name": "check_text", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-gate-step9-text.log"}
+{"at": "2026-12-04T14:03:44+08:00", "type": "gate", "by": "gate", "name": "check_docs", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-gate-step9-docs.log"}
+{"at": "2026-12-04T14:03:44+08:00", "type": "ring", "by": "lead", "id": 9, "state": "done", "gate": "check_board self", "elapsed": "3m", "note": "tmp 临时文件清零；测试报告补验收后追加段；159 条全量 0 失败"}
+{"at": "2026-12-04T14:03:54+08:00", "type": "gate", "by": "gate", "name": "check_board(self)", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-gate-step9-board.log"}

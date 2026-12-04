@@ -95,3 +95,18 @@
 
 C1（写入归一）、C2（既有非 +08:00 判红）、C3（渲染固定北京时间）、C4（按真实时刻比较）四条均有用例覆盖且全绿；
 全量 157 条无回归；两份看板数据文件在改造后仍通过三层校验。
+
+---
+
+## 附：验收后追加（2026-12-04T14:02:37..14:03:35）
+
+验收通过后发现并修复一个工具缺陷：check_board 的「决策依据限域」用 startswith('docs/specs/') 判定，
+把本仓库自己的 ship-it/docs/specs/... 判成越域（红）。修复为 ledger.evidence_in_scope()：允许内嵌一层
+<pkg>/docs/specs|reviews/，仍禁止 specs/reviews 之外的路径。新增 2 条用例。
+
+| 项 | 值 |
+|---|---|
+| 运行时间窗 | 2026-12-04T14:02:37+08:00 .. 2026-12-04T14:03:35+08:00 |
+| 全量结果 | 159 条，0 失败 / 0 错误 / 4 SKIP，58.6 秒 |
+| tests/test_board.py | 34 条 OK（+	est_nested_docs_specs_is_accepted、+	est_evidence_scope_rule） |
+| 影响契约 | 不影响 C1–C4（时区），属看板工具缺陷修复，已在看板记 acklog/gate 留痕 |
