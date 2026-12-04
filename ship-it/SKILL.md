@@ -33,6 +33,7 @@ version: 5.4.1
 - `references/spec-template.md` spec 模板（签约/验收块、入口清单、P1..Pn、5 列核销、5 变更轨道、C 条款 revision+修订台账、四零件清晰度自评、ai/human 验收方式）；`references/self-check.md` 自检与坐标断言；`references/project-adaptation.md` 项目接入；`references/team-mode.md` 团队角色与派发协议；`references/role-glossary.md` 角色术语表（v5.0.0 新建，角色名规范与别名映射）；`references/term-glossary.md` 流程术语词典（v5.2.1 新建 C5，check_terms/check_terms 共享单一词典源）。
 - `scripts/check_spec.py` spec 四阶段（draft/spec/verify/accept）与 `--git-check`（v5.2.0 扩展 C9 条款 revision 校验）；`scripts/check_roles.py` 闸门（`--stage start|pause|sign|verify|accept`）；`scripts/check_docs.py` 全文一致性（默认选文件名版本号最高的 spec）；`scripts/check_text.py` 文本质量；`scripts/check_terms.py` 角色术语扫描（v5.0.0 新建）；`scripts/check_writes_before_sign.py` 规划期只读保护（v5.2.0 新建 C5，事前拦截签约前实现文件改动）；`scripts/spec_flow.py` sign/accept/reconcile 一条命令（v5.2.1 新建 C3）；`scripts/local_check.py` 本地复刻 CI 四步（v5.2.1 新建 C4）。
 - `scripts/guard_large_write.py` 大文件写保护；`scripts/pre_commit_check.py` pre-commit（`check` / `install-hooks`，`--base` 默认 `HEAD`）；`scripts/install-hooks.py` 安装 git pre-commit hook；`scripts/spec_hash.py` spec 哈希计算；`scripts/watchdog_daemon.py` 监察员常驻守护（v5.0.0 新建 C34）。
+- `board/` 看板工具：`ledger.py`（emit / derive / status / config）、`gen-board.mjs`（生成 BOARD.html + BOARD.md）、`check_board.py`（A/B/C 三层校验）、`DESIGN.md`（视觉规范）、`README.md`（用法与反例）。
 
 ## 何时使用 / 系统形态 / 部署通道
 
@@ -122,6 +123,8 @@ python ship-it/board/check_board.py --root .
 ```
 
 红项处理顺序：先跑 `derive` 重算（多半是手改了 `board.json`）→ 再看缺不缺门禁证据 → 最后看契约状态是否冲突。看板文件在项目里（`docs/board/`），不在技能仓库。
+
+多 spec 项目在 Step 2 结束后跑一次 `ledger.py config --spec <本次 spec>` 锁定契约，否则新 spec 落盘会让看板改选、幂等校验误报。
 
 ## Step 1：需求澄清与提示词优化（每次做，分轻重）
 
@@ -293,7 +296,7 @@ python ship-it/board/check_board.py --root .
 
 ## Step 7：版本号 + PR
 
-先找项目版本来源：`package.json` / `pyproject.toml` / `VERSION` / `CHANGELOG.md` 顶部 / git tag。有则按 SemVer 递增，无则从 `1.0.0` 起。在项目里明确唯一来源，别让两处版本号打架。本 skill 自身三处一致：`ship-it/SKILL.md` frontmatter、`ship-it/CHANGELOG.md`、根 `CHANGELOG.md`（当前 v5.3.0）。
+先找项目版本来源：`package.json` / `pyproject.toml` / `VERSION` / `CHANGELOG.md` 顶部 / git tag。有则按 SemVer 递增，无则从 `1.0.0` 起。在项目里明确唯一来源，别让两处版本号打架。本 skill 自身三处一致：`ship-it/SKILL.md` frontmatter、`ship-it/CHANGELOG.md`、根 `CHANGELOG.md`（当前 v5.4.1）。
 
 提交：`git checkout main && git pull` → `git checkout -b feature/<简短描述>` → `git add -A` → `git commit -m "<type>(<scope>): <摘要> [v<版本号>]"` → `git push origin <branch>` → `gh pr create --base main --head <branch>`。
 
@@ -331,7 +334,7 @@ PR 说明四块缺一不可：①版本号 + 变更摘要；②spec 契约（文
 | 新功能 | minor | `1.4.3` → `1.5.0` |
 | 破坏性更新 | major | `1.5.0` → `2.0.0` |
 
-破坏性变更必须在变更摘要里显式标注 ⚠️。本 skill 版本三处一致（当前 v5.3.0），改一处必须同步另两处。
+破坏性变更必须在变更摘要里显式标注 ⚠️。本 skill 版本三处一致（当前 v5.4.1），改一处必须同步另两处。
 
 ## 关键原则
 1. 不跳步：Step 6 用户验收不能省——自动化通过 ≠ 用户验收通过。2. 每步汇报：先更新看板再汇报，再讲做了什么 / 结果 / 下一步。3. 遇阻即停：任何一步失败停下修或等指示，不带病推进。4. spec-first：需求变更先改 spec，再派生代码与测试。5. 默认复用：A/B 优先，选 C 新建必须写成本对比。6. 自测两层性：逻辑正确（条款核销）+ 路径真实（鼠标操作 + 坐标断言）；只过第一层就交付 = 返工。7. 垃圾文件零容忍。8. 凭据纪律。9. 测试只读、只打测试环境。10. 禁止自证：agent 不可自判合规，关键节点（mini-spec 资格 / 纯文档免流程资格 / 核销 ✅ / 能力声明）必须机器可查或用户确认；执行者 ≠ 裁定者 🔒。11. 监督分离：监察员是主脑唯一汇总接口；测试员只做验收测试；代码安全员代码审查+安全检查；裁判员只审契约（不审代码/不测试）；三者只读、只报告，裁判员 PASS 不替代用户验收与机器校验；主脑不得代写审查记录、不得直接给子代理发结束令 🔒。

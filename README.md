@@ -30,6 +30,7 @@
 - **文档体检（v4.7.0+）**：`check_docs.py` 退出码 0；旧口径/过期计数/重复/超长/矛盾清零。
 - **文本质量与闸门（v4.7.1+）**：`check_text.py` 校验 ship-it/复盘/上传 skill 行数与禁词；C6 首写标记、C7 暂停前 spec 快照、C8 按 `hash_scope` 校验历史 hash、C10 `pre_commit_check.py` + CI 留证。
 - **核销真实性**：5 列（条款/用例名/用例文件/结果/路径真实性）+ `- 测试报告：` footer；用例名必须在用例文件与报告里出现；虚构用例名/文件不存在/缺 PASS 即 FAIL。
+- **看板与决策台账**：每环状态写 `docs/board/ledger.jsonl`（只追加，9 类事件）；`board.json` 由 `derive` 派生，手改会被幂等校验判红；`BOARD.html` / `BOARD.md` 每环重算，双击即开、零依赖。`check_board.py` 分 A 事件层 / B 派生层 / C 样式层，样式层默认只告警（`--strict-style` 才拦）。样式规范 `board/DESIGN.md`，活样例 `board/example/`，用例 `tests/test_board.py`。
 - **大文件写保护**：>50KB 文本整体重写先 `guard_large_write.py prepare`，写后 `check`，失败 `restore`；按写前基线校验，不写死项目行数。
 - **入口清单**：Step 2 从实际架构扫描产出，Step 4/6 逐条跳转验收；不硬编码固定入口；无 UI 变更写“入口清单：无 UI 变更”。
 - **文本简洁**：结论前置、一条一句、硬禁用词见 `references/rule-style.md`；每条规则有判定方式。
@@ -64,6 +65,13 @@ ship-it/
 │   ├── pre_commit_check.py       # C10 pre-commit 闸门（check/install-hooks）
 │   ├── install-hooks.py          # 安装 pre-commit hook
 │   └── guard_large_write.py      # >50KB 文本写保护（prepare|check|restore）
+├── board/                        # 看板与决策台账（纯新增，不改 9 步流程）
+│   ├── ledger.py                 # emit / derive / status / config（唯一写入口）
+│   ├── gen-board.mjs             # 生成 BOARD.html + BOARD.md（4 视图）
+│   ├── check_board.py            # A/B/C 三层机器校验
+│   ├── board.css                 # 唯一样式源（Ant Design tokens）
+│   ├── DESIGN.md                 # 视觉规范 + 样式检查项 + 设计锁
+│   └── example/                  # 活样例（spec + 门禁日志 + ledger）
 └── references/
     ├── rule-style.md             # 文本铁律 + 硬禁用词（C11 判定源）
     ├── spec-template.md          # spec 模板（front matter 签约/验收块 + 入口清单 + P 规则 + 5 列核销）

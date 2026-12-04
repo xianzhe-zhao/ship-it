@@ -34,6 +34,7 @@
 project/
 └── docs/board/
     ├── ledger.jsonl      唯一数据源（只追加）
+    ├── config.json       可选：锁定当前 spec
     ├── board.json        派生结果（勿手改）
     ├── BOARD.html        看板（生成）
     └── BOARD.md          看板文本版（生成）
@@ -52,7 +53,7 @@ ship-it/board/
 └── example/             自测样例（含假 spec、假日志、真 ledger）
 ```
 
-## 四条命令
+## 五条命令
 
 ```powershell
 # 1 追加事件（每个动作一行）
@@ -66,6 +67,17 @@ node ship-it/board/gen-board.mjs
 
 # 4 机器校验（三层）
 python ship-it/board/check_board.py --root .
+
+# 5 锁定当前契约（可选，但多 spec 项目建议加）
+python ship-it/board/ledger.py config --spec docs/specs/2026-12-04-x.md
+```
+
+**为什么要锁 spec**：不锁时 `derive` 取 `docs/specs/` 里文件名最新的一个；项目新加一份 spec，
+同一条 ledger 就会派生出不同的看板，幂等校验（A6）误报「有人手改 board.json」。
+`config --spec` 把当前契约写进 `docs/board/config.json`，此后选取稳定。配置只有一个字段，人也能手写：
+
+```json
+{ "spec": "docs/specs/2026-12-04-x.md", "pinned_at": "2026-12-04T10:00:00+08:00" }
 ```
 
 `--root` / `--at` 写在子命令**前后都可以**：
@@ -108,16 +120,17 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 
 `--by` 决定权限：`gate` 必须是 `gate`；`ring`/`block`/`backlog` 是 `lead`；`decision` 是 `user` 或 `lead`；`patrol`/`pause` 是 `auditor`；`review` 是 `referee`/`security`；`test` 是 `tester`。写错会被 `emit` 当场拒绝。
 
-## 校验：两层十二项
+## 校验：三层
 
 **A 层（ledger 事件流）**
 
 | # | 规则 | 抓什么 |
 | --- | --- | --- |
 | A1 | 每条事件都有 `type` | 坏行 |
-| A2 | 时间单调（追加序 = 时间序） | 事后补记 |
+| A2 | 时间单调（追加序 = 时间序，按真实时刻比，混时区也准） | 事后补记 |
+| A2b | `at` 必须能按 ISO 8601 解析 | 手写坏时间 |
 | A3 | `gate` 必须 `by=gate` | agent 伪造闸门 |
-| A4 | `ring` 标 done/concerns 之前必须有 `exit=0` 且 `--step` 匹配的 gate | 无证据的"完成" |
+| A4 | `ring` 标 done/concerns 之前必须有 `exit=0` 且 `--step` 匹配、时间不晚于它的 gate | 无证据的"完成" |
 | A5 | `decision.evidence` 必须落在 `docs/specs/` 或 `docs/reviews/` 且存在 | 拿无关文件凑依据 |
 | A6 | **幂等**：`derive(ledger) == 磁盘 board.json` | 有人手改看板 |
 
@@ -134,7 +147,14 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 
 外加 spec 联动：状态区间（draft 1–2 / signed 3–6 / accepted 7–9）与 `sign_hash` 一致。
 
+**C 层（样式与设计锁）**：裸颜色、4px 间距刻度、亮暗变量成对、字重 400/600、Tabs 无底色、
+`.path` 用法、内联样式、可访问性基线、`design.lock.json` 指纹。默认**只告警不拦**，
+`--strict-style` 才判红（规范化优先）。
+
 退出码：**0 通过 / 1 不通过 / 2 找不到 ledger 与 board**。
+
+`ledger.py status` 同样是闸门：算出冲突（spec 状态与步号不匹配、缺 `sign_hash`、
+完成环没有门禁）时打印冲突项并**退出码 1**，不会再报「数据可用」。
 
 ## 看板四个视图
 
@@ -149,14 +169,28 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 
 ## 反例自测（改完必须跑）
 
+自动化版本见 `tests/test_board.py`（23 条，`python -m unittest tests.test_board`）：
+
 | 变异 | 期望 |
 | --- | --- |
 | 手改 `board.json` 的 `current.step` | 红：A 幂等 |
 | 删掉某环的 gate 事件 | 红：A 完成有据 |
 | 把 gate 的 `by` 改成 `lead` | 红：A 门禁来源（`emit` 当场就拒） |
 | 把某条事件时间改早 | 红：A 时间倒序 |
+| 写一条不能解析的 `at` | 红：A 时间格式 |
 | 把决策依据改成 `README.md` | 红：A 依据不合规 |
-| 把 spec 改成 `accepted`（看板停 Step 3） | 红：B 状态冲突 + 看板顶部红 Alert |
+| 把 spec 改成 `accepted`（看板停 Step 3） | 红：B 状态冲突 + 看板顶部红 Alert + `status` 退出码 1 |
+| 新增一份 spec（未锁 spec） | 红：A 幂等，并提示去 `config --spec` 锁定 |
+
+## 全套自测
+
+```powershell
+python -m unittest tests.test_board -v          # 23 条，约 15 秒
+python ship-it/board/check_board.py --root ship-it/board/example --strict-style
+```
+
+CI（`.github/workflows/ship-it-gates.yml`）两步都会跑：`check_board` 用 example 校验数据层，
+`tests` 跑看板用例（无 node 时 gen-board 用例按 SKIP 计，退出码 2 仍算通过）。
 
 ## 端到端验证（2026-12-04 实跑）
 
@@ -182,8 +216,7 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 
 ## 暂未做
 
-- 在 `SKILL.md` 各环的「退出闸门」里加一行 `check_board.py`；
-- 每环结束「先更新看板再汇报」写成硬规则；
-- 看板嵌进 DSH。
+- 看板嵌进 DSH（要动插件，按约定先不做）。
 
-这三件都要动流程或插件，按约定**先不做**。
+已做完的（原先列在这里）：SKILL.md 各环退出闸门加 `check_board.py`、每环「先更新看板再汇报」
+写成硬规则——v5.4.x 已落进 `SKILL.md` 的「看板」节。
