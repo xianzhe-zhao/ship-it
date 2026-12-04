@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.7.1 C9 测试入口：四套全量 <5 分钟，报告记录 run window + 文件 hash。
+"""v4.7.1 C9 测试入口：全量 <5 分钟，报告记录 run window + 文件 hash。
 
 用法：
-  python tests/run_suite.py                 # 全量（默认五套）
+  python tests/run_suite.py                 # 全量（默认七套）
   python tests/run_suite.py --fast          # 排除 @slow 用例
   python tests/run_suite.py --list          # 只列出将运行的用例（JSON）
   python tests/run_suite.py --out tmp/test-run.json
@@ -34,6 +34,7 @@ SUITES = [
     "tests.test_c10_skip",
     "tests.test_a19_accept_hash",
     "tests.test_v5_2_1_reliability",
+    "tests.test_board",
 ]
 DEFAULT_MAX_SECONDS = 300
 DEFAULT_OUT = "tmp/test-run.json"

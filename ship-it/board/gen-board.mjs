@@ -1,0 +1,492 @@
+// ship-it 看板生成器（schema 2 · 主题：Ant Design）
+// 用法: node gen-board.mjs <board.json> [--out <目录>]
+//
+// 主题依据 https://ant.design 的 Design Token 与组件规范：
+//   · 三层表面：bg-layout #F5F5F5 / bg-container #FFF / bg-elevated #FFF（靠阴影区分）
+//   · 文字四档：0.88 #1F1F1F / 0.65 #595959 / 0.45 #8C8C8C / 0.25 #BFBFBF
+//   · 边框：outline #D9D9D9、outline-variant #F0F0F0
+//   · 圆角：控件 6 / 卡片 8 / 标签 4 / 药丸 9999
+//   · 间距：4px 网格，4/8/12/16/24/32/48
+//   · 字号：base 14/22，标题 16/600，表头 14/600；只用 400 与 600 两档字重
+//   · 扁平优先：层级靠描边与底色，阴影只给浮层
+//   · Tabs：激活 = 主色文字 + 2px 下划线，无背景填充
+//   · Steps：圆形序号；Alert：浅色底 + 图标 + 正常文字色
+
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+// 无参数时默认读当前目录的 docs/board/board.json
+let argv = process.argv.slice(2)
+if (!argv.length) {
+  const fallback = join(process.cwd(), 'docs', 'board', 'board.json')
+  if (existsSync(fallback)) argv = [fallback]
+}
+if (!argv.length) {
+  console.error('usage: node gen-board.mjs [<board.json>] [--out <dir>]   # 省略时读 docs/board/board.json')
+  process.exit(2)
+}
+const jsonPath = argv[0]
+let outDir = ''
+for (let i = 1; i < argv.length; i++) {
+  if (argv[i] === '--out') outDir = argv[++i]
+  else {
+    console.error(`未知参数: ${argv[i]}`)
+    process.exit(2)
+  }
+}
+const HERE = dirname(fileURLToPath(import.meta.url))
+const CSS = readFileSync(join(HERE, 'board.css'), 'utf8')
+
+const src = resolve(jsonPath)
+const out = outDir ? resolve(outDir) : dirname(src)
+
+let b
+try {
+  b = JSON.parse(readFileSync(src, 'utf8').replace(/^\uFEFF/, ''))
+} catch (e) {
+  console.error(`读取失败 ${src}: ${e.message}`)
+  process.exit(1)
+}
+
+const esc = (s = '') =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+const meta = b.meta ?? {}
+const cur = b.current ?? {}
+const rings = Array.isArray(b.rings) ? b.rings : []
+const gates = Array.isArray(b.gates) ? b.gates : []
+const decisions = Array.isArray(b.decisions) ? b.decisions : []
+const patrol = Array.isArray(b.patrol) ? b.patrol : []
+const pauses = Array.isArray(b.pauses) ? b.pauses : []
+const reviews = Array.isArray(b.reviews) ? b.reviews : []
+const tests = Array.isArray(b.tests) ? b.tests : []
+const blocks = Array.isArray(b.blocks) ? b.blocks : []
+const backlog = Array.isArray(b.backlog) ? b.backlog : []
+const blocksClosed = Array.isArray(b.blocks_closed) ? b.blocks_closed : []
+const backlogClosed = Array.isArray(b.backlog_closed) ? b.backlog_closed : []
+const conflicts = Array.isArray(b.conflicts) ? b.conflicts : []
+const recent = Array.isArray(b.recent) ? b.recent : []
+const stats = b.stats ?? {}
+
+// Ant Steps 的四种状态：finish / process / wait / error
+const STEP_STATE = {
+  done: { kind: 'finish', icon: '✓', text: '完成' },
+  concerns: { kind: 'finish', icon: '!', text: '有保留' },
+  active: { kind: 'process', icon: '▶', text: '进行中' },
+  fail: { kind: 'error', icon: '✕', text: '未过' },
+  stale: { kind: 'process', icon: '⟳', text: '待重验' },
+  pending: { kind: 'wait', icon: null, text: '未开始' },
+  skip: { kind: 'wait', icon: '–', text: '跳过' },
+}
+const stepOf = (s) => STEP_STATE[s] ?? STEP_STATE.pending
+const tagType = (r) => (r === 'PASS' ? 'green' : r === 'FAIL' ? 'red' : r === 'SKIP' ? 'default' : 'gold')
+const KIND = { user: '我拍的板', agent: 'agent 自主' }
+const doneCount = rings.filter((r) => r.state === 'done' || r.state === 'skip').length
+const pct = rings.length ? Math.round((doneCount / rings.length) * 100) : 0
+// 时间一律按北京时间渲染（+08:00），与浏览者所在时区无关：先转毫秒、加 8 小时，再取 UTC 字段
+const BJ_OFFSET_MS = 8 * 3600 * 1000
+const pad2 = (n) => String(n).padStart(2, '0')
+const toBeijing = (t) => {
+  const d = new Date(String(t ?? ''))
+  if (isNaN(d.getTime())) return null
+  return new Date(d.getTime() + BJ_OFFSET_MS)
+}
+const fmt = (t) => {
+  const d = toBeijing(t)
+  if (!d) return String(t ?? '').replace('T', ' ').slice(0, 16)
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`
+}
+const short = (t) => {
+  const d = toBeijing(t)
+  if (!d) return String(t ?? '').slice(11, 16)
+  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`
+}
+
+// ---------------- BOARD.md ----------------
+const md = []
+md.push(`# 看板 · ${meta.project ?? '未命名'}`)
+md.push('')
+md.push(`更新：${meta.updated ?? '—'} ｜ spec：${meta.spec || '未关联'} ｜ 状态：${meta.status || '—'} ｜ 修订：${meta.revision || '—'}`)
+md.push('')
+md.push('## 现在在哪')
+md.push(`Step ${cur.step ?? '—'} ${cur.name ?? ''} ｜ 门禁：${cur.gate ?? '—'}（${cur.gate_state ?? 'PENDING'}）｜ 已用：${cur.elapsed ?? '—'} ｜ 下一步：${cur.next ?? '—'}`)
+md.push('')
+md.push(`进度：已完成 ${doneCount}/${rings.length} 步（${pct}%）· 当前第 ${cur.step ?? '—'} 步 ${cur.name ?? ''} ｜ 事件 ${stats.events ?? 0} 条 ｜ 决策 ${stats.decisions ?? 0} 条 ｜ 门禁 ${stats.gates ?? 0} 次`)
+md.push('')
+if (conflicts.length) {
+  md.push('## 冲突')
+  for (const c of conflicts) md.push(`- ⚠ ${c.msg}`)
+  md.push('')
+}
+md.push('## 环进度')
+md.push('| 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |')
+md.push('|---|---|---|---|---|---|')
+for (const r of rings) md.push(`| ${r.id} | ${r.name ?? ''} | ${stepOf(r.state).text} | ${r.gate ?? ''} | ${r.elapsed ?? ''} | ${r.note ?? ''} |`)
+md.push('')
+if (decisions.length) {
+  md.push('## 决策台账')
+  md.push('| 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |')
+  md.push('|---|---|---|---|---|---|')
+  for (const d of decisions) md.push(`| ${d.id} | ${d.step ?? ''} | ${d.question ?? ''} | ${d.chosen ?? ''} | ${KIND[d.decided_by] ?? ''} | ${(d.evidence ?? []).join('<br>')} |`)
+  md.push('')
+}
+if (gates.length) {
+  md.push('## 门禁留痕')
+  md.push('| 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |')
+  md.push('|---|---|---|---|---|---|---|')
+  for (const g of gates) md.push(`| ${g.name ?? ''} | ${g.stage ?? ''} | ${g.step ?? ''} | ${g.exit ?? ''} | ${g.result ?? ''} | ${g.at ?? ''} | ${g.log ?? ''} |`)
+  md.push('')
+}
+if (patrol.length) {
+  md.push('## 监察巡视')
+  for (const p of patrol) md.push(`- 第 ${p.round ?? '—'} 轮 ${p.at ?? ''}：成员 ${(p.members ?? []).join('/')}，异常 ${p.abnormal ?? 0}`)
+  md.push('')
+}
+if (tests.length) {
+  md.push('## 测试')
+  for (const t of tests) md.push(`- ${t.at ?? ''} 条款 ${(t.clauses ?? []).join('/')}：用例 ${t.cases ?? '—'}，通过 ${t.pass ?? '—'}，失败 ${t.fail ?? '—'}，跳过 ${t.skip ?? '—'}`)
+  md.push('')
+}
+if (blocks.length || backlog.length || blocksClosed.length || backlogClosed.length) {
+  md.push('## 待办与阻塞')
+  for (const x of backlog) md.push(`- [待办] ${x.id}（${x.severity ?? '—'}）${x.desc}`)
+  for (const x of blocks) md.push(`- [阻塞] ${x.id} ${x.desc}（自 ${x.since ?? '—'}，第 ${x.rounds ?? 0} 轮）`)
+  for (const x of backlogClosed) md.push(`- [已完成] ${x.id} ${x.desc}`)
+  for (const x of blocksClosed) md.push(`- [已解除] ${x.id} ${x.desc}`)
+  md.push('')
+}
+const mdText = md.join('\n')
+
+// ---------------- 片段 ----------------
+const tag = (text, type) => `<span class="tag tag-${esc(type)}">${esc(text)}</span>`
+
+const alert = conflicts.length
+  ? `<section class="alert alert-error" role="alert">
+  <span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body">
+    <h2 class="alert-title">有 ${conflicts.length} 个问题要处理</h2>
+    <ul class="alert-list">${conflicts.map((c) => `<li>${esc(c.msg)}</li>`).join('')}</ul>
+    <p class="alert-desc">看板只是投影，遇到冲突以契约为准。跑 <code>ledger.py derive</code> 重算，不要手改 <code>board.json</code>。</p>
+  </div>
+</section>`
+  : ''
+
+// Ant Steps：圆形序号 + 标题 + 描述
+const steps = rings
+  .map((r) => {
+    const s = stepOf(r.state)
+    const isCur = Number(r.id) === Number(cur.step)
+    return `<li class="step" data-kind="${s.kind}${isCur ? ' is-current' : ''}">
+  <span class="step-dot" aria-hidden="true">${s.icon ?? esc(r.id)}</span>
+  <div class="step-body">
+    <div class="step-title">${esc(r.name ?? '')}${isCur ? '<span class="step-now">当前</span>' : ''}</div>
+    <div class="step-desc">${esc(s.text)}${r.gate ? ` · <code title="${esc(r.gate)}">${esc(r.gate)}</code>` : ''}${r.elapsed ? ` · ${esc(r.elapsed)}` : ''}</div>
+  </div>
+</li>`
+  })
+  .join('')
+
+const decisionCards = decisions.length
+  ? decisions
+      .map((d) => {
+        const ev = (d.evidence ?? []).map((p) => `<code class="path">${esc(p)}</code>`).join(' ')
+        const opts = (d.options ?? []).length
+          ? `<div class="opts">${(d.options ?? [])
+              .map((o) => `<span class="opt${String(o).startsWith(String(d.chosen)) ? ' is-selected' : ''}">${esc(o)}</span>`)
+              .join('')}</div>`
+          : ''
+        return `<article class="card">
+  <div class="card-head"><code class="card-id">${esc(d.id)}</code>${tag(KIND[d.decided_by] ?? '', d.decided_by === 'user' ? 'blue' : 'default')}</div>
+  <p class="card-q">${esc(d.question ?? '')}</p>
+  ${opts}
+  <div class="card-meta"><span>选 <b>${esc(d.chosen ?? '')}</b></span>${d.step ? `<span>Step ${esc(d.step)}</span>` : ''}${d.at ? `<span>${esc(fmt(d.at))}</span>` : ''}${d.reversible === false ? tag('不可逆', 'red') : ''}</div>
+  <p class="card-ev">依据 ${ev || tag('缺依据', 'red')}</p>
+</article>`
+      })
+      .join('')
+  : '<p class="empty">还没有决策记录。</p>'
+
+const gateRows = gates.length
+  ? gates
+      .map(
+        (g) => `<tr class="${g.result === 'FAIL' ? 'is-bad' : ''}">
+  <td class="mono">${esc(g.name ?? '')}</td><td class="mono muted">${esc(g.stage ?? '')}</td><td class="num">${esc(g.step ?? '—')}</td>
+  <td class="num">${esc(g.exit ?? '—')}</td><td>${tag(g.result ?? '—', tagType(g.result))}</td>
+  <td class="mono muted">${esc(fmt(g.at))}</td><td class="mono muted path">${esc(g.log ?? '—')}</td>
+</tr>`,
+      )
+      .join('')
+  : ''
+
+// 时间线：全量事件 + 默认折叠更早的部分 + 环事件详细化（C1/C2/C4）
+const TL_VISIBLE = 20
+const ringNameOf = (id) => (rings.find((r) => r.id === id) || {}).name || `环 ${id}`
+const renderEvent = (e) => {
+  const k = e.type ?? '?'
+  let what = ''
+  if (k === 'ring') {
+    const st = stepOf(e.state).text
+    const extra = []
+    if (e.gate) extra.push(`门禁 ${e.gate}`)
+    if (e.elapsed) extra.push(`用时 ${e.elapsed}`)
+    if (e.note) extra.push(e.note.length > 40 ? `${e.note.slice(0, 40)}…` : e.note)
+    const detail = extra.length ? `（${extra.join('，')}）` : ''
+    what = `环 ${e.id} ${esc(ringNameOf(Number(e.id)))} → ${st}${esc(detail)}`
+    if (e.note && e.note.length > 40) what = `<span title="${esc(e.note)}">${what}</span>`
+  } else if (k === 'gate') what = `${esc(e.name)} 退出码 ${esc(e.exit)} ${tag(e.exit === 0 ? 'PASS' : e.exit === 2 ? 'SKIP' : 'FAIL', e.exit === 0 ? 'green' : e.exit === 2 ? 'default' : 'red')}`
+  else if (k === 'decision') what = `${esc(e.id)} 选 ${esc(e.chosen)} · ${esc(KIND[e.by === 'user' ? 'user' : 'agent'])}`
+  else if (k === 'patrol') what = `第 ${esc(e.round)} 轮巡视，异常 ${esc(e.abnormal ?? 0)}`
+  else if (k === 'pause') what = `暂停，快照 rev ${esc(e.spec_before_revision ?? '—')}`
+  else if (k === 'review') what = `${esc(e.role ?? 'review')} ${esc(e.verdict)}（${esc(e.stage ?? '')}）`
+  else if (k === 'test') what = `测试 ${esc(e.cases ?? '—')} 例，失败 ${esc(e.fail ?? 0)}，跳过 ${esc(e.skip ?? 0)}`
+  else if (k === 'block') what = `阻塞 ${esc(e.id)}${e.state === 'resolved' ? '（已解除）' : ''}：${esc(e.desc ?? '')}`
+  else if (k === 'backlog') what = `待办 ${esc(e.id)}${e.state === 'done' ? '（已完成）' : ''}：${esc(e.desc ?? '')}`
+  return `<li data-kind="${esc(k)}"><time>${esc(short(e.at))}</time><span class="tl-kind">${esc(k)}</span><span>${what}</span></li>`
+}
+// recent 已是时间正序（追加序）；更早的部分默认折叠，展开后全部可见
+const tlOlder = recent.slice(0, Math.max(0, recent.length - TL_VISIBLE))
+const tlNewest = recent.slice(Math.max(0, recent.length - TL_VISIBLE))
+const olderItems = tlOlder.map((e) => renderEvent(e).replace('<li ', '<li hidden class="tl-early" ')).join('')
+const toggleRow = tlOlder.length
+  ? `<li class="tl-toggle-row" data-toggle-row="1"><button type="button" id="tl-toggle" aria-expanded="false">展开更早的 ${tlOlder.length} 条</button></li>`
+  : ''
+const timeline = recent.length
+  ? olderItems + toggleRow + tlNewest.map(renderEvent).join('')
+  : '<li class="empty">还没有事件。</li>'
+
+const closedRow = (x) => `<li><s>${esc(x.id)}</s> ${esc(x.desc ?? '')}</li>`
+const backlogClosedItems = (backlogClosed ?? []).map(closedRow).join('')
+const blockClosedItems = (blocksClosed ?? []).map(closedRow).join('')
+
+const patrolRows = patrol.length
+  ? patrol
+      .map(
+        (p) => `<tr><td class="num">${esc(p.round ?? '—')}</td><td class="mono muted">${esc(fmt(p.at))}</td>
+  <td class="mono muted">${esc((p.members ?? []).join(', ') || '—')}</td>
+  <td>${tag(p.abnormal ? `${p.abnormal} 异常` : '正常', p.abnormal ? 'red' : 'green')}</td>
+  <td class="mono muted">${esc(p.last_active_at ? fmt(p.last_active_at) : '—')}</td></tr>`,
+      )
+      .join('')
+  : ''
+
+const reviewRows = reviews.length
+  ? reviews
+      .map(
+        (r) => `<tr><td class="mono muted">${esc(fmt(r.at))}</td><td>${esc(r.role ?? '—')}</td><td class="mono">${esc(r.stage ?? '')}</td>
+  <td>${tag(r.verdict ?? '—', r.verdict === 'PASS' ? 'green' : r.verdict === 'BLOCK' ? 'red' : 'gold')}</td>
+  <td class="mono muted path">${esc(r.report ?? '—')}</td></tr>`,
+      )
+      .join('')
+  : ''
+
+const testRows = tests.length
+  ? tests
+      .map(
+        (t) => `<tr><td class="mono muted">${esc(fmt(t.at))}</td><td class="mono">${esc((t.clauses ?? []).join(' '))}</td>
+  <td class="num">${esc(t.cases ?? '—')}</td><td class="num">${esc(t.pass ?? '—')}</td>
+  <td class="num is-error">${esc(t.fail ?? '—')}</td><td class="num">${esc(t.skip ?? '—')}</td>
+  <td class="mono muted path">${esc(t.report ?? '—')}</td></tr>`,
+      )
+      .join('')
+  : ''
+
+const listHtml = (items, empty) => (items.length ? items.join('') : `<li class="empty">${empty}</li>`)
+const backlogItems = listHtml(
+  backlog.map((x) => `<li>${tag(x.severity ?? '—', String(x.severity).toLowerCase() === 'p0' ? 'red' : String(x.severity).toLowerCase() === 'p1' ? 'gold' : 'default')} <code>${esc(x.id)}</code> ${esc(x.desc)}</li>`),
+  '没有待办。',
+)
+const blockItems = listHtml(
+  blocks.map((x) => `<li><code>${esc(x.id)}</code> ${esc(x.desc)} <span class="muted">（自 ${esc(fmt(x.since))}，第 ${esc(x.rounds ?? 0)} 轮）</span></li>`),
+  '没有阻塞。',
+)
+const pauseItems = listHtml(
+  pauses.map((p) => `<li><time>${esc(fmt(p.at))}</time> 暂停，spec 快照 rev ${esc(p.spec_before_revision ?? '—')} → <code>${esc(p.snapshot ?? '—')}</code></li>`),
+  '没有暂停记录。',
+)
+
+const embedded = JSON.stringify({ ...b, meta, current: cur, rings, gates, decisions, patrol, pauses, reviews, tests, blocks, backlog, conflicts })
+
+// ---------------- 页面 ----------------
+const html = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看板 · ${esc(meta.project ?? '未命名')}</title>
+<style>
+${CSS}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="head-row">
+    <div>
+      <h1>ship-it 看板 <span class="light">· ${esc(meta.project ?? '未命名')}</span></h1>
+      <div class="meta-line">
+        ${meta.spec
+          ? `<span>spec <b class="mono">${esc(meta.spec)}</b></span>
+        <span>状态 <b>${esc(meta.status || '—')}</b></span>
+        <span>修订 <b>${esc(meta.revision ?? '—')}</b></span>`
+          : '<span>未关联 spec（本看板只记事件，不做契约联动）</span>'}
+        ${meta.sign_hash ? `<span>签名 <b class="mono">${esc(String(meta.sign_hash).slice(0, 12))}…</b></span>` : ''}
+        ${meta.track ? `<span>轨道 <b>${esc(meta.track)}</b></span>` : ''}
+        ${meta.mode ? `<span>形态 <b>${esc(meta.mode)}</b></span>` : ''}
+        ${meta.issue ? `<span>issue <b>${esc(meta.issue)}</b></span>` : ''}
+        <span>更新 <b>${esc(fmt(meta.updated))}</b></span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button type="button" onclick="window.print()">打印 / PDF</button>
+      <button type="button" id="copy">复制 __boardExport()</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" role="tab" data-view="overview" class="is-active" aria-selected="true" aria-controls="panel-overview">概览</button>
+    <button type="button" role="tab" data-view="contract" aria-selected="false" aria-controls="panel-contract">契约</button>
+    <button type="button" role="tab" data-view="test" aria-selected="false" aria-controls="panel-test">测试</button>
+    <button type="button" role="tab" data-view="supervise" aria-selected="false" aria-controls="panel-supervise">监督</button>
+  </div>
+</header>
+
+${alert}
+
+<section data-views="overview" id="panel-overview" role="tabpanel">
+  <div class="overview">
+    <div class="panel">
+      <div class="k">现在在哪</div>
+      <div class="big">Step ${esc(cur.step ?? '—')} <small>${esc(cur.name ?? '')}</small></div>
+      <div class="now-line"><span class="muted">门禁</span><code>${esc(cur.gate || '—')}</code>
+        ${tag(cur.gate_state ?? 'PENDING', tagType(cur.gate_state))}
+        ${cur.elapsed ? `<span class="muted">已用 ${esc(cur.elapsed)}</span>` : ''}</div>
+    </div>
+    <div class="panel">
+      <div class="k">进度</div>
+      <div class="big">${doneCount}<small>/ ${rings.length} 步</small></div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+      <div class="stat stat-inset"><span class="muted">已完成</span><span>${doneCount} / ${rings.length} 步（${pct}%）</span></div>
+      <div class="stat"><span class="muted">当前第</span><span>${esc(cur.step ?? '—')} 步 · ${esc(cur.name ?? '')}</span></div>
+      <div class="stat"><span class="muted">下一步</span><span>${esc(cur.next ?? '—')}</span></div>
+    </div>
+    <div class="panel">
+      <div class="k">记录量</div>
+      <div class="stat"><span class="muted">事件</span><span>${esc(stats.events ?? 0)} 条</span></div>
+      <div class="stat"><span class="muted">决策</span><span>${esc(stats.decisions ?? 0)} 条</span></div>
+      <div class="stat"><span class="muted">门禁</span><span>${esc(stats.gates ?? 0)} 次</span></div>
+    </div>
+  </div>
+
+  <h2 class="section">环进度 <span class="n">${rings.length} 步</span></h2>
+  <ul class="steps">${steps}</ul>
+
+  <h2 class="section">事件时间线 <span class="n">最近 ${recent.length} 条</span></h2>
+  <ul class="tl">${timeline}</ul>
+</section>
+
+<section data-views="contract" id="panel-contract" role="tabpanel">
+  <h2 class="section">决策台账 <span class="n">${decisions.length} 条</span></h2>
+  <div class="filters" id="dfilter" role="group" aria-label="决策筛选">
+    <button type="button" data-filter="all" class="is-active" aria-pressed="true">全部</button>
+    <button type="button" data-filter="user" aria-pressed="false">我拍的板</button>
+    <button type="button" data-filter="agent" aria-pressed="false">agent 自主</button>
+  </div>
+  <div class="grid2">${decisionCards}</div>
+
+  <h2 class="section">暂停记录 <span class="n">${pauses.length} 条</span></h2>
+  <div class="box"><ul>${pauseItems}</ul></div>
+</section>
+
+<section data-views="test" id="panel-test" role="tabpanel">
+  <h2 class="section">测试记录 <span class="n">${tests.length} 条</span></h2>
+  ${tests.length ? `<table><thead><tr><th scope="col">时间</th><th scope="col">条款</th><th scope="col">用例</th><th scope="col">通过</th><th scope="col">失败</th><th scope="col">跳过</th><th scope="col">报告</th></tr></thead><tbody>${testRows}</tbody></table>` : '<p class="empty">还没有测试记录。</p>'}
+
+  <h2 class="section">门禁留痕 <span class="n">${gates.length} 次</span></h2>
+  ${gates.length ? `<table><thead><tr><th scope="col">检查</th><th scope="col">阶段</th><th scope="col">步</th><th scope="col">退出码</th><th scope="col">结果</th><th scope="col">时间</th><th scope="col">日志</th></tr></thead><tbody>${gateRows}</tbody></table>` : '<p class="empty">还没有跑过闸门。</p>'}
+</section>
+
+<section data-views="supervise" id="panel-supervise" role="tabpanel">
+  <h2 class="section">监察巡视 <span class="n">${patrol.length} 轮</span></h2>
+  ${patrol.length ? `<table><thead><tr><th scope="col">轮次</th><th scope="col">时间</th><th scope="col">成员</th><th scope="col">异常</th><th scope="col">最后活跃</th></tr></thead><tbody>${patrolRows}</tbody></table>` : '<p class="empty">还没有巡视记录。</p>'}
+
+  <h2 class="section">审查结论 <span class="n">${reviews.length} 条</span></h2>
+  ${reviews.length ? `<table><thead><tr><th scope="col">时间</th><th scope="col">角色</th><th scope="col">阶段</th><th scope="col">结论</th><th scope="col">报告</th></tr></thead><tbody>${reviewRows}</tbody></table>` : '<p class="empty">还没有审查结论。</p>'}
+
+  <h2 class="section">待办与阻塞</h2>
+  <div class="cols">
+    <div class="box"><div class="hd">待办 ${backlog.length}</div><ul>${backlogItems}</ul></div>
+    <div class="box"><div class="hd">阻塞 ${blocks.length}</div><ul>${blockItems}</ul></div>
+  </div>
+
+  ${backlogClosed.length || blocksClosed.length
+    ? `<h2 class="section">已完成 <span class="n">${backlogClosed.length + blocksClosed.length} 条</span></h2>
+  <div class="box"><ul>${backlogClosedItems}${blockClosedItems}</ul></div>`
+    : ''}
+</section>
+
+<div class="notice"><b>说明</b>：本页内容由 <code>ledger.jsonl + spec</code> 重算得出，手改会被覆盖。
+状态标签只表示「动作发生过」，不表示「动作合法」——合法性看门禁退出码；不一致时顶部出现红色 Alert。</div>
+
+<footer>
+  <span>数据来源 <code>docs/board/ledger.jsonl</code> · 生成 <code>board/gen-board.mjs</code> · 事件 ${esc(stats.events ?? 0)} 条</span>
+  <span>主题 Ant Design · 生成物，勿手改</span>
+</footer>
+</div>
+
+<script>
+const BOARD = ${embedded};
+window.__boardExport = () => JSON.parse(JSON.stringify(BOARD));
+
+const tabs = document.getElementById('tabs');
+const views = document.querySelectorAll('[data-views]');
+function show(name) {
+  views.forEach((s) => s.classList.toggle('is-shown', s.dataset.views === name));
+  tabs.querySelectorAll('button').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.view === name);
+    b.setAttribute('aria-selected', String(b.dataset.view === name));
+  });
+}
+tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
+show('overview');
+
+const df = document.getElementById('dfilter');
+df?.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  df.querySelectorAll('button').forEach((x) => {
+    x.classList.toggle('is-active', x === b);
+    x.setAttribute('aria-pressed', String(x === b));
+  });
+  const f = b.dataset.filter;
+  document.querySelectorAll('.card').forEach((d) => { d.hidden = f !== 'all' && d.dataset.by !== f; });
+});
+
+const cp = document.getElementById('copy');
+cp?.addEventListener('click', () => {
+  const text = JSON.stringify(window.__boardExport(), null, 2);
+  if (navigator.clipboard) navigator.clipboard.writeText(text);
+  const t = cp.textContent; cp.textContent = '已复制';
+  setTimeout(() => (cp.textContent = t), 1400);
+});
+
+// 时间线折叠：默认只展开最近 20 条，点一下展开更早的（C4）
+const tlToggle = document.getElementById('tl-toggle');
+if (tlToggle) {
+  const moreText = tlToggle.textContent;
+  let expanded = false;
+  tlToggle.addEventListener('click', () => {
+    expanded = !expanded;
+    document.querySelectorAll('.tl-early').forEach((li) => { li.hidden = !expanded; });
+    tlToggle.setAttribute('aria-expanded', String(expanded));
+    tlToggle.textContent = expanded ? '收起更早的事件' : moreText;
+  });
+}
+</script>
+</body>
+</html>
+`
+
+mkdirSync(out, { recursive: true })
+writeFileSync(join(out, 'BOARD.html'), html, 'utf8')
+writeFileSync(join(out, 'BOARD.md'), mdText, 'utf8')
+console.log(`wrote ${join(out, 'BOARD.html')}`)
+console.log(`wrote ${join(out, 'BOARD.md')}`)

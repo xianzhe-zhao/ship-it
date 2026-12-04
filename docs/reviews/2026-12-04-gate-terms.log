@@ -1,0 +1,6 @@
+root    : C:\xianzhe.zhao\project\ship-it
+词典    : ship-it/references/role-glossary.md
+权威名  : 主脑、需求分析师、后端开发、前端开发、代码安全员、监察员、测试员、裁判员、性能工程师、5 轨道、咨询顾问模式
+旧名    : 需求澄清员、代码审查员、审查员、五轨道、五选一、五条轨道
+扫描    : ship-it/SKILL.md、ship-it/references/team-mode.md、ship-it/references/spec-template.md、README.md、docs/deploy-runbook.md
+结果    : PASS（0 处旧名 / 0 错误 / 0 警告）

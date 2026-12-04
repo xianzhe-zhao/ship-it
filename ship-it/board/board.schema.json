@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ship-it 看板（派生结果）",
+  "description": "本文件不是手写的数据源。它由 board/ledger.py derive 从 docs/board/ledger.jsonl + spec 签名区重算得出；任何外部编辑都会被 check_board 的幂等校验判红。",
+  "type": "object",
+  "required": ["schema", "meta", "current", "rings"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": 2, "description": "v2：由 ledger 派生；v1 是手写 board.json，已弃用" },
+    "meta": {
+      "type": "object",
+      "required": ["project"],
+      "properties": {
+        "project": { "type": "string", "description": "显示名，取自项目目录；不参与幂等比对" },
+        "spec": { "type": "string", "description": "spec 路径，相对项目根" },
+        "revision": { "type": "string" },
+        "sign_hash": { "type": "string", "description": "来自 spec front matter；不一致时判红" },
+        "status": { "enum": ["draft", "signed", "paused", "accepted", ""], "description": "来自 spec front matter" },
+        "updated": { "type": "string", "description": "最后一条事件的时间" }
+      }
+    },
+    "current": {
+      "type": "object",
+      "required": ["step"],
+      "properties": {
+        "step": { "type": "integer", "minimum": 1, "maximum": 9 },
+        "name": { "type": "string" },
+        "gate": { "type": "string" },
+        "gate_state": { "enum": ["PASS", "FAIL", "SKIP", "PENDING"] },
+        "elapsed": { "type": "string" },
+        "next": { "type": "string" }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "description": "派生时算出的冲突，供看板画红色横幅。check_board 会独立复核。",
+      "items": {
+        "type": "object",
+        "required": ["kind", "msg"],
+        "properties": {
+          "kind": { "enum": ["status_step", "sign_missing", "ring_without_gate"] },
+          "msg": { "type": "string" }
+        }
+      }
+    },
+    "rings": {
+      "type": "array",
+      "description": "固定 9 步；id 从 1 连续。state 由 ledger 的 ring 事件折算。",
+      "items": {
+        "type": "object",
+        "required": ["id", "state"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 9 },
+          "name": { "type": "string" },
+          "state": { "enum": ["done", "concerns", "active", "fail", "stale", "pending", "skip"] },
+          "gate": { "type": "string" },
+          "elapsed": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "description": "来自 ledger 的 gate 事件。只允许 by=gate（闸门脚本）写入。",
+      "items": {
+        "type": "object",
+        "required": ["name", "exit"],
+        "properties": {
+          "name": { "type": "string" },
+          "stage": { "type": "string" },
+          "step": { "type": ["integer", "null"], "description": "该门禁属于哪一环；ring done 的证据匹配靠它" },
+          "exit": { "type": "integer", "description": "0 通过 / 1 不通过 / 2 跳过" },
+          "result": { "enum": ["PASS", "FAIL", "SKIP"] },
+          "at": { "type": "string" },
+          "log": { "type": "string", "description": "日志路径，相对项目根" }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "description": "决策台账。每条必须有 evidence，且必须落在 docs/specs/ 或 docs/reviews/ 下。",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "chosen", "decided_by"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^D-[0-9]+$" },
+          "at": { "type": "string" },
+          "step": { "type": "integer" },
+          "question": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "chosen": { "type": "string" },
+          "decided_by": { "enum": ["user", "agent"] },
+          "rationale": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "reversible": { "type": "boolean" }
+        }
+      }
+    },
+    "patrol": { "type": "array", "description": "监察员巡视事件（patrol 类型）" },
+    "pauses": { "type": "array", "description": "暂停事件（pause 类型）" },
+    "reviews": { "type": "array", "description": "裁判员/代码安全员的结论（review 类型）" },
+    "tests": { "type": "array", "description": "测试员记录（test 类型）" },
+    "blocks": { "type": "array", "description": "阻塞（block 类型）" },
+    "backlog": { "type": "array", "description": "待办（backlog 类型）" },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "events": { "type": "integer" },
+        "done": { "type": "integer" },
+        "total": { "type": "integer" },
+        "gates": { "type": "integer" },
+        "decisions": { "type": "integer" }
+      }
+    },
+    "recent": { "type": "array", "description": "最近 20 条原始事件，供时间线渲染" }
+  }
+}

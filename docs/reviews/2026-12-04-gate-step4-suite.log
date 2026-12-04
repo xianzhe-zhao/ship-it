@@ -1,0 +1,2 @@
+run window: 2026-12-04T13:55:19+08:00 .. 2026-12-04T13:56:17+08:00（57.5 秒）
+tests=157 failures=0 errors=0 skipped=4 budget=PASS

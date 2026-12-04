@@ -1,0 +1,8 @@
+spec   : C:\xianzhe.zhao\project\ship-it\ship-it\docs\specs\2026-12-04-board-express-layer.md
+stage  : draft
+mode   : new
+条款   : C1, C2, C3, C4
+验收   : A1, A2, A3, A4, A5
+sign   : 3dc7800c7d942ead0de293f0df88b2929473f1a774e0d1dfb1c59b98aead6660
+scope  : sections_1_8
+结果   : PASS（0 错误 / 0 警告）

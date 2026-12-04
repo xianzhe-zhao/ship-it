@@ -1,0 +1,71 @@
+root   : C:\xianzhe.zhao\project\ship-it
+spec   : ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md
+文件   : ship-it/SKILL.md、README.md、ship-it/references/spec-template.md、ship-it/references/team-mode.md、ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md、ship-it/CHANGELOG.md、CHANGELOG.md、docs/deploy-runbook.md
+统计   : 8 文件 / 2199 行 / C1–C4 / A1–A6
+ALLOW  : CHANGELOG.md:9-12 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:13-16 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:17-20 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:21-24 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:25-28 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:34-34 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:35-35 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:36-36 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:37-37 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:38-38 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:39-39 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:40-40 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:41-41 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:42-42 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:43-43 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:44-44 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:45-45 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:46-46 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:47-47 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:48-48 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:49-49 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:50-50 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:51-51 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : CHANGELOG.md:52-52 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : README.md:91 git clone URL
+ALLOW  : README.md:111 git clone URL
+ALLOW  : ship-it/CHANGELOG.md:19-29 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:30-41 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:42-45 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:46-49 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:50-53 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:54-57 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:58-61 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:62-65 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:66-69 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:70-73 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:74-96 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:97-109 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:110-118 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:119-127 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:128-141 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:142-152 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:153-164 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:165-175 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:176-188 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:189-194 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:195-200 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:201-206 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:207-213 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:214-226 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:227-230 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:231-261 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:262-267 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:268-274 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:275-283 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:284-288 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:289-294 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/CHANGELOG.md:295-297 历史 CHANGELOG（4.7.0 之前）
+ALLOW  : ship-it/SKILL.md:181 canonical 签约/验收提醒语
+ALLOW  : ship-it/SKILL.md:298 canonical 签约/验收提醒语
+ALLOW  : ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md:9 canonical 签约/验收提醒语
+ALLOW  : ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md:17 canonical 签约/验收提醒语
+ALLOW  : ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md:36-36 spec §1 优化说明（旧口径/历史说明）
+ALLOW  : ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md:185-193 spec 边界表
+ALLOW  : ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md:194-203 spec §8 三问状态机
+ALLOW  : ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md:204-217 spec §9 核销表
+结果   : PASS（0 错误 / 0 警告）

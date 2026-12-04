@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""local_check.py — 本地严格复刻 CI（v5.2.1 / C4）：1:1 复刻 ship-it-gates.yml 四步。
+"""local_check.py — 本地严格复刻 CI（v5.2.1 / C4）：1:1 复刻 ship-it-gates.yml 五步六跑。
 
-让本地一键跑与 CI 完全相同的 4 步、相同参数，消除"本地绿 CI 红"的偏差。
+让本地一键跑与 CI 完全相同的命令与参数，消除"本地绿 CI 红"的偏差。
 
 用法：
     python ship-it/scripts/local_check.py                    # 默认 --base HEAD（模拟 push）
     python ship-it/scripts/local_check.py --pr-base origin/main  # 模拟 PR，取该 ref SHA
     python ship-it/scripts/local_check.py --json              # JSON 输出
 
-CI 4 步（ship-it-gates.yml）：
+CI 步骤（ship-it-gates.yml）：
     1. check_spec <changed specs> --stage spec --git-check --base <BASE>
     2. check_text --root . --allow-missing-git-push
-    3. check_docs --root .
-    4. python -m tests.run_suite
+    3. check_board --root ship-it/board/example --strict-style
+    3b. check_board --root . --strict-style（本仓库自己的看板）
+    4. check_docs --root .
+    5. python -m tests.run_suite
 
 退出码：0=全过，2=有 SKIP 但无 failure/error，1=真失败。
 不加 check_roles（CI 没跑，加了反而和 CI 不一致）。
@@ -121,28 +123,54 @@ def main(argv=None):
     if code2 == 2:
         overall_skip = True
 
-    # Step 3: check_docs --root .
-    cmd3 = [sys.executable, str(SCRIPT_DIR / "check_docs.py"), "--root", "."]
-    code3, out3 = run_step("check_docs", cmd3, root)
-    steps.append({"name": "3. check_docs --root .", "exit": code3, "output": out3})
+    # Step 3: check_board --root ship-it/board/example --strict-style
+    cmd3 = [sys.executable, str(SCRIPT_DIR.parent / "board" / "check_board.py"),
+            "--root", "ship-it/board/example", "--strict-style"]
+    code3, out3 = run_step("check_board", cmd3, root)
+    steps.append({"name": "3. check_board --strict-style", "exit": code3, "output": out3})
     if code3 != 0 and code3 != 2:
         failed = True
-        print("第 3 步失败（check_docs）", file=sys.stderr)
+        print("第 3 步失败（check_board）", file=sys.stderr)
         print(out3, file=sys.stderr)
         return emit(failed, overall_skip, steps, args.json)
     if code3 == 2:
         overall_skip = True
 
-    # Step 4: python -m tests.run_suite
-    cmd4 = [sys.executable, "-m", "tests.run_suite"]
-    code4, out4 = run_step("tests.run_suite", cmd4, root)
-    steps.append({"name": "4. tests.run_suite", "exit": code4, "output": out4})
+    # Step 3b: 本仓库自己的看板（CI 同一行命令）
+    cmd3b = [sys.executable, str(SCRIPT_DIR.parent / "board" / "check_board.py"),
+             "--root", ".", "--strict-style"]
+    code3b, out3b = run_step("check_board(self)", cmd3b, root)
+    steps.append({"name": "3b. check_board --root . --strict-style", "exit": code3b, "output": out3b})
+    if code3b != 0 and code3b != 2:
+        failed = True
+        print("第 3b 步失败（check_board --root .）", file=sys.stderr)
+        print(out3b, file=sys.stderr)
+        return emit(failed, overall_skip, steps, args.json)
+    if code3b == 2:
+        overall_skip = True
+
+    # Step 4: check_docs --root .
+    cmd4 = [sys.executable, str(SCRIPT_DIR / "check_docs.py"), "--root", "."]
+    code4, out4 = run_step("check_docs", cmd4, root)
+    steps.append({"name": "4. check_docs --root .", "exit": code4, "output": out4})
     if code4 != 0 and code4 != 2:
         failed = True
-        print("第 4 步失败（tests.run_suite）", file=sys.stderr)
+        print("第 4 步失败（check_docs）", file=sys.stderr)
         print(out4, file=sys.stderr)
         return emit(failed, overall_skip, steps, args.json)
     if code4 == 2:
+        overall_skip = True
+
+    # Step 5: python -m tests.run_suite
+    cmd5 = [sys.executable, "-m", "tests.run_suite"]
+    code5, out5 = run_step("tests.run_suite", cmd5, root)
+    steps.append({"name": "5. tests.run_suite", "exit": code5, "output": out5})
+    if code5 != 0 and code5 != 2:
+        failed = True
+        print("第 5 步失败（tests.run_suite）", file=sys.stderr)
+        print(out5, file=sys.stderr)
+        return emit(failed, overall_skip, steps, args.json)
+    if code5 == 2:
         overall_skip = True
 
     return emit(failed, overall_skip, steps, args.json)
