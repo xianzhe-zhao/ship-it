@@ -9,15 +9,15 @@
     "track": "feature",
     "mode": "0 单干",
     "issue": "记录并跟进",
-    "updated": "2026-12-04T15:30:03+08:00"
+    "updated": "2026-12-04T15:30:43+08:00"
   },
   "current": {
-    "step": 7,
-    "name": "版本 + PR",
-    "gate": "git push",
-    "gate_state": "PENDING",
-    "elapsed": "",
-    "next": "发布正式系统"
+    "step": 9,
+    "name": "清理 + 记录",
+    "gate": "check_board self",
+    "gate_state": "PASS",
+    "elapsed": "6m",
+    "next": "交付完成"
   },
   "conflicts": [],
   "rings": [
@@ -72,26 +72,26 @@
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "active",
+      "state": "done",
       "gate": "git push",
-      "elapsed": "",
-      "note": "版本 5.4.2 已同步；只提交分支不建 PR"
+      "elapsed": "4m",
+      "note": "版本 5.4.2；推到 feature/board-ledger-antd-theme；不建 PR"
     },
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "pending",
+      "state": "skip",
       "gate": "",
       "elapsed": "",
-      "note": "本轮（看板表达层）尚未开始"
+      "note": "单系统形态：无测试/正式环境，Step 8 跳过"
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "pending",
-      "gate": "",
-      "elapsed": "",
-      "note": "本轮（看板表达层）尚未开始"
+      "state": "done",
+      "gate": "check_board self",
+      "elapsed": "6m",
+      "note": "tmp 清零（保留原有 test-conn.txt 已 symlink 移除）；闸门三跑全绿"
     }
   ],
   "gates": [
@@ -399,6 +399,42 @@
       "exit": 0,
       "at": "2026-12-04T15:30:03+08:00",
       "log": "docs/reviews/2026-12-04-g-ex-6-accept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "git push",
+      "stage": "push",
+      "step": 7,
+      "exit": 0,
+      "at": "2026-12-04T15:30:20+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-7-push.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_text",
+      "stage": "verify",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-04T15:30:38+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-9-text.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_docs",
+      "stage": "verify",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-04T15:30:38+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-9-docs.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_board(self)",
+      "stage": "verify",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-04T15:30:43+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-9-board.log",
       "result": "PASS"
     }
   ],
@@ -893,10 +929,10 @@
   ],
   "backlog_closed": [],
   "stats": {
-    "events": 118,
-    "done": 6,
+    "events": 125,
+    "done": 9,
     "total": 9,
-    "gates": 34,
+    "gates": 38,
     "decisions": 21
   },
   "recent": [
@@ -2176,6 +2212,76 @@
       "gate": "git push",
       "elapsed": "",
       "note": "版本 5.4.2 已同步；只提交分支不建 PR"
+    },
+    {
+      "at": "2026-12-04T15:30:20+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "git push",
+      "stage": "push",
+      "step": 7,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-7-push.log"
+    },
+    {
+      "at": "2026-12-04T15:30:20+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "done",
+      "gate": "git push",
+      "elapsed": "4m",
+      "note": "版本 5.4.2；推到 feature/board-ledger-antd-theme；不建 PR"
+    },
+    {
+      "at": "2026-12-04T15:30:20+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 8,
+      "state": "skip",
+      "gate": "",
+      "elapsed": "",
+      "note": "单系统形态：无测试/正式环境，Step 8 跳过"
+    },
+    {
+      "at": "2026-12-04T15:30:38+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_text",
+      "stage": "verify",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-9-text.log"
+    },
+    {
+      "at": "2026-12-04T15:30:38+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_docs",
+      "stage": "verify",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-9-docs.log"
+    },
+    {
+      "at": "2026-12-04T15:30:39+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 9,
+      "state": "done",
+      "gate": "check_board self",
+      "elapsed": "6m",
+      "note": "tmp 清零（保留原有 test-conn.txt 已 symlink 移除）；闸门三跑全绿"
+    },
+    {
+      "at": "2026-12-04T15:30:43+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_board(self)",
+      "stage": "verify",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-9-board.log"
     }
   ]
 }

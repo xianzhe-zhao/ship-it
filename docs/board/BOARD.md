@@ -1,11 +1,11 @@
 # 看板 · ship-it
 
-更新：2026-12-04T15:30:03+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-express-layer.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-04T15:30:43+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-express-layer.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 7 版本 + PR ｜ 门禁：git push（PENDING）｜ 已用： ｜ 下一步：发布正式系统
+Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：6m ｜ 下一步：交付完成
 
-进度：已完成 6/9 步（67%）· 当前第 7 步 版本 + PR ｜ 事件 118 条 ｜ 决策 21 条 ｜ 门禁 34 次
+进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 事件 125 条 ｜ 决策 21 条 ｜ 门禁 38 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -16,9 +16,9 @@ Step 7 版本 + PR ｜ 门禁：git push（PENDING）｜ 已用： ｜ 下一步
 | 4 | 测试两支柱 | 完成 | tests.test_board | 20m | 看板 48 条 + 全量 173 条 0 失败；C1-C10 各有用例 |
 | 5 | 契约核销 | 完成 | check_spec verify | 8m | C1-C10 核销 10/10 |
 | 6 | 用户验收 | 完成 | check_spec accept | 3m | 用户验收 A1-A10 全勾，accept_commit=97023b8 |
-| 7 | 版本 + PR | 进行中 | git push |  | 版本 5.4.2 已同步；只提交分支不建 PR |
-| 8 | 发布正式系统 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
-| 9 | 清理 + 记录 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
+| 7 | 版本 + PR | 完成 | git push | 4m | 版本 5.4.2；推到 feature/board-ledger-antd-theme；不建 PR |
+| 8 | 发布正式系统 | 跳过 |  |  | 单系统形态：无测试/正式环境，Step 8 跳过 |
+| 9 | 清理 + 记录 | 完成 | check_board self | 6m | tmp 清零（保留原有 test-conn.txt 已 symlink 移除）；闸门三跑全绿 |
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |
@@ -82,6 +82,10 @@ Step 7 版本 + PR ｜ 门禁：git push（PENDING）｜ 已用： ｜ 下一步
 | tests.run_suite | test | 4 | 2 | SKIP | 2026-12-04T15:28:29+08:00 | docs/reviews/2026-12-04-g-ex-4-suite.log |
 | check_spec | verify | 5 | 0 | PASS | 2026-12-04T15:28:29+08:00 | docs/reviews/2026-12-04-g-ex-5-verify.log |
 | check_spec | accept | 6 | 0 | PASS | 2026-12-04T15:30:03+08:00 | docs/reviews/2026-12-04-g-ex-6-accept.log |
+| git push | push | 7 | 0 | PASS | 2026-12-04T15:30:20+08:00 | docs/reviews/2026-12-04-g-ex-7-push.log |
+| check_text | verify | 9 | 0 | PASS | 2026-12-04T15:30:38+08:00 | docs/reviews/2026-12-04-g-ex-9-text.log |
+| check_docs | verify | 9 | 0 | PASS | 2026-12-04T15:30:38+08:00 | docs/reviews/2026-12-04-g-ex-9-docs.log |
+| check_board(self) | verify | 9 | 0 | PASS | 2026-12-04T15:30:43+08:00 | docs/reviews/2026-12-04-g-ex-9-board.log |
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）

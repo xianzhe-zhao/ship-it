@@ -1,0 +1,5 @@
+OK   : ship-it/SKILL.md 398 行
+OK   : retrospective 141 行
+WARN : gitpush/SKILL.md 不存在，按 --allow-missing-git-push 跳过：C:\Users\SAMSUNG\.dsh\skills\gitpush\SKILL.md
+WARN : retrospective 含废话词'差不多'：伤；三处都有书面证据，不能算“差不多”。 3. 契约改了 5 版、hash 定义
+结果 : PASS（0 错误 / 2 警告）

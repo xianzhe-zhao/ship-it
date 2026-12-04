@@ -116,3 +116,10 @@
 {"at": "2026-12-04T15:30:03+08:00", "type": "decision", "by": "user", "id": "D-021", "step": 6, "question": "C1-C10 是否验收通过", "options": [], "chosen": "A1-A10 全勾，验收通过", "rationale": "用户消息严格等于「验收」；accept_commit=97023b8", "evidence": ["ship-it/docs/specs/2026-12-04-board-express-layer.md"], "reversible": true}
 {"at": "2026-12-04T15:30:03+08:00", "type": "ring", "by": "lead", "id": 6, "state": "done", "gate": "check_spec accept", "elapsed": "3m", "note": "用户验收 A1-A10 全勾，accept_commit=97023b8"}
 {"at": "2026-12-04T15:30:03+08:00", "type": "ring", "by": "lead", "id": 7, "state": "active", "gate": "git push", "elapsed": "", "note": "版本 5.4.2 已同步；只提交分支不建 PR"}
+{"at": "2026-12-04T15:30:20+08:00", "type": "gate", "by": "gate", "name": "git push", "stage": "push", "step": 7, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-7-push.log"}
+{"at": "2026-12-04T15:30:20+08:00", "type": "ring", "by": "lead", "id": 7, "state": "done", "gate": "git push", "elapsed": "4m", "note": "版本 5.4.2；推到 feature/board-ledger-antd-theme；不建 PR"}
+{"at": "2026-12-04T15:30:20+08:00", "type": "ring", "by": "lead", "id": 8, "state": "skip", "gate": "", "elapsed": "", "note": "单系统形态：无测试/正式环境，Step 8 跳过"}
+{"at": "2026-12-04T15:30:38+08:00", "type": "gate", "by": "gate", "name": "check_text", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-9-text.log"}
+{"at": "2026-12-04T15:30:38+08:00", "type": "gate", "by": "gate", "name": "check_docs", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-9-docs.log"}
+{"at": "2026-12-04T15:30:39+08:00", "type": "ring", "by": "lead", "id": 9, "state": "done", "gate": "check_board self", "elapsed": "6m", "note": "tmp 清零（保留原有 test-conn.txt 已 symlink 移除）；闸门三跑全绿"}
+{"at": "2026-12-04T15:30:43+08:00", "type": "gate", "by": "gate", "name": "check_board(self)", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-9-board.log"}
