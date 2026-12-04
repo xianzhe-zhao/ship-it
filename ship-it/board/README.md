@@ -213,6 +213,7 @@ CI（`.github/workflows/ship-it-gates.yml`）两步都会跑：`check_board` 用
 3. `board.json` 与 `ledger.jsonl` 都容忍 UTF-8 BOM（PowerShell `Out-File -Encoding utf8` 会写 BOM）。
 4. `meta.project` 是显示名，取自目录，不参与幂等比对；`meta.spec` 存相对路径，换机器不误报。
 5. 事件顺序即时间顺序：**补记历史会被 A2 判红**，这是有意的。
+6. **Windows 落门禁日志别用 PowerShell 的 `*>`**：会写成 UTF-16，git 认成二进制文件。用 `| Out-File -Encoding utf8NoBOM`，或让脚本自己 `write_text(..., encoding="utf-8")`。
 
 ## 暂未做
 
