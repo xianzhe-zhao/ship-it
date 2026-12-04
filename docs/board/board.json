@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "meta": {
-    "project": "ship-it",
+    "project": "Ship-it",
     "spec": "ship-it/docs/specs/2026-12-04-board-express-layer.md",
     "revision": "",
     "sign_hash": "8497c1d5f96a971f89ec4f8311544d25d6a2b3bd1c90f55a12a4c393e098fca8",
@@ -9,7 +9,7 @@
     "track": "feature",
     "mode": "0 单干",
     "issue": "记录并跟进",
-    "updated": "2026-12-04T15:34:08+08:00"
+    "updated": "2026-12-04T22:35:40+08:00"
   },
   "current": {
     "step": 9,
@@ -746,6 +746,24 @@
         "docs/reviews/2026-12-04-test-report-board-express.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-023",
+      "at": "2026-12-04T22:35:40+08:00",
+      "step": 7,
+      "question": "分支通过全部门禁后以何种方式合入 main",
+      "options": [
+        "创建 PR 由用户点合并",
+        "用户直接合并 fast-forward",
+        "先不合并"
+      ],
+      "chosen": "创建 PR 由用户点合并",
+      "decided_by": "user",
+      "rationale": "门禁全绿可 fast-forward；开放 issue 均为跟进项；红线要求合并由用户执行",
+      "evidence": [
+        "docs/reviews/2026-12-04-pr-merge-decision.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -967,11 +985,11 @@
   ],
   "backlog_closed": [],
   "stats": {
-    "events": 129,
+    "events": 130,
     "done": 9,
     "total": 9,
     "gates": 38,
-    "decisions": 22
+    "decisions": 23
   },
   "recent": [
     {
@@ -2368,6 +2386,25 @@
       "source": "复盘 E3",
       "state": "open",
       "evidence": []
+    },
+    {
+      "at": "2026-12-04T22:35:40+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-023",
+      "step": 7,
+      "question": "分支通过全部门禁后以何种方式合入 main",
+      "options": [
+        "创建 PR 由用户点合并",
+        "用户直接合并 fast-forward",
+        "先不合并"
+      ],
+      "chosen": "创建 PR 由用户点合并",
+      "rationale": "门禁全绿可 fast-forward；开放 issue 均为跟进项；红线要求合并由用户执行",
+      "evidence": [
+        "docs/reviews/2026-12-04-pr-merge-decision.md"
+      ],
+      "reversible": true
     }
   ]
 }
