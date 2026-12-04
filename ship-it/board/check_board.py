@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""ship-it 看板机器校验（check_board v2）
+"""ship-it 看板机器校验（check_board v3）
 
-两层：
-    A 事件层（ledger.jsonl）：时间单调、gate 来源、done 有证据、依据限域、幂等
+三层：
+    A 事件层（ledger.jsonl）：时间单调、时间格式、gate 来源、done 有证据、依据限域、幂等
     B 看板层（board.json）：结构、步号、假绿、日志、决策
+    C 样式层（board.css / gen-board.mjs）：裸颜色、间距刻度、亮暗成对、字重、Tabs、
+      .path 用法、内联样式、可访问性、设计锁；默认只告警，--strict-style 才判红
 
 用法:
     python ship-it/board/check_board.py
     python ship-it/board/check_board.py --root . --spec docs/specs/2026-12-04-x.md
     python ship-it/board/check_board.py --json
+    python ship-it/board/check_board.py --strict-style
 
 退出码: 0 通过 / 1 不通过 / 2 找不到 ledger 与 board（视为跳过）
 """
@@ -37,6 +40,11 @@ def norm(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2)
 
 
+def L_json_copy(obj):
+    """深拷贝一个 JSON 结构（只用标准库，避免 import copy 带来的写时共享坑）。"""
+    return json.loads(json.dumps(obj, ensure_ascii=False))
+
+
 def check_ledger(root: Path, events: list[dict], spec: dict, spec_path, board_obj: dict | None):
     """A 层：事件流自己的规矩。"""
     errors: list[str] = []
@@ -53,14 +61,25 @@ def check_ledger(root: Path, events: list[dict], spec: dict, spec_path, board_ob
     else:
         passes.append("事件格式：%d 条全部有 type" % len(events))
 
-    # A2 时间单调（追加序 = 时间序）
+    # A2 时间单调（追加序 = 时间序；混时区按真实时刻比，不按字符串比）
     ats = [str(e.get("at") or "") for e in events]
-    inversions = [(i + 1, ats[i], ats[i + 1]) for i in range(len(ats) - 1) if ats[i] and ats[i + 1] and ats[i] > ats[i + 1]]
+    inversions = []
+    for i in range(len(ats) - 1):
+        a, b = ats[i], ats[i + 1]
+        if a and b and not L.at_le(a, b):
+            inversions.append((i + 1, a, b))
     if inversions:
         for line, a, b in inversions[:3]:
             errors.append("时间倒序：第 %d 行 %s 晚于下一行 %s" % (line, a, b))
     else:
         passes.append("时间单调：%d 条事件按追加序递增" % len(events))
+
+    # A2b 时间格式：解析不了就没法排先后，事后也查不出来
+    bad_at = [e.get("at") for e in events if e.get("at") and L.parse_at(e.get("at")) is None]
+    if bad_at:
+        errors.append("有 %d 条事件的 at 不是合法 ISO 8601：%s" % (len(bad_at), bad_at[:3]))
+    else:
+        passes.append("时间格式：全部可按 ISO 8601 解析")
 
     # A3 gate 来源
     forged = [e for e in events if e.get("type") == "gate" and e.get("by") != "gate"]
@@ -77,7 +96,7 @@ def check_ledger(root: Path, events: list[dict], spec: dict, spec_path, board_ob
     missing = []
     for r in done_rings:
         rid, at = r.get("id"), str(r.get("at") or "")
-        ok = any(g.get("step") == rid and (not at or str(g.get("at") or "") <= at) for g in gate_evs)
+        ok = any(g.get("step") == rid and (not at or L.at_le(g.get("at") or "", at)) for g in gate_evs)
         if not ok:
             missing.append(rid)
     if missing:
@@ -108,16 +127,20 @@ def check_ledger(root: Path, events: list[dict], spec: dict, spec_path, board_ob
     if board_obj is not None:
         recomputed = L.derive(events, spec, spec_path, None, root)
         # meta.project 只是显示名（取自目录），不参与幂等比对；spec 已存相对路径
-        for d in (recomputed, board_obj):
+        # 用副本剥离字段：不能就地改 board_obj，B 层还要用它
+        left = L_json_copy(recomputed)
+        right = L_json_copy(board_obj)
+        for d in (left, right):
             (d.get("meta") or {}).pop("project", None)
-        if norm(recomputed) != norm(board_obj):
+        if norm(left) != norm(right):
             diffs = []
             for k in ("meta", "current", "rings", "gates", "decisions", "stats"):
-                if norm(recomputed.get(k)) != norm(board_obj.get(k)):
+                if norm(left.get(k)) != norm(right.get(k)):
                     diffs.append(k)
+            hint = "（如果刚新增/删除过 docs/specs 下的 spec，是自动选取变了：跑 `ledger.py config --spec <路径>` 锁住当前契约）"
             errors.append(
-                "看板不是 ledger 的派生结果（不一致字段：%s）——有人手改了 board.json？跑 ledger.py derive 重算"
-                % ("、".join(diffs) or "未知")
+                "看板不是 ledger 的派生结果（不一致字段：%s）——有人手改了 board.json？跑 ledger.py derive 重算%s"
+                % ("、".join(diffs) or "未知", hint)
             )
         else:
             passes.append("幂等：board.json 与重算结果一致")
@@ -393,6 +416,7 @@ def main() -> int:
 
     spec_path = L.find_spec(root, args.spec)
     spec = L.read_spec(spec_path) if spec_path else {}
+    spec_notes = L.drain_notes()
 
     events = []
     if has_ledger:
@@ -413,6 +437,8 @@ def main() -> int:
     passes: list[str] = []
     warnings: list[str] = []
     errors: list[str] = []
+
+    warnings += ["spec：" + n for n in spec_notes]
 
     if has_ledger:
         p, w, e = check_ledger(root, events, spec, spec_path, board_obj)

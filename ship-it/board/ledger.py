@@ -22,6 +22,10 @@
     python ship-it/board/ledger.py derive
     python ship-it/board/ledger.py derive --spec docs/specs/2026-12-04-x.md
 
+    # 锁定当前契约（新 spec 进来也不会改变看板选取）
+    python ship-it/board/ledger.py config --spec docs/specs/2026-12-04-x.md
+    python ship-it/board/ledger.py config
+
     # 一行自检
     python ship-it/board/ledger.py status
 
@@ -44,7 +48,7 @@ import argparse
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -57,6 +61,7 @@ if hasattr(sys.stdout, "reconfigure"):
 BOARD_DIR = "docs/board"
 LEDGER_NAME = "ledger.jsonl"
 BOARD_NAME = "board.json"
+CONFIG_NAME = "config.json"
 
 # 9 步（与 SKILL.md 流程总览一致）
 STEPS = [
@@ -97,8 +102,41 @@ def board_path(root: Path) -> Path:
     return board_dir(root) / BOARD_NAME
 
 
+def config_path(root: Path) -> Path:
+    return board_dir(root) / CONFIG_NAME
+
+
 def now_iso() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+# ---------------------------------------------------------------- 时间
+
+def parse_at(value) -> datetime | None:
+    """把事件时间解析成带时区的 datetime；解析不了返回 None。"""
+    s = str(value or "").strip()
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        # 没写时区就按 UTC 排序用；只影响次序判断，不解释语义
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def at_le(a, b) -> bool:
+    """a <= b。两头都能解析就比时间（混时区也准），否则退回字符串比较。
+
+    为什么不能直接比字符串：'2026-12-04T10:00:00+08:00' 与
+    '2026-12-04T03:00:00+00:00' 字符串前者大，实际时间后者晚一小时。
+    """
+    da, db = parse_at(a), parse_at(b)
+    if da is not None and db is not None:
+        return da <= db
+    return str(a or "") <= str(b or "")
 
 
 def read_text(p: Path) -> str:
@@ -139,14 +177,62 @@ def read_spec(path: Path) -> dict:
 
 
 def find_spec(root: Path, explicit: str | None) -> Path | None:
+    """选当前契约：--spec 显式 > docs/board/config.json 锁定 > 文件名最新。
+
+    为什么要锁：不锁的话，项目里新加一份 spec，derive 就会改选新 spec，
+    看板幂等校验（A6）立刻误报「有人手改了 board.json」。锁定后选取稳定。
+    """
     if explicit:
         p = Path(explicit)
         if not p.is_absolute():
             p = p.resolve() if p.exists() else (root / p)
         return p if p.exists() else None
+    pinned = str(read_config(root).get("spec") or "").strip()
+    if pinned:
+        p = root / pinned
+        if p.exists():
+            return p
+        note("config.json 锁定的 spec 不存在：%s（本次退回自动选取，跑 `ledger.py config --spec <路径>` 重锁）" % pinned)
     specs = sorted((root / "docs" / "specs").glob("*.md"))
     specs = [s for s in specs if s.name != "_TEMPLATE.md"]
     return specs[-1] if specs else None
+
+
+# ---------------------------------------------------------------- 配置（锁 spec / 项目名）
+
+def read_config(root: Path) -> dict:
+    p = config_path(root)
+    if not p.exists():
+        return {}
+    try:
+        data = json.loads(read_text(p))
+    except Exception as e:  # noqa: BLE001
+        note("%s 解析失败（%s），本次忽略" % (CONFIG_NAME, e))
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def write_config(root: Path, updates: dict) -> Path:
+    p = config_path(root)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    data = read_config(root)
+    data.update({k: v for k, v in updates.items() if v is not None})
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return p
+
+
+_NOTES: list[str] = []
+
+
+def note(msg: str) -> None:
+    """记一条提示。不直接 print：--json 输出里混 print 会把 JSON 冲坏。"""
+    _NOTES.append(str(msg))
+
+
+def drain_notes() -> list[str]:
+    global _NOTES
+    out, _NOTES = _NOTES, []
+    return out
 
 
 # ---------------------------------------------------------------- 读写 ledger
@@ -333,7 +419,7 @@ def compute_conflicts(rings: dict[int, dict], ring_at: dict[int, str], gates: li
             continue
         at = ring_at.get(rid, "")
         evidence = [
-            g for g in ok_gates if g.get("step") == rid and (not at or str(g.get("at", "")) <= at)
+            g for g in ok_gates if g.get("step") == rid and (not at or at_le(g.get("at", ""), at))
         ]
         if not evidence:
             out.append(
@@ -475,10 +561,44 @@ def cmd_status(args) -> int:
     print(f"进度    : {st['done']}/{st['total']} 步   事件 {st['events']} 条   决策 {st['decisions']} 条   门禁 {st['gates']} 次")
     print(f"最近事件: {board['meta']['updated'] or '—'}")
     print("-" * 58)
+    for n in drain_notes():
+        print("提示    : " + n)
+    conflicts = board.get("conflicts") or []
+    if conflicts:
+        # 冲突时不能报「数据可用」：看板自己都说对不上，先修
+        print(f"冲突    : {len(conflicts)} 项")
+        for c in conflicts:
+            print("  - " + str(c.get("msg", "")))
+        print("-" * 58)
+        print("结论：看板与 spec 有冲突，先修再推进")
+        return 1
     if errs:
         print("提示：" + "；".join(errs))
         return 2 if not events else 0
     print("结论：看板数据可用")
+    return 0
+
+
+def cmd_config(args) -> int:
+    root = Path(args.root).resolve()
+    if args.spec:
+        p = Path(args.spec)
+        target = p if p.is_absolute() else (root / p)
+        if not target.exists():
+            print("config 被拒绝：spec 不存在：%s" % args.spec)
+            return 1
+        rel = target.resolve().relative_to(root.resolve()).as_posix() if target.resolve().is_relative_to(root.resolve()) else target.as_posix()
+        path = write_config(root, {"spec": rel, "pinned_at": args.at or now_iso()})
+        print("已锁定当前 spec → %s（%s）" % (rel, path))
+        return 0
+    cfg = read_config(root)
+    print("docs/board/%s" % CONFIG_NAME)
+    print("-" * 58)
+    if not cfg:
+        print("（空）未锁定 spec，derive 会取 docs/specs/ 里文件名最新的一个")
+        return 0
+    print("spec      : %s" % (cfg.get("spec") or "—"))
+    print("pinned_at : %s" % (cfg.get("pinned_at") or "—"))
     return 0
 
 
@@ -541,6 +661,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--spec", default=None)
     s.add_argument("--project", default=None)
 
+    c = sub.add_parser("config", help="锁定当前 spec（避免新 spec 改变看板选取）")
+    add_common(c)
+    c.add_argument("--spec", default=None, help="要锁定的 spec 路径（省略则显示当前配置）")
+
     return ap
 
 
@@ -575,6 +699,8 @@ def main() -> int:
         return cmd_derive(args)
     if args.cmd == "status":
         return cmd_status(args)
+    if args.cmd == "config":
+        return cmd_config(args)
     return 2
 
 

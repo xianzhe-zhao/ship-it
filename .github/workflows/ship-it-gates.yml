@@ -60,6 +60,14 @@ jobs:
           mkdir -p ci-logs
           python ship-it/scripts/check_text.py --root . --allow-missing-git-push 2>&1 | tee ci-logs/check_text.log
 
+      - name: check_board (看板自检，含样式规范)
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          # 自带 example 是看板的活样例：数据层必须一致，样式层按规范判（--strict-style）
+          python ship-it/board/check_board.py --root ship-it/board/example --strict-style 2>&1 | tee ci-logs/check_board.log
+
       - name: check_docs
         shell: bash
         run: |
