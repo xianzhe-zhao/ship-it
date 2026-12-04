@@ -9,7 +9,7 @@
     "track": "feature",
     "mode": "0 单干",
     "issue": "记录并跟进",
-    "updated": "2026-12-04T15:31:49+08:00"
+    "updated": "2026-12-04T15:34:08+08:00"
   },
   "current": {
     "step": 9,
@@ -939,11 +939,35 @@
       "source": "本轮发现",
       "state": "open",
       "evidence": []
+    },
+    {
+      "id": "B-23",
+      "desc": "看板同一轮次复位机制缺失：本轮靠连发 7 条 ring pending 模拟，应内置「新一轮」语义",
+      "severity": "P1",
+      "source": "复盘 E1",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "id": "B-24",
+      "desc": "版本号单一事实源：check_docs 的 EXPECTED_VERSION 硬编码 5.2.1 已漂移两版，应改为读 SKILL.md",
+      "severity": "P2",
+      "source": "复盘 D3",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "id": "B-25",
+      "desc": ".dsh-project-memory 被 git 跟踪（main 上已有），是否 git rm --cached + 加 .gitignore",
+      "severity": "P2",
+      "source": "复盘 E3",
+      "state": "open",
+      "evidence": []
     }
   ],
   "backlog_closed": [],
   "stats": {
-    "events": 126,
+    "events": 129,
     "done": 9,
     "total": 9,
     "gates": 38,
@@ -2311,6 +2335,39 @@
         "docs/reviews/2026-12-04-test-report-board-express.md"
       ],
       "reversible": true
+    },
+    {
+      "at": "2026-12-04T15:34:08+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-23",
+      "desc": "看板同一轮次复位机制缺失：本轮靠连发 7 条 ring pending 模拟，应内置「新一轮」语义",
+      "severity": "P1",
+      "source": "复盘 E1",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-04T15:34:08+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-24",
+      "desc": "版本号单一事实源：check_docs 的 EXPECTED_VERSION 硬编码 5.2.1 已漂移两版，应改为读 SKILL.md",
+      "severity": "P2",
+      "source": "复盘 D3",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-04T15:34:08+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-25",
+      "desc": ".dsh-project-memory 被 git 跟踪（main 上已有），是否 git rm --cached + 加 .gitignore",
+      "severity": "P2",
+      "source": "复盘 E3",
+      "state": "open",
+      "evidence": []
     }
   ]
 }
