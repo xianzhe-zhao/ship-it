@@ -56,3 +56,4 @@
 {"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-11", "desc": "PR 描述过期：仍写未经 9 步流程/版本号未 bump", "severity": "P2", "source": "GitHub #32"}
 {"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-12", "desc": "仓库跟踪了垃圾文件 tmp/test-conn.txt", "severity": "P3", "source": "GitHub #33"}
 {"at": "2026-12-04T14:11:45+08:00", "type": "backlog", "by": "lead", "id": "B-13", "desc": "ship-it x gstack 整合：gstack=router+56 子技能集合；流程/闸门/看板归 ship-it，手艺按环派 gstack；推荐方案 A（只借不并），禁用 gstack /ship", "severity": "P2", "source": "GitHub #35"}
+{"at": "2026-12-04T14:16:21+08:00", "type": "backlog", "by": "lead", "id": "B-8", "desc": "每轮流程开始先问 4 项：轨道 / 形态 / issue 记录(三档) / 关键口径；D3 只问不拦，选了跟进就回填并关 issue", "severity": "P1", "source": "GitHub #29 补充"}
