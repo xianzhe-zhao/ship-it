@@ -123,7 +123,7 @@ def check_ledger(root: Path, events: list[dict], spec: dict, spec_path, board_ob
             continue
         for item in e.get("evidence") or []:
             p = str(item).split("#", 1)[0].strip()
-            if not p.startswith(EVIDENCE_PREFIX):
+            if not L.evidence_in_scope(p):
                 bad_ev.append((e.get("id"), p, "不在 docs/specs 或 docs/reviews"))
             elif not (root / p).exists():
                 bad_ev.append((e.get("id"), p, "路径不存在"))

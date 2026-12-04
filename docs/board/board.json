@@ -5,16 +5,16 @@
     "spec": "ship-it/docs/specs/2026-12-04-beijing-timezone.md",
     "revision": "",
     "sign_hash": "e4d237d3035353561a67bb4e622c755600c0658549f716a9700080626da4fcfd",
-    "status": "signed",
-    "updated": "2026-12-04T14:00:17+08:00"
+    "status": "accepted",
+    "updated": "2026-12-04T14:02:16+08:00"
   },
   "current": {
-    "step": 6,
-    "name": "用户验收",
-    "gate": "",
+    "step": 7,
+    "name": "版本 + PR",
+    "gate": "PR",
     "gate_state": "PENDING",
     "elapsed": "",
-    "next": "版本 + PR"
+    "next": "发布正式系统"
   },
   "conflicts": [],
   "rings": [
@@ -61,18 +61,18 @@
     {
       "id": 6,
       "name": "用户验收",
-      "state": "pending",
-      "gate": "",
-      "elapsed": "",
-      "note": ""
+      "state": "done",
+      "gate": "check_spec accept",
+      "elapsed": "4m",
+      "note": "用户验收，A1-A3 全勾，accept_commit=621b2de"
     },
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "pending",
-      "gate": "",
+      "state": "active",
+      "gate": "PR",
       "elapsed": "",
-      "note": ""
+      "note": "版本号按决策保持 5.4.1；准备 PR"
     },
     {
       "id": 8,
@@ -226,6 +226,15 @@
       "at": "2026-12-04T13:56:18+08:00",
       "log": "docs/reviews/2026-12-04-gate-step5-verify.log",
       "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "accept",
+      "step": 6,
+      "exit": 0,
+      "at": "2026-12-04T14:01:16+08:00",
+      "log": "docs/reviews/2026-12-04-gate-step6-accept.log",
+      "result": "PASS"
     }
   ],
   "decisions": [
@@ -340,6 +349,34 @@
         "docs/reviews/2026-12-04-beijing-timezone-analysis.html"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-009",
+      "at": "2026-12-04T14:01:17+08:00",
+      "step": 6,
+      "question": "时区契约是否验收通过",
+      "options": [],
+      "chosen": "A1-A3 全勾，验收通过",
+      "decided_by": "user",
+      "rationale": "用户消息严格等于「验收」；accept_commit=621b2de",
+      "evidence": [
+        "ship-it/docs/specs/2026-12-04-beijing-timezone.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-010",
+      "at": "2026-12-04T14:02:16+08:00",
+      "step": 7,
+      "question": "Step 7 是否创建 PR",
+      "options": [],
+      "chosen": "不建 PR，全部提交到分支",
+      "decided_by": "user",
+      "rationale": "用户要求先不提交 PR；PR #22 已关闭，main 不动",
+      "evidence": [
+        "docs/reviews/2026-12-04-test-report.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -405,67 +442,13 @@
     }
   ],
   "stats": {
-    "events": 40,
-    "done": 5,
+    "events": 45,
+    "done": 6,
     "total": 9,
-    "gates": 15,
-    "decisions": 8
+    "gates": 16,
+    "decisions": 10
   },
   "recent": [
-    {
-      "at": "2026-12-04T13:33:31+08:00",
-      "type": "gate",
-      "by": "gate",
-      "name": "tests.test_board",
-      "stage": "test",
-      "step": null,
-      "exit": 0,
-      "log": "docs/reviews/2026-12-04-gate-board-tests.log"
-    },
-    {
-      "at": "2026-12-04T13:48:48+08:00",
-      "type": "backlog",
-      "by": "lead",
-      "id": "B-5",
-      "desc": "时间口径待定：D1 非 +08:00 输入归一还是拒绝 / D2 已有非 +08:00 判红还是告警 / D3 渲染固定还是跟随浏览器",
-      "severity": "P1",
-      "source": "2026-12-04 Step 1 澄清"
-    },
-    {
-      "at": "2026-12-04T13:50:22+08:00",
-      "type": "gate",
-      "by": "gate",
-      "name": "check_spec",
-      "stage": "draft",
-      "step": 1,
-      "exit": 0,
-      "log": "docs/reviews/2026-12-04-gate-spec-draft.log"
-    },
-    {
-      "at": "2026-12-04T13:50:23+08:00",
-      "type": "ring",
-      "by": "lead",
-      "id": 1,
-      "state": "done",
-      "gate": "check_spec draft",
-      "elapsed": "12m",
-      "note": "决策树产出物 + 四零件自评 + 三口径确认"
-    },
-    {
-      "at": "2026-12-04T13:50:23+08:00",
-      "type": "decision",
-      "by": "user",
-      "id": "D-008",
-      "step": 1,
-      "question": "看板时间口径：归一 / 判红 / 渲染固定？",
-      "options": [],
-      "chosen": "全按推荐：归一 + 判红 + 固定 +08:00",
-      "rationale": "全库一个时区口径，手改 ledger 能被抓，跨机器显示一致",
-      "evidence": [
-        "docs/reviews/2026-12-04-beijing-timezone-analysis.html"
-      ],
-      "reversible": true
-    },
     {
       "at": "2026-12-04T13:50:23+08:00",
       "type": "ring",
@@ -613,6 +596,66 @@
       "desc": "环事件渲染太笼统（环 5 → done），要带环名/门禁/用时/备注",
       "severity": "P2",
       "source": "2026-12-04 验收前用户提出"
+    },
+    {
+      "at": "2026-12-04T14:01:16+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "accept",
+      "step": 6,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-gate-step6-accept.log"
+    },
+    {
+      "at": "2026-12-04T14:01:17+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-009",
+      "step": 6,
+      "question": "时区契约是否验收通过",
+      "options": [],
+      "chosen": "A1-A3 全勾，验收通过",
+      "rationale": "用户消息严格等于「验收」；accept_commit=621b2de",
+      "evidence": [
+        "ship-it/docs/specs/2026-12-04-beijing-timezone.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-04T14:01:17+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "done",
+      "gate": "check_spec accept",
+      "elapsed": "4m",
+      "note": "用户验收，A1-A3 全勾，accept_commit=621b2de"
+    },
+    {
+      "at": "2026-12-04T14:01:17+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "active",
+      "gate": "PR",
+      "elapsed": "",
+      "note": "版本号按决策保持 5.4.1；准备 PR"
+    },
+    {
+      "at": "2026-12-04T14:02:16+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-010",
+      "step": 7,
+      "question": "Step 7 是否创建 PR",
+      "options": [],
+      "chosen": "不建 PR，全部提交到分支",
+      "rationale": "用户要求先不提交 PR；PR #22 已关闭，main 不动",
+      "evidence": [
+        "docs/reviews/2026-12-04-test-report.md"
+      ],
+      "reversible": true
     }
   ]
 }

@@ -215,6 +215,30 @@ class GenBoardTimezoneTest(BoardCase):
         self.assertNotIn("2026-12-04 03:00", html, "不能显示 UTC 时间")
 
 
+class EvidenceScopeTest(BoardCase):
+    """依据限域：只认 specs / reviews 目录，但允许内嵌一层（ship-it/docs/specs/...）。"""
+
+    def test_nested_docs_specs_is_accepted(self) -> None:
+        nested = self.root / "ship-it" / "docs" / "specs"
+        nested.mkdir(parents=True)
+        (nested / "x.md").write_text("---\nstatus: draft\n---\n", encoding="utf-8")
+        r = self.emit("decision", "--id", "D-001", "--question", "q", "--chosen", "A",
+                      "--by", "user", "--evidence", "ship-it/docs/specs/x.md")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual(self.derive().returncode, 0)
+        out = self.check()
+        self.assertNotIn("依据不合规", out.stdout, "内嵌 docs/specs 也属于允许目录：%s" % out.stdout)
+
+    def test_evidence_scope_rule(self) -> None:
+        sys.path.insert(0, str(BOARD))
+        import ledger  # noqa: PLC0415
+
+        self.assertTrue(ledger.evidence_in_scope("docs/specs/a.md"))
+        self.assertTrue(ledger.evidence_in_scope("ship-it/docs/reviews/b.md"))
+        self.assertFalse(ledger.evidence_in_scope("ship-it/board/ledger.py"))
+        self.assertFalse(ledger.evidence_in_scope("README.md"))
+
+
 class EmitPermissionTest(BoardCase):
     """写入权限：错的人写错的事件，emit 当场拒，不留垃圾行。"""
 

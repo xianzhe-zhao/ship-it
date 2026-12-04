@@ -1,11 +1,11 @@
 # 看板 · ship-it
 
-更新：2026-12-04T14:00:17+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md ｜ 状态：signed ｜ 修订：—
+更新：2026-12-04T14:02:16+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版本 + PR
+Step 7 版本 + PR ｜ 门禁：PR（PENDING）｜ 已用： ｜ 下一步：发布正式系统
 
-进度：5/9 步（56%）｜ 事件 40 条 ｜ 决策 8 条 ｜ 门禁 15 次
+进度：6/9 步（67%）｜ 事件 45 条 ｜ 决策 10 条 ｜ 门禁 16 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -15,8 +15,8 @@ Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版�
 | 3 | 编码 + 自检 | 完成 | check_board self | 22m | 时区归一+校验+渲染；32 条用例绿 |
 | 4 | 测试两支柱 | 完成 | tests.test_board | 19m | 157 条全量 0 失败；看板 32 条全绿 |
 | 5 | 契约核销 | 完成 | check_spec verify | 6m | C1-C4 全部核销，核销率 4/4 |
-| 6 | 用户验收 | 未开始 |  |  |  |
-| 7 | 版本 + PR | 未开始 |  |  |  |
+| 6 | 用户验收 | 完成 | check_spec accept | 4m | 用户验收，A1-A3 全勾，accept_commit=621b2de |
+| 7 | 版本 + PR | 进行中 | PR |  | 版本号按决策保持 5.4.1；准备 PR |
 | 8 | 发布正式系统 | 未开始 |  |  |  |
 | 9 | 清理 + 记录 | 未开始 |  |  |  |
 
@@ -31,6 +31,8 @@ Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版�
 | D-006 |  | 分支直接合 main 还是只提交分支 | 只提交分支，不合并 main | 我拍的板 | docs/reviews/2026-12-04-pr-body.md |
 | D-007 |  | 这批变更加版本号升到 5.5.0 还是保持 5.4.1 | 保持 5.4.1，走完 9 步再升 | 我拍的板 | docs/reviews/2026-12-04-pr-body.md |
 | D-008 | 1 | 看板时间口径：归一 / 判红 / 渲染固定？ | 全按推荐：归一 + 判红 + 固定 +08:00 | 我拍的板 | docs/reviews/2026-12-04-beijing-timezone-analysis.html |
+| D-009 | 6 | 时区契约是否验收通过 | A1-A3 全勾，验收通过 | 我拍的板 | ship-it/docs/specs/2026-12-04-beijing-timezone.md |
+| D-010 | 7 | Step 7 是否创建 PR | 不建 PR，全部提交到分支 | 我拍的板 | docs/reviews/2026-12-04-test-report.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -50,6 +52,7 @@ Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版�
 | tests.test_board | test | 4 | 0 | PASS | 2026-12-04T13:56:17+08:00 | docs/reviews/2026-12-04-gate-step4-board-tests.log |
 | tests.run_suite | test | 4 | 2 | SKIP | 2026-12-04T13:56:17+08:00 | docs/reviews/2026-12-04-gate-step4-suite.log |
 | check_spec | verify | 5 | 0 | PASS | 2026-12-04T13:56:18+08:00 | docs/reviews/2026-12-04-gate-step5-verify.log |
+| check_spec | accept | 6 | 0 | PASS | 2026-12-04T14:01:16+08:00 | docs/reviews/2026-12-04-gate-step6-accept.log |
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）

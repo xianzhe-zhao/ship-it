@@ -1,11 +1,11 @@
 ---
 spec_version: 2
 name: 看板时间统一北京时间（+08:00）
-hash_scope: sections_1_8
+hash_scope: sections_1_8_a_normalized
 spec_revision: 1
 created_at: 2026-12-04T13:40:00+08:00
 created_by: lead
-status: signed
+status: accepted
 sign_prompt: "刚才的说明可能造成误解：是否要签约？如果需要签约，请发送“签约”两个字才可以；不发送“签约”两个字，我不会开始编码。只发送这两个字，不要加标点、引号或其他内容。 spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md；请核对条款与决策。继续/同意/可以/确认/通过/按这个做/没问题/OK 均不算签约；“签约，按这个做”也不算。"
 sign_requested_at: 2026-12-04T13:47:00+08:00
 signed_by: lead
@@ -14,13 +14,13 @@ sign_quote: 签约
 sign_hash: e4d237d3035353561a67bb4e622c755600c0658549f716a9700080626da4fcfd
 confirmed_clauses: C1,C2,C3,C4
 decisions: 时间口径=写入归一/既有判红/渲染固定; 轨道=bug; 执行形态=1 小改（主脑单干+自测）; 版本号=保持 5.4.1; 分支=只提交分支不合 main
-accept_prompt: ""
-accept_requested_at: ""
-accepted_by: ""
-accepted_at: ""
-accept_quote: ""
-accept_commit: ""
-accepted_items: ""
+accept_prompt: "刚才的说明可能造成误解：是否需要验收？如果需要验收，请发送“验收”两个字才可以；不发送“验收”两个字，我不会进入 PR。只发送这两个字，不要加标点、引号或其他内容。 spec：ship-it/docs/specs/2026-12-04-beijing-timezone.md；请按 §6 验收清单逐条打勾。"
+accept_requested_at: 2026-12-04T13:57:00+08:00
+accepted_by: lead
+accepted_at: 2026-12-04T14:01:10+08:00
+accept_quote: 验收
+accept_commit: 621b2de3dc1a102b3a651000035d35bf5190bff5
+accepted_items: A1,A2,A3
 ---
 
 # 2026-12-04 看板时间统一北京时间 — spec 契约
@@ -134,9 +134,9 @@ A2 的“时间单调”判定与看板显示都随之漂移。目标：**全链
 
 ## 6. 验收标准（用户逐条打勾）
 
-- [ ] A1 `python -m unittest tests.test_board` 全绿（≥27 条），其中含“UTC 输入归一”“非 +08:00 判红”“渲染固定 11:00”三条新用例。
-- [ ] A2 仓库里两份 ledger（`docs/board/`、`ship-it/board/example/`）跑 `check_board --strict-style` 仍为 0 错误 0 警告。
-- [ ] A3 用 `--at 2026-12-04T03:00:00Z` 写一条事件后，`grep` 该行可见 `+08:00`，且 `BOARD.html` 显示 `11:00`。
+- [x] A1 `python -m unittest tests.test_board` 全绿（≥27 条），其中含“UTC 输入归一”“非 +08:00 判红”“渲染固定 11:00”三条新用例。
+- [x] A2 仓库里两份 ledger（`docs/board/`、`ship-it/board/example/`）跑 `check_board --strict-style` 仍为 0 错误 0 警告。
+- [x] A3 用 `--at 2026-12-04T03:00:00Z` 写一条事件后，`grep` 该行可见 `+08:00`，且 `BOARD.html` 显示 `11:00`。
 
 ## 7. 边界与异常
 

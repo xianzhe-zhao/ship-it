@@ -85,6 +85,21 @@ REVIEW_BY = ("referee", "security")
 TEST_BY = ("tester",)
 EVIDENCE_PREFIX = ("docs/specs/", "docs/reviews/")
 
+
+def evidence_in_scope(path: str) -> bool:
+    """决策依据必须落在 specs 或 reviews 目录里。
+
+    两种布局都认：
+      · 扁平项目：docs/specs/...、docs/reviews/...
+      · 仓库内嵌 skill 或 monorepo：ship-it/docs/specs/...、pkg/docs/reviews/...
+    只放宽「哪一层 docs」，不放宽「只能放 specs / reviews」。
+    """
+    p = str(path or "").split("#", 1)[0].strip().replace("\\", "/").lstrip("./")
+    if p.startswith(EVIDENCE_PREFIX):
+        return True
+    probe = "/" + p
+    return "/docs/specs/" in probe or "/docs/reviews/" in probe
+
 STATUS_RANGE = {"draft": (1, 2), "signed": (3, 6), "accepted": (7, 9)}
 
 # 全库唯一时区口径：北京时间（+08:00，无夏令时）
