@@ -6,7 +6,7 @@
     "revision": "",
     "sign_hash": "e4d237d3035353561a67bb4e622c755600c0658549f716a9700080626da4fcfd",
     "status": "accepted",
-    "updated": "2026-12-04T14:16:21+08:00"
+    "updated": "2026-12-04T14:21:12+08:00"
   },
   "current": {
     "step": 9,
@@ -413,6 +413,20 @@
         "docs/reviews/2026-12-04-test-report.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-011",
+      "at": "2026-12-04T14:21:12+08:00",
+      "step": 1,
+      "question": "看板风格 / 样式检查严格度 / 时间线方向 要不要每单再问",
+      "options": [],
+      "chosen": "不问，写死为既定规范",
+      "decided_by": "user",
+      "rationale": "风格只留一套、样式检查生成时已定、时间线固定从上到下",
+      "evidence": [
+        "docs/reviews/2026-12-04-board-standards.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -478,9 +492,9 @@
     },
     {
       "id": "B-8",
-      "desc": "每轮流程开始先问 4 项：轨道 / 形态 / issue 记录(三档) / 关键口径；D3 只问不拦，选了跟进就回填并关 issue",
+      "desc": "每轮流程开始问 3 项：轨道 / 形态 / issue 记录(不进闸门)；口径不设决策格，归既定规范与 C 条款",
       "severity": "P1",
-      "source": "GitHub #29 补充"
+      "source": "GitHub #29 定稿"
     },
     {
       "id": "B-9",
@@ -514,32 +528,13 @@
     }
   ],
   "stats": {
-    "events": 59,
+    "events": 61,
     "done": 9,
     "total": 9,
     "gates": 20,
-    "decisions": 10
+    "decisions": 11
   },
   "recent": [
-    {
-      "at": "2026-12-04T14:00:17+08:00",
-      "type": "backlog",
-      "by": "lead",
-      "id": "B-7",
-      "desc": "环事件渲染太笼统（环 5 → done），要带环名/门禁/用时/备注",
-      "severity": "P2",
-      "source": "2026-12-04 验收前用户提出"
-    },
-    {
-      "at": "2026-12-04T14:01:16+08:00",
-      "type": "gate",
-      "by": "gate",
-      "name": "check_spec",
-      "stage": "accept",
-      "step": 6,
-      "exit": 0,
-      "log": "docs/reviews/2026-12-04-gate-step6-accept.log"
-    },
     {
       "at": "2026-12-04T14:01:17+08:00",
       "type": "decision",
@@ -722,6 +717,30 @@
       "desc": "每轮流程开始先问 4 项：轨道 / 形态 / issue 记录(三档) / 关键口径；D3 只问不拦，选了跟进就回填并关 issue",
       "severity": "P1",
       "source": "GitHub #29 补充"
+    },
+    {
+      "at": "2026-12-04T14:21:12+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-8",
+      "desc": "每轮流程开始问 3 项：轨道 / 形态 / issue 记录(不进闸门)；口径不设决策格，归既定规范与 C 条款",
+      "severity": "P1",
+      "source": "GitHub #29 定稿"
+    },
+    {
+      "at": "2026-12-04T14:21:12+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-011",
+      "step": 1,
+      "question": "看板风格 / 样式检查严格度 / 时间线方向 要不要每单再问",
+      "options": [],
+      "chosen": "不问，写死为既定规范",
+      "rationale": "风格只留一套、样式检查生成时已定、时间线固定从上到下",
+      "evidence": [
+        "docs/reviews/2026-12-04-board-standards.md"
+      ],
+      "reversible": true
     }
   ]
 }
