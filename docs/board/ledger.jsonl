@@ -36,3 +36,5 @@
 {"at": "2026-12-04T13:56:17+08:00", "type": "ring", "by": "lead", "id": 4, "state": "done", "gate": "tests.test_board", "elapsed": "19m", "note": "157 条全量 0 失败；看板 32 条全绿"}
 {"at": "2026-12-04T13:56:18+08:00", "type": "gate", "by": "gate", "name": "check_spec", "stage": "verify", "step": 5, "exit": 0, "log": "docs/reviews/2026-12-04-gate-step5-verify.log"}
 {"at": "2026-12-04T13:56:18+08:00", "type": "ring", "by": "lead", "id": 5, "state": "done", "gate": "check_spec verify", "elapsed": "6m", "note": "C1-C4 全部核销，核销率 4/4"}
+{"at": "2026-12-04T14:00:17+08:00", "type": "backlog", "by": "lead", "id": "B-6", "desc": "看板事件时间线顺序反了：gen-board 对 recent 做了 reverse，最新在最上；要求从上往下=时间正序", "severity": "P1", "source": "2026-12-04 验收前用户提出"}
+{"at": "2026-12-04T14:00:17+08:00", "type": "backlog", "by": "lead", "id": "B-7", "desc": "环事件渲染太笼统（环 5 → done），要带环名/门禁/用时/备注", "severity": "P2", "source": "2026-12-04 验收前用户提出"}
