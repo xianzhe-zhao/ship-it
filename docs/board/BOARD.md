@@ -1,11 +1,11 @@
 # 看板 · ship-it
 
-更新：2026-12-04T15:28:30+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-express-layer.md ｜ 状态：signed ｜ 修订：—
+更新：2026-12-04T15:30:03+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-express-layer.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜ 下一步：版本 + PR
+Step 7 版本 + PR ｜ 门禁：git push（PENDING）｜ 已用： ｜ 下一步：发布正式系统
 
-进度：已完成 5/9 步（56%）· 当前第 6 步 用户验收 ｜ 事件 114 条 ｜ 决策 20 条 ｜ 门禁 33 次
+进度：已完成 6/9 步（67%）· 当前第 7 步 版本 + PR ｜ 事件 118 条 ｜ 决策 21 条 ｜ 门禁 34 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -15,8 +15,8 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | 3 | 编码 + 自检 | 完成 | check_board self | 62m | C1-C10 实现：时间线正序/环事件详细/待办可关闭/全量折叠/进度语义/版本 5.4.2 |
 | 4 | 测试两支柱 | 完成 | tests.test_board | 20m | 看板 48 条 + 全量 173 条 0 失败；C1-C10 各有用例 |
 | 5 | 契约核销 | 完成 | check_spec verify | 8m | C1-C10 核销 10/10 |
-| 6 | 用户验收 | 进行中 | check_spec accept |  | 等用户验收 |
-| 7 | 版本 + PR | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
+| 6 | 用户验收 | 完成 | check_spec accept | 3m | 用户验收 A1-A10 全勾，accept_commit=97023b8 |
+| 7 | 版本 + PR | 进行中 | git push |  | 版本 5.4.2 已同步；只提交分支不建 PR |
 | 8 | 发布正式系统 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
 | 9 | 清理 + 记录 | 未开始 |  |  | 本轮（看板表达层）尚未开始 |
 
@@ -43,6 +43,7 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | D-018 | 1 | R2-Q4 Phase 1 五问是否认可 | 认可 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
 | D-019 | 1 | 契约草稿（C1-C9）是否准确、可否定稿 | 准确，可以定稿；九条完全对应 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
 | D-020 | 1 | 改版后（标题含 9 条 + C10）草稿能否定稿 | 可以定稿；C10 显示「已完成 N/9 + 当前第 M 步」 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
+| D-021 | 6 | C1-C10 是否验收通过 | A1-A10 全勾，验收通过 | 我拍的板 | ship-it/docs/specs/2026-12-04-board-express-layer.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -80,6 +81,7 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | tests.test_board | test | 4 | 0 | PASS | 2026-12-04T15:28:29+08:00 | docs/reviews/2026-12-04-g-ex-4-board-tests.log |
 | tests.run_suite | test | 4 | 2 | SKIP | 2026-12-04T15:28:29+08:00 | docs/reviews/2026-12-04-g-ex-4-suite.log |
 | check_spec | verify | 5 | 0 | PASS | 2026-12-04T15:28:29+08:00 | docs/reviews/2026-12-04-g-ex-5-verify.log |
+| check_spec | accept | 6 | 0 | PASS | 2026-12-04T15:30:03+08:00 | docs/reviews/2026-12-04-g-ex-6-accept.log |
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）

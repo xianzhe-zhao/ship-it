@@ -1,11 +1,11 @@
 ---
 spec_version: 3
 name: 看板表达层（时间线正序 / 环事件详细化 / 待办可关闭 / 时间线看全部）
-hash_scope: sections_1_8
+hash_scope: sections_1_8_a_normalized
 spec_revision: 1
 created_at: 2026-12-04T14:42:00+08:00
 created_by: lead
-status: signed
+status: accepted
 sign_prompt: "刚才的说明可能造成误解：是否要签约？如果需要签约，请发送“签约”两个字才可以；不发送“签约”两个字，我不会开始编码。只发送这两个字，不要加标点、引号或其他内容。 spec：ship-it/docs/specs/2026-12-04-board-express-layer.md；请核对条款与决策。继续/同意/可以/确认/通过/按这个做/没问题/OK 均不算签约；“签约，按这个做”也不算。"
 sign_requested_at: 2026-12-04T15:19:59+08:00
 signed_by: lead
@@ -14,13 +14,13 @@ sign_quote: 签约
 sign_hash: 8497c1d5f96a971f89ec4f8311544d25d6a2b3bd1c90f55a12a4c393e098fca8
 confirmed_clauses: C1,C2,C3,C4,C5,C6,C7,C8,C9,C10
 decisions: "轨道=新增功能(feature); 形态=0 单干(主脑+自测); issue=记录并跟进; 版本=5.4.2; 范围=9 条(#27/#28/#29/#30/#31/#36/#37/#38/#39); 定稿判定=gstack 五问+范围锁定+草稿复核; C10 显示=已完成 N/9 + 当前第 M 步; 分支=只提交分支不建 PR"
-accept_prompt: ""
-accept_requested_at: ""
-accepted_by: ""
-accepted_at: ""
-accept_quote: ""
-accept_commit: ""
-accepted_items: ""
+accept_prompt: "刚才的说明可能造成误解：是否需要验收？如果需要验收，请发送“验收”两个字才可以；不发送“验收”两个字，我不会进入 PR。只发送这两个字，不要加标点、引号或其他内容。 请按 A1–A10 验收。没问题/测试通过/提交 PR/发吧/可以/同意 均不算验收；“验收，可以发”也不算。"
+accept_requested_at: 2026-12-04T15:29:55+08:00
+accepted_by: lead
+accepted_at: 2026-12-04T15:29:55+08:00
+accept_quote: 验收
+accept_commit: 97023b80f67c45180882e4ce7e5b736acee7f434
+accepted_items: A1,A2,A3,A4,A5,A6,A7,A8,A9,A10
 ---
 
 # 2026-12-04 看板表达层与流程规则（#27 / #28 / #29 / #30 / #31 / #36 / #37 / #38 / #39）— spec 契约
@@ -231,16 +231,16 @@ accepted_items: ""
 
 ## 6. 验收标准（用户逐条打勾）
 
-- [ ] A1 `python -m unittest tests.test_board` 全绿（≥38 条），含「正序 / 环详细 / 关闭+依据 / 全量」四条新用例。
-- [ ] A2 打开 `docs/board/BOARD.html`：时间线最旧在上、最新在下；`环 5` 那条显示成「环 5 契约核销 → 完成（门禁 check_spec verify，用时 6m…）」。
-- [ ] A3 跑 `ledger.py status` 后看板「待办与阻塞」里不再有已关闭项（B-5、K-1 关闭后转「已完成」区）。
-- [ ] A4 `check_board.py --root . --strict-style` 与 `--root ship-it/board/example` 均 0 错误 0 警告。
-- [ ] A5 版本号升到 `5.4.2` 且三处一致（`SKILL.md` frontmatter / `ship-it/CHANGELOG.md` / 根 `CHANGELOG.md`）。
-- [ ] A6 汇报给的是**可点击文件卡片**（看板 / 分析页 / 契约三件），点击可预览或默认应用打开；未起本地服务、未用截图；SKILL.md Step 2 与 Step 6 已写入该规则。
-- [ ] A7 决策包三项同时出现在 spec §1、`docs/board/config.json`、看板顶部徽标；`check_spec --stage draft` 绿（`spec_version: 3`）。
-- [ ] A8 需求定稿三步齐（五问 / 范围锁定 / 草稿复核）且签约提醒本轮只出现一次。
-- [ ] A9 本轮追问均为选择器提问，R1/R2 记录完整（见 `docs/reviews/2026-12-04-r1-clarification.md`）。
-- [ ] A10 概览进度卡同时显示「已完成 N / 9」与「当前第 M 步」，且 M ∈ {N, N+1}。
+- [x] A1 `python -m unittest tests.test_board` 全绿（≥38 条），含「正序 / 环详细 / 关闭+依据 / 全量」四条新用例。
+- [x] A2 打开 `docs/board/BOARD.html`：时间线最旧在上、最新在下；`环 5` 那条显示成「环 5 契约核销 → 完成（门禁 check_spec verify，用时 6m…）」。
+- [x] A3 跑 `ledger.py status` 后看板「待办与阻塞」里不再有已关闭项（B-5、K-1 关闭后转「已完成」区）。
+- [x] A4 `check_board.py --root . --strict-style` 与 `--root ship-it/board/example` 均 0 错误 0 警告。
+- [x] A5 版本号升到 `5.4.2` 且三处一致（`SKILL.md` frontmatter / `ship-it/CHANGELOG.md` / 根 `CHANGELOG.md`）。
+- [x] A6 汇报给的是**可点击文件卡片**（看板 / 分析页 / 契约三件），点击可预览或默认应用打开；未起本地服务、未用截图；SKILL.md Step 2 与 Step 6 已写入该规则。
+- [x] A7 决策包三项同时出现在 spec §1、`docs/board/config.json`、看板顶部徽标；`check_spec --stage draft` 绿（`spec_version: 3`）。
+- [x] A8 需求定稿三步齐（五问 / 范围锁定 / 草稿复核）且签约提醒本轮只出现一次。
+- [x] A9 本轮追问均为选择器提问，R1/R2 记录完整（见 `docs/reviews/2026-12-04-r1-clarification.md`）。
+- [x] A10 概览进度卡同时显示「已完成 N / 9」与「当前第 M 步」，且 M ∈ {N, N+1}。
 
 ## 7. 边界与异常
 

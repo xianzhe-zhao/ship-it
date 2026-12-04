@@ -5,19 +5,19 @@
     "spec": "ship-it/docs/specs/2026-12-04-board-express-layer.md",
     "revision": "",
     "sign_hash": "8497c1d5f96a971f89ec4f8311544d25d6a2b3bd1c90f55a12a4c393e098fca8",
-    "status": "signed",
+    "status": "accepted",
     "track": "feature",
     "mode": "0 单干",
     "issue": "记录并跟进",
-    "updated": "2026-12-04T15:28:30+08:00"
+    "updated": "2026-12-04T15:30:03+08:00"
   },
   "current": {
-    "step": 6,
-    "name": "用户验收",
-    "gate": "check_spec accept",
+    "step": 7,
+    "name": "版本 + PR",
+    "gate": "git push",
     "gate_state": "PENDING",
     "elapsed": "",
-    "next": "版本 + PR"
+    "next": "发布正式系统"
   },
   "conflicts": [],
   "rings": [
@@ -64,18 +64,18 @@
     {
       "id": 6,
       "name": "用户验收",
-      "state": "active",
+      "state": "done",
       "gate": "check_spec accept",
-      "elapsed": "",
-      "note": "等用户验收"
+      "elapsed": "3m",
+      "note": "用户验收 A1-A10 全勾，accept_commit=97023b8"
     },
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "pending",
-      "gate": "",
+      "state": "active",
+      "gate": "git push",
       "elapsed": "",
-      "note": "本轮（看板表达层）尚未开始"
+      "note": "版本 5.4.2 已同步；只提交分支不建 PR"
     },
     {
       "id": 8,
@@ -391,6 +391,15 @@
       "at": "2026-12-04T15:28:29+08:00",
       "log": "docs/reviews/2026-12-04-g-ex-5-verify.log",
       "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "accept",
+      "step": 6,
+      "exit": 0,
+      "at": "2026-12-04T15:30:03+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-6-accept.log",
+      "result": "PASS"
     }
   ],
   "decisions": [
@@ -673,6 +682,20 @@
         "docs/reviews/2026-12-04-r1-clarification.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-021",
+      "at": "2026-12-04T15:30:03+08:00",
+      "step": 6,
+      "question": "C1-C10 是否验收通过",
+      "options": [],
+      "chosen": "A1-A10 全勾，验收通过",
+      "decided_by": "user",
+      "rationale": "用户消息严格等于「验收」；accept_commit=97023b8",
+      "evidence": [
+        "ship-it/docs/specs/2026-12-04-board-express-layer.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -870,11 +893,11 @@
   ],
   "backlog_closed": [],
   "stats": {
-    "events": 114,
-    "done": 5,
+    "events": 118,
+    "done": 6,
     "total": 9,
-    "gates": 33,
-    "decisions": 20
+    "gates": 34,
+    "decisions": 21
   },
   "recent": [
     {
@@ -2108,6 +2131,51 @@
       "gate": "check_spec accept",
       "elapsed": "",
       "note": "等用户验收"
+    },
+    {
+      "at": "2026-12-04T15:30:03+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "accept",
+      "step": 6,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-6-accept.log"
+    },
+    {
+      "at": "2026-12-04T15:30:03+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-021",
+      "step": 6,
+      "question": "C1-C10 是否验收通过",
+      "options": [],
+      "chosen": "A1-A10 全勾，验收通过",
+      "rationale": "用户消息严格等于「验收」；accept_commit=97023b8",
+      "evidence": [
+        "ship-it/docs/specs/2026-12-04-board-express-layer.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-04T15:30:03+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "done",
+      "gate": "check_spec accept",
+      "elapsed": "3m",
+      "note": "用户验收 A1-A10 全勾，accept_commit=97023b8"
+    },
+    {
+      "at": "2026-12-04T15:30:03+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "active",
+      "gate": "git push",
+      "elapsed": "",
+      "note": "版本 5.4.2 已同步；只提交分支不建 PR"
     }
   ]
 }
