@@ -51,3 +51,7 @@
 {"at": "2026-12-04T14:03:44+08:00", "type": "ring", "by": "lead", "id": 9, "state": "done", "gate": "check_board self", "elapsed": "3m", "note": "tmp 临时文件清零；测试报告补验收后追加段；159 条全量 0 失败"}
 {"at": "2026-12-04T14:03:54+08:00", "type": "gate", "by": "gate", "name": "check_board(self)", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-gate-step9-board.log"}
 {"at": "2026-12-04T14:04:45+08:00", "type": "backlog", "by": "lead", "id": "B-8", "desc": "需求澄清/提交需求时就要一起定「变更轨道 + 执行形态(团队|单干) + 关键口径」，写进契约与看板；可推荐但必须展示给用户确认", "severity": "P1", "source": "2026-12-04 验收后用户提出"}
+{"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-9", "desc": "待办与阻塞无法关闭：B-5/K-1 已解决仍挂着；需要 done/resolved 状态", "severity": "P1", "source": "GitHub #30"}
+{"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-10", "desc": "概览时间线只显示最近 20 条，53 条里 33 条看不到", "severity": "P2", "source": "GitHub #31"}
+{"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-11", "desc": "PR 描述过期：仍写未经 9 步流程/版本号未 bump", "severity": "P2", "source": "GitHub #32"}
+{"at": "2026-12-04T14:10:09+08:00", "type": "backlog", "by": "lead", "id": "B-12", "desc": "仓库跟踪了垃圾文件 tmp/test-conn.txt", "severity": "P3", "source": "GitHub #33"}

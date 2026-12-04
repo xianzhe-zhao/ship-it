@@ -2,6 +2,7 @@
 
 > 规则见 SKILL.md Step 2「中途变更三分流」：无关新项记在这里，当前契约完成后另开 spec 独立走 9 步。
 > 格式：时间 / 描述 / 严重度 / 来源 / 状态。
+- **Issue**：[#25](https://github.com/xianzhe-zhao/ship-it/issues/25)
 
 ## 2026-12-04 · 需求澄清时就要把「轨道 / 形态 / 关键口径」一起定下来并展示确认
 
@@ -19,6 +20,7 @@
   3. 看板：Step 1 就记 `decision`（轨道 / 形态），概览顶部显示「轨道 bug ｜ 形态 单干」，不是等 Step 2 才出现。
 - **为什么值得做**：形态决定要不要派 4 个角色、要不要跑 `check_roles`，是成本与节奏的分水岭；
   签约时才看到等于「先干后问」，容易返工（本次就是我在 spec 里自己把形态判成单干、你在签约时才看到）。
+- **Issue**：[#29](https://github.com/xianzhe-zhao/ship-it/issues/29)
 
 ## 2026-12-04 · 看板事件时间线顺序反了（应从上往下 = 时间正序）
 
@@ -29,6 +31,7 @@
   用户要求「从上往下按时间顺序书写并展示」，即最旧在上、最新在下。
 - **影响**：只看概览视图时，时间轴读起来跟正文相反，判断「现在在做什么」需要从下往上找。
 - **修复方向**：去掉 `.reverse()`；同步检查 `.tl` 的 CSS 是否需要调整间距/滚动锚点（最新在底部时是否要自动滚到底）。
+- **Issue**：[#27](https://github.com/xianzhe-zhao/ship-it/issues/27)
 
 ## 2026-12-04 · 环事件在时间线里太笼统（`环 5 → done`）
 
@@ -39,6 +42,7 @@
   例如 `13:56 RING 环 5 → done`，读的人不知道第 5 环叫什么、靠哪道闸门过的。
 - **修复方向**：渲染成「环 5 契约核销 → 完成（门禁 check_spec verify，用时 6m，备注…）」，
   字段取自事件的 `gate` / `elapsed` / `note` 与 `rings[id].name`；缺字段时降级显示不报错。
+- **Issue**：[#28](https://github.com/xianzhe-zhao/ship-it/issues/28)
 
 ## 2026-12-04 · 把 /ship-it 拆成 skill 集合（插件化管理）
 
@@ -50,6 +54,7 @@
 - **为什么先不动**：拆分会改流程口径（环边界、闸门归属、行数上限），必须先有 spec + 用户签约；
   当前优先补流程缺失项（看板），不做结构手术。
 - **前置条件**：`tests/test_board.py` 绿（看板是拆分后各环节共享的状态源，先保证它稳定）。
+- **Issue**：[#23](https://github.com/xianzhe-zhao/ship-it/issues/23)
 
 ## 2026-12-04 · 看板嵌进 DSH（插件 / 可视化）
 
@@ -59,6 +64,7 @@
 - **描述**：把 `BOARD.html` 换成 DSH 面板（读 `board.json` 渲染），省掉手动开文件。
 - **为什么先不做**：插件要跟着 DSH 版本走，先让 `board.json` 契约（`board.schema.json`）稳住，
   面板只是它的一个消费者。
+- **Issue**：[#24](https://github.com/xianzhe-zhao/ship-it/issues/24)
 
 ## 2026-12-04 · 设计规范 hub（living-styleguide）
 
@@ -71,4 +77,35 @@
   - 迁移顺序：H0 建骨架并搬资产 → H1 加 `dist/` 与 manifest → H2 ship-it 改为同步 + 锁 → H3 公开发布（GitHub Pages）。
 - **当前阻塞**：`living-styleguide` 仓库 API 返回 404（私有），本机无 GitHub 凭据；`github.com:443` 不可达，需走 `api.github.com` / `codeload` 通道。
 - **已完成的前置**：看板样式已锁定为 Ant Design 一套（`ship-it/board/board.css` + `design.lock.json`），参考链接记在 `board/DESIGN.md` 第 10 节。
+- **Issue**：[#25](https://github.com/xianzhe-zhao/ship-it/issues/25)
 - **下一步（拿到访问后）**：先搬 `board.css` / `DESIGN.md` / 20 套主题生成器，再按 H1–H3 推进。
+
+## 2026-12-04 · 看板待办与阻塞无法关闭（B-9）
+
+- **状态**：待开契约 ｜ **严重度**：P1 ｜ **Issue**：[#30](https://github.com/xianzhe-zhao/ship-it/issues/30)
+- **现象**：B-5（时间口径）已由 D-008 解决并实现、K-1（推送阻断）已恢复，但看板仍把它们当未完成。
+- **修法**：emit backlog --id B-5 --state done（block 加 --state resolved）；derive 折叠到「已完成」；check 校验关闭必须有依据。
+
+## 2026-12-04 · 概览时间线只显示最近 20 条（B-10）
+
+- **状态**：待开契约 ｜ **严重度**：P2 ｜ **Issue**：[#31](https://github.com/xianzhe-zhao/ship-it/issues/31)
+- **现象**：
+ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存在。
+- **修法**：三选一——全量 + 分页 / 按环折叠 / 最近 N 条 + 「查看全部」。
+
+## 2026-12-04 · PR 描述过期（B-11）
+
+- **状态**：待开契约 ｜ **严重度**：P2 ｜ **Issue**：[#32](https://github.com/xianzhe-zhao/ship-it/issues/32)
+- **现象**：docs/reviews/2026-12-04-pr-body.md 仍写「未经 9 步流程」「版本号未 bump」，而时间口径契约已走完 9 步。
+- **修法**：改成两段式（首轮直提 / 时区契约已走完），附 sign_hash 与 accept_commit。
+
+## 2026-12-04 · 仓库跟踪了垃圾文件 tmp/test-conn.txt（B-12）
+
+- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#33](https://github.com/xianzhe-zhao/ship-it/issues/33)
+- **现象**：git ls-files tmp 有该文件，而 .gitignore 已忽略 	mp/。
+- **修法**：git rm --cached，复查同类遗留。
+
+## 2026-12-04 · 版本号仍 5.4.1（K-2，按决策保留）
+
+- **状态**：保留 ｜ **严重度**：P2 ｜ **Issue**：[#34](https://github.com/xianzhe-zhao/ship-it/issues/34)
+- **说明**：决策 D-007 要求走完流程再升；下次契约收尾时按 minor 升 5.5.0 并三处同步。
