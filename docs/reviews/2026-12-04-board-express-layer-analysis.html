@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案分析 · 看板表达层（#27 #28 #30 #31）</title>
+<style>
+  :root { --bg:#f5f5f5; --surface:#fff; --border:#f0f0f0; --text:#000000e0; --text-2:#000000a6;
+    --text-3:#00000073; --green:#52c41a; --gold:#faad14; --red:#ff4d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--text);
+    font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:980px; margin:0 auto; }
+  h1 { font-size:20px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:16px; font-weight:600; margin:30px 0 12px; }
+  .sub { color:var(--text-3); margin-bottom:20px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px 20px; margin-bottom:12px; }
+  .q { font-weight:600; margin-bottom:8px; }
+  .rec { border-left:3px solid var(--green); padding-left:12px; margin:8px 0 0; }
+  .why { color:var(--text-2); }
+  .tag { display:inline-block; padding:0 8px; border-radius:6px; font-size:12px; line-height:20px; margin-right:6px; }
+  .t-rec { background:#f6ffed; color:var(--green); border:1px solid #b7eb8f; }
+  .t-no { background:#fff2f0; color:var(--red); border:1px solid #ffccc7; }
+  .t-mid { background:#fffbe6; color:#ad6800; border:1px solid #ffe58f; }
+  table { width:100%; border-collapse:collapse; background:var(--surface); }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { background:#fafafa; font-weight:600; color:var(--text-2); }
+  code { background:#f5f5f5; border-radius:4px; padding:1px 6px; font-size:13px; }
+  ul { margin:8px 0; padding-left:20px; }
+  .tree { font-family:ui-monospace,Consolas,monospace; font-size:13px; white-space:pre; background:var(--surface);
+    border:1px solid var(--border); border-radius:8px; padding:16px 20px; }
+  .foot { color:var(--text-3); font-size:12px; margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>方案分析 · 看板表达层（#27 / #28 / #30 / #31）</h1>
+  <div class="sub">2026-12-04 ｜ 轨道：新增功能（feature）｜ 形态：0 单干 ｜ 版本：5.4.2 ｜ 产出物类型：方案分析（决策树 + 选项 + 推荐 + 理由）</div>
+
+  <div class="card">
+    <div class="q">要修的四件事（用户原话）</div>
+    <div class="why">
+      ① 时间线要「从上往下」= 时间正序（#27）<br>
+      ② 环事件太笼统，要详细（#28）<br>
+      ③ 已解决的待办/阻塞要能关掉，别一直挂着（#30）<br>
+      ④ 时间线只看得到最近 20 条，要能看全部（#31）
+    </div>
+  </div>
+
+  <h2>决策树</h2>
+  <div class="tree">看板表达层怎么改
+├─ Q1 #30 怎么「关闭」待办与阻塞
+│   ├─ 选项 A 事件加 state 字段（done / resolved）+ 一条关闭事件   ← 推荐
+│   ├─ 选项 B 新增事件类型 close
+│   └─ 选项 C 只在前端隐藏，不改数据
+├─ Q2 #31 时间线怎么「看全部」
+│   ├─ 选项 A 后端给全量，前端默认折叠 + 「展开全部」            ← 推荐
+│   ├─ 选项 B 后端只给 100 条
+│   └─ 选项 C 新增一个独立「全部事件」视图页
+├─ Q3 #28 环事件详细到什么程度
+│   ├─ 选项 A 环名 + 门禁 + 用时 + 备注（取现有字段）            ← 推荐
+│   └─ 选项 B 只加环名
+└─ Q4 一单做完四条，还是拆两单
+    ├─ 选项 A 一个契约 4 条 C + 2 条 P                          ← 推荐
+    └─ 选项 B #27/#28 先做一单，#30/#31 再一单</div>
+
+  <h2>逐项分析</h2>
+
+  <div class="card">
+    <div class="q">Q1 · #30 关闭机制</div>
+    <div><span class="tag t-rec">推荐 A</span><span class="tag t-no">否决 B</span><span class="tag t-no">否决 C</span></div>
+    <div class="rec"><b>事件加 <code>state</code></b>：<code>emit backlog --id B-5 --state done</code>、<code>emit block --id K-1 --state resolved</code>；同一 id 后写覆盖前写，derive 时把已关闭项分到「已完成」。</div>
+    <ul>
+      <li><b>理由 1</b>：ledger 只能追加，覆盖语义天然由「同 id 后写胜」实现，不需要新事件类型（B 会多一条要维护的类型与校验）。</li>
+      <li><b>理由 2</b>：C 是假关闭——数据里还是「未完成」，换个视图又冒出来，而且没法机器校验。</li>
+      <li><b>代价</b>：关闭必须给依据（同 id 的 decision 或含 exit=0 的 gate），否则 <code>check_board</code> 判红——这是有意的摩擦，防止「一键假装完成」。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q2 · #31 看全部</div>
+    <div><span class="tag t-rec">推荐 A</span><span class="tag t-mid">B 可退</span><span class="tag t-no">否决 C</span></div>
+    <div class="rec"><b>后端给全量，前端默认折叠最近 20 条 + 「展开全部」</b>。</div>
+    <ul>
+      <li><b>理由 1</b>：数据完整性优先——HTML 里必须能找到任意一条事件（可 grep 校验），这是 C2 条款的验收口径。</li>
+      <li><b>理由 2</b>：默认折叠保住首屏可读性，不因为事件变多而把「现在在哪」挤出视野。</li>
+      <li><b>代价</b>：事件量上来后 HTML 体积变大（200 条约 +40KB），用 200 条做一次体积实测。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q3 · #28 详细度</div>
+    <div><span class="tag t-rec">推荐 A</span><span class="tag t-no">否决 B</span></div>
+    <div class="rec"><b>环名 + 门禁 + 用时 + 备注</b>：<code>环 5 契约核销 → 完成（门禁 check_spec verify，用时 6m，备注…）</code>。</div>
+    <ul>
+      <li><b>理由</b>：四个字段在事件里本来就都有（<code>id</code> / <code>gate</code> / <code>elapsed</code> / <code>note</code>），只是渲染没用；缺字段降级显示，不新增数据采集成本。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q4 · 一单还是两单</div>
+    <div><span class="tag t-rec">推荐 A</span></div>
+    <div class="rec"><b>一个契约</b>：4 条 C + 2 条 P（清理 <code>tmp/test-conn.txt</code>、改 PR 描述口径）。</div>
+    <ul>
+      <li><b>理由</b>：四条改动都在 <code>gen-board.mjs</code> + <code>ledger.py</code> 这一层，共用同一套用例与同一次验收；拆两单等于两次签约、两次验收、两次核销。</li>
+      <li><b>代价</b>：一单 4 条 C，验收清单长一点。</li>
+    </ul>
+  </div>
+
+  <h2>影响面</h2>
+  <table>
+    <tr><th>文件</th><th>改什么</th><th>回归范围</th></tr>
+    <tr><td><code>ship-it/board/gen-board.mjs</code></td><td>时间线正序、环事件详细化、折叠/展开、已关闭项分区</td><td>BOARD.html / BOARD.md 全部视图</td></tr>
+    <tr><td><code>ship-it/board/ledger.py</code></td><td>backlog/block 的 <code>--state</code>；<code>recent</code> 由 20 条改全量；derive 分区</td><td>全部 9 类事件派生</td></tr>
+    <tr><td><code>ship-it/board/check_board.py</code></td><td>关闭项必须有依据（decision 或 exit=0 gate）</td><td>B 层校验</td></tr>
+    <tr><td><code>tests/test_board.py</code></td><td>新增 4 条（正序 / 环详细 / 关闭 / 全量）</td><td>34 条 → 38 条</td></tr>
+    <tr><td><code>ship-it/board/README.md</code>、<code>docs/board/*</code></td><td>文档同步 + 产物重生成</td><td>—</td></tr>
+  </table>
+  <div class="card" style="margin-top:12px">
+    入口清单：无 UI 变更（看板 HTML 是产物，非交互入口；本次只在同页内加折叠开关）。
+  </div>
+
+  <h2>最危险的三个假设与验证方式</h2>
+  <table>
+    <tr><th>#</th><th>假设</th><th>怎么验证</th></tr>
+    <tr><td>1</td><td>「同 id 后写胜」不会误伤历史</td><td>用例：对 B-5 先写 P1、再写 done，derive 后 B-5 落在已完成区，且 ledger 两条都在</td></tr>
+    <tr><td>2</td><td>全量事件不影响看板打开速度</td><td>造 200 条事件，测生成后 HTML 体积与首屏渲染；超过 200KB 则退回「折叠 + 按需」</td></tr>
+    <tr><td>3</td><td>正序后「最新在哪」仍然好找</td><td>正序 + 最新条高亮 + 页面锚点；用例断言首条时间 ≤ 末条</td></tr>
+  </table>
+
+  <div class="foot">本产出物用于 Step 1 澄清 → Step 2 spec 引用；改动进入 spec 后正文变化需重新签约。</div>
+</div>
+</body>
+</html>
