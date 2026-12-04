@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看板 · ship-it</title>
+<style>
+/* ===== Ant Design Token（唯一数值来源） ===== */
+:root{
+  /* 品牌与状态 */
+  --color-primary:#1677ff; --color-primary-hover:#4096ff; --color-primary-active:#0958d9;
+  --color-success:#52c41a; --color-warning:#faad14; --color-error:#ff4d4f; --color-info:#1677ff;
+  /* 三层表面 */
+  --bg-layout:#f5f5f5; --bg-container:#ffffff; --bg-elevated:#ffffff;
+  --fill-1:#f5f5f5; --fill-2:#fafafa;
+  /* 文字四档 */
+  --text:#1f1f1f; --text-2:#595959; --text-3:#8c8c8c; --text-4:#bfbfbf;
+  /* 边框 */
+  --border:#d9d9d9; --border-2:#f0f0f0;
+  /* 状态浅底（Ant Tag / Alert 配色） */
+  --blue-bg:#e6f4ff; --blue-border:#91caff; --blue-text:#0958d9;
+  --green-bg:#f6ffed; --green-border:#b7eb8f; --green-text:#389e0d;
+  --gold-bg:#fffbe6; --gold-border:#ffe58f; --gold-text:#d48806;
+  --red-bg:#fff1f0; --red-border:#ffa39e; --red-text:#cf1322;
+  /* 圆角 */
+  --radius-xs:2px; --radius-tag:4px; --radius:6px; --radius-lg:8px; --radius-pill:9999px;
+  /* 间距：4px 网格 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  /* 字号：base 14/22 */
+  --fs-xs:12px; --fs-sm:13px; --fs-md:14px; --fs-lg:16px; --fs-xl:20px; --fs-2xl:24px;
+  --lh:22px;
+  /* 字体 */
+  --font:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Microsoft YaHei', sans-serif;
+  --mono:SFMono-Regular, Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+  /* 阴影：浮层才用 */
+  --shadow-card:0 1px 2px 0 rgb(0 0 0 / 0.03), 0 1px 6px -1px rgb(0 0 0 / 0.02), 0 2px 4px 0 rgb(0 0 0 / 0.02);
+  --shadow-tertiary:0 1px 2px 0 rgb(0 0 0 / 0.05), 0 1px 6px -1px rgb(0 0 0 / 0.03), 0 2px 4px 0 rgb(0 0 0 / 0.03);
+  --on-primary:#ffffff;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --color-primary:#1677ff; --color-primary-hover:#4096ff; --color-primary-active:#0958d9;
+    --color-success:#49aa19; --color-warning:#d89614; --color-error:#dc4446; --color-info:#1677ff;
+    --bg-layout:#000000; --bg-container:#141414; --bg-elevated:#1f1f1f;
+    --fill-1:#1f1f1f; --fill-2:#262626;
+    --text:#d9d9d9; --text-2:#a6a6a6; --text-3:#737373; --text-4:#5c5c5c;
+    --border:#424242; --border-2:#303030;
+    --blue-bg:#111a2c; --blue-border:#15325b; --blue-text:#5aa0e0;
+    --green-bg:#162312; --green-border:#274916; --green-text:#6abe39;
+    --gold-bg:#2b2111; --gold-border:#443111; --gold-text:#e8b339;
+    --red-bg:#2a1215; --red-border:#58181c; --red-text:#e06e6e;
+    --shadow-card:0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-tertiary:0 1px 2px 0 rgb(0 0 0 / 0.45);
+    --on-primary:#ffffff;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-layout);color:var(--text);font:var(--fs-md)/var(--lh) var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--sp-5) var(--sp-7)}
+code,.mono{font-family:var(--mono);font-size:var(--fs-xs)}
+.muted{color:var(--text-2)}
+.empty{color:var(--text-3);font-size:var(--fs-sm);margin:0}
+
+/* 页头：白色容器 + 底部分隔线 */
+header{background:var(--bg-container);border-bottom:1px solid var(--border-2);margin:0 calc(var(--sp-5) * -1) 0;padding:var(--sp-5)}
+.head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);flex-wrap:wrap}
+h1{margin:0;font-size:var(--fs-xl);line-height:28px;font-weight:600}
+h1 .light{color:var(--text-2);font-weight:400}
+.meta-line{display:flex;gap:var(--sp-4);flex-wrap:wrap;margin-top:var(--sp-2);font-size:var(--fs-xs);color:var(--text-2)}
+.meta-line b{color:var(--text);font-weight:600}
+
+/* 按钮：32px 高、6px 圆角 */
+button{font:inherit;font-size:var(--fs-md);height:32px;padding:0 15px;background:var(--bg-container);
+  border:1px solid var(--border);border-radius:var(--radius);color:var(--text);cursor:pointer;transition:.1s}
+button:hover{color:var(--color-primary-hover);border-color:var(--color-primary-hover)}
+button.is-active{color:var(--color-primary);font-weight:600}
+.toolbar{display:flex;gap:var(--sp-2)}
+
+/* Tabs：激活 = 主色文字 + 2px 下划线，无背景 */
+.tabs{display:flex;gap:var(--sp-5);margin-top:var(--sp-4);border-bottom:1px solid var(--border-2);margin-bottom:calc(var(--sp-5) * -1 - 1px)}
+.tabs button{border:0;background:transparent;height:46px;padding:0;border-radius:0;color:var(--text-2);
+  border-bottom:2px solid transparent;position:relative;top:1px}
+.tabs button:hover{color:var(--color-primary-hover)}
+.tabs button.is-active{color:var(--color-primary);font-weight:600;border-bottom-color:var(--color-primary)}
+
+/* Alert：浅底 + 图标 + 正常文字色 */
+.alert{display:flex;gap:var(--sp-2);margin-top:var(--sp-5);padding:var(--sp-2) var(--sp-3);
+  background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--radius-lg)}
+.alert-icon{flex:0 0 auto;width:16px;height:16px;border-radius:var(--radius-pill);background:var(--color-error);
+  color:var(--on-primary);font-size:var(--fs-xs);font-weight:600;line-height:16px;text-align:center}
+.alert-body{flex:1}
+.alert-title{margin:0 0 var(--sp-1);font-size:var(--fs-md);font-weight:600;color:var(--text)}
+.alert-list{margin:0 0 var(--sp-1);padding-left:var(--sp-5);font-size:var(--fs-md)}
+.alert-desc{margin:0;font-size:var(--fs-xs);color:var(--text-2)}
+
+/* 概览：三张卡片 */
+.overview{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:var(--sp-4);margin-top:var(--sp-5)}
+@media (max-width:820px){.overview{grid-template-columns:1fr}}
+.panel{background:var(--bg-container);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:var(--sp-5)}
+.panel .k{font-size:var(--fs-md);color:var(--text-2);margin-bottom:var(--sp-2)}
+.panel .big{font-size:var(--fs-2xl);line-height:32px;font-weight:600}
+.panel .big small{font-size:var(--fs-md);font-weight:400;color:var(--text-2);margin-left:var(--sp-2)}
+.now-line{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin-top:var(--sp-3);font-size:var(--fs-md)}
+.stat{display:flex;justify-content:space-between;font-size:var(--fs-md);padding:var(--sp-1) 0;border-bottom:1px solid var(--border-2)}
+.stat:last-child{border-bottom:0}
+.stat-inset{margin-top:var(--sp-3)}
+.progress{height:8px;border-radius:var(--radius-pill);background:var(--fill-1);overflow:hidden;margin-top:var(--sp-3)}
+.progress>i{display:block;height:100%;border-radius:var(--radius-pill);background:var(--color-primary)}
+
+/* 区块标题 */
+h2.section{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-6) 0 var(--sp-3);font-size:var(--fs-lg);font-weight:600}
+h2.section .n{font-size:var(--fs-xs);font-weight:400;color:var(--text-2);background:var(--fill-1);border-radius:var(--radius-tag);padding:0 var(--sp-1)}
+h2.section::after{content:"";flex:1;height:1px;background:var(--border-2)}
+
+/* Steps：圆形序号 */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--sp-2)}
+.step{display:flex;gap:var(--sp-2);align-items:flex-start;background:var(--bg-container);border:1px solid var(--border-2);
+  border-radius:var(--radius-lg);padding:var(--sp-3)}
+.step-dot{flex:0 0 auto;width:24px;height:24px;border-radius:var(--radius-pill);border:1px solid var(--border);
+  color:var(--text-3);font-size:var(--fs-xs);line-height:22px;text-align:center;font-weight:600}
+.step-body{min-width:0;flex:1}
+.step-title{font-size:var(--fs-md);font-weight:600;line-height:20px}
+.step-now{margin-left:var(--sp-1);font-size:var(--fs-xs);font-weight:400;color:var(--color-primary);background:var(--blue-bg);border-radius:var(--radius-tag);padding:0 var(--sp-1)}
+.step-desc{margin-top:2px;font-size:var(--fs-xs);color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step[data-kind="finish"] .step-dot{border-color:var(--green-border);background:var(--green-bg);color:var(--green-text)}
+.step[data-kind="process"] .step-dot{border-color:var(--color-primary);background:var(--color-primary);color:var(--on-primary)}
+.step[data-kind="error"] .step-dot{border-color:var(--color-error);background:var(--red-bg);color:var(--red-text)}
+.step[data-kind="wait"]{opacity:.8}
+
+/* 筛选条 */
+.filters{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)}
+
+/* Tag：4px 圆角、12px */
+.tag{display:inline-block;font-size:var(--fs-xs);line-height:20px;padding:0 7px;border-radius:var(--radius-tag);
+  border:1px solid var(--border);background:var(--fill-2);color:var(--text-2);white-space:nowrap}
+.tag-green{background:var(--green-bg);border-color:var(--green-border);color:var(--green-text)}
+.tag-red{background:var(--red-bg);border-color:var(--red-border);color:var(--red-text)}
+.tag-gold{background:var(--gold-bg);border-color:var(--gold-border);color:var(--gold-text)}
+.tag-blue{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue-text)}
+
+/* 卡片 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--bg-container);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:var(--sp-5)}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-2)}
+.card-id{color:var(--text-2)}
+.card-q{margin:0 0 var(--sp-3);font-size:var(--fs-md);font-weight:600;line-height:22px}
+.opts{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)}
+.opt{font-size:var(--fs-md);border:1px solid var(--border);border-radius:var(--radius);padding:0 11px;line-height:28px;color:var(--text-2)}
+.opt.is-selected{border-color:var(--color-primary);color:var(--color-primary);background:var(--blue-bg);font-weight:600}
+.opt.is-selected::before{content:"✓ "}
+.card-meta{display:flex;gap:var(--sp-4);flex-wrap:wrap;font-size:var(--fs-xs);color:var(--text-2)}
+.card-meta b{color:var(--text);font-weight:600}
+.card-ev{margin:var(--sp-2) 0 0;font-size:var(--fs-xs);color:var(--text-2)}
+code.path{background:var(--fill-1);border-radius:var(--radius-tag);padding:0 var(--sp-1);word-break:break-all}
+td.path{word-break:break-all;overflow-wrap:anywhere;color:var(--text-2)}
+
+/* 时间线 */
+.tl{list-style:none;margin:0;padding:0 0 0 var(--sp-5);border-left:2px solid var(--border-2)}
+.tl li{position:relative;padding:0 0 var(--sp-3) var(--sp-4);font-size:var(--fs-md)}
+.tl li::before{content:"";position:absolute;left:calc(var(--sp-5) * -1 - 1px);top:8px;width:6px;height:6px;
+  border-radius:var(--radius-pill);background:var(--border)}
+.tl li[data-kind="gate"]::before{background:var(--color-success)}
+.tl li[data-kind="ring"]::before{background:var(--color-primary)}
+.tl li[data-kind="decision"]::before{background:var(--color-warning)}
+.tl li[data-kind="block"]::before{background:var(--color-error)}
+.tl time{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text-3);margin-right:var(--sp-2)}
+.tl-kind{font-size:var(--fs-xs);color:var(--text-3);margin-right:var(--sp-2);text-transform:uppercase;letter-spacing:.04em}
+
+/* 表格：表头 #fafafa，无斑马纹 */
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--bg-container);
+  border:1px solid var(--border-2);border-radius:var(--radius-lg);overflow:hidden}
+th{text-align:left;font-size:var(--fs-md);font-weight:600;color:var(--text);padding:var(--sp-3) var(--sp-4);background:var(--fill-2)}
+td{padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--border-2);font-size:var(--fs-md)}
+td.num{text-align:right;font-family:var(--mono);font-size:var(--fs-sm)}
+td.is-error{color:var(--red-text);font-weight:600}
+tr.is-bad td{background:var(--red-bg)}
+
+/* 两栏列表 */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.box{background:var(--bg-container);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:var(--sp-4)}
+.box .hd{font-size:var(--fs-md);font-weight:600;margin-bottom:var(--sp-3)}
+.box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-2);font-size:var(--fs-md)}
+
+/* 页脚与说明 */
+.notice{margin-top:var(--sp-5);padding:var(--sp-3) var(--sp-4);background:var(--fill-2);
+  border:1px solid var(--border-2);border-radius:var(--radius-lg);font-size:var(--fs-xs);color:var(--text-2)}
+.notice b{color:var(--text)}
+footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--border-2);font-size:var(--fs-xs);color:var(--text-2)}
+
+/* 视图切换 + 响应式 */
+[data-views]{display:none} [data-views].is-shown{display:block}
+
+@media print{
+  body{background:var(--bg-container)}
+  .toolbar,.tabs,.filters,button{display:none !important}
+  [data-views]{display:block !important}
+  .panel,.card,.step,.box,table,.alert{box-shadow:none}
+  .step,.card,.box,.panel{break-inside:avoid}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="head-row">
+    <div>
+      <h1>ship-it 看板 <span class="light">· ship-it</span></h1>
+      <div class="meta-line">
+        <span>spec <b class="mono">—</b></span>
+        <span>状态 <b>—</b></span>
+        <span>修订 <b></b></span>
+        
+        <span>更新 <b>2026-12-04 13:33</b></span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button type="button" onclick="window.print()">打印 / PDF</button>
+      <button type="button" id="copy">复制 __boardExport()</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" role="tab" data-view="overview" class="is-active" aria-selected="true" aria-controls="panel-overview">概览</button>
+    <button type="button" role="tab" data-view="contract" aria-selected="false" aria-controls="panel-contract">契约</button>
+    <button type="button" role="tab" data-view="test" aria-selected="false" aria-controls="panel-test">测试</button>
+    <button type="button" role="tab" data-view="supervise" aria-selected="false" aria-controls="panel-supervise">监督</button>
+  </div>
+</header>
+
+
+
+<section data-views="overview" id="panel-overview" role="tabpanel">
+  <div class="overview">
+    <div class="panel">
+      <div class="k">现在在哪</div>
+      <div class="big">Step 1 <small>需求澄清</small></div>
+      <div class="now-line"><span class="muted">门禁</span><code>—</code>
+        <span class="tag tag-gold">PENDING</span>
+        </div>
+    </div>
+    <div class="panel">
+      <div class="k">进度</div>
+      <div class="big">0<small>/ 9 步</small></div>
+      <div class="progress"><i style="width:0%"></i></div>
+      <div class="stat stat-inset"><span class="muted">百分比</span><span>0%</span></div>
+      <div class="stat"><span class="muted">下一步</span><span>spec 契约 + 签约</span></div>
+    </div>
+    <div class="panel">
+      <div class="k">记录量</div>
+      <div class="stat"><span class="muted">事件</span><span>21 条</span></div>
+      <div class="stat"><span class="muted">决策</span><span>7 条</span></div>
+      <div class="stat"><span class="muted">门禁</span><span>7 次</span></div>
+    </div>
+  </div>
+
+  <h2 class="section">环进度 <span class="n">9 步</span></h2>
+  <ul class="steps"><li class="step" data-kind="wait is-current">
+  <span class="step-dot" aria-hidden="true">1</span>
+  <div class="step-body">
+    <div class="step-title">需求澄清<span class="step-now">当前</span></div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li><li class="step" data-kind="wait">
+  <span class="step-dot" aria-hidden="true">2</span>
+  <div class="step-body">
+    <div class="step-title">spec 契约 + 签约</div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li><li class="step" data-kind="wait">
+  <span class="step-dot" aria-hidden="true">3</span>
+  <div class="step-body">
+    <div class="step-title">编码 + 自检</div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li><li class="step" data-kind="wait">
+  <span class="step-dot" aria-hidden="true">4</span>
+  <div class="step-body">
+    <div class="step-title">测试两支柱</div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li><li class="step" data-kind="wait">
+  <span class="step-dot" aria-hidden="true">5</span>
+  <div class="step-body">
+    <div class="step-title">契约核销</div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li><li class="step" data-kind="wait">
+  <span class="step-dot" aria-hidden="true">6</span>
+  <div class="step-body">
+    <div class="step-title">用户验收</div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li><li class="step" data-kind="wait">
+  <span class="step-dot" aria-hidden="true">7</span>
+  <div class="step-body">
+    <div class="step-title">版本 + PR</div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li><li class="step" data-kind="wait">
+  <span class="step-dot" aria-hidden="true">8</span>
+  <div class="step-body">
+    <div class="step-title">发布正式系统</div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li><li class="step" data-kind="wait">
+  <span class="step-dot" aria-hidden="true">9</span>
+  <div class="step-body">
+    <div class="step-title">清理 + 记录</div>
+    <div class="step-desc">未开始</div>
+  </div>
+</li></ul>
+
+  <h2 class="section">事件时间线 <span class="n">最近 20 条</span></h2>
+  <ul class="tl"><li data-kind="gate"><time>13:33</time><span class="tl-kind">gate</span><span>tests.test_board 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="block"><time>13:33</time><span class="tl-kind">block</span><span>阻塞 K-2：版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升</span></li><li data-kind="block"><time>13:33</time><span class="tl-kind">block</span><span>阻塞 K-1：推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187</span></li><li data-kind="decision"><time>13:33</time><span class="tl-kind">decision</span><span>D-007 选 保持 5.4.1，走完 9 步再升 · 我拍的板</span></li><li data-kind="gate"><time>13:33</time><span class="tl-kind">gate</span><span>check_board(self) 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="gate"><time>13:33</time><span class="tl-kind">gate</span><span>tests.run_suite 退出码 2 <span class="tag tag-default">SKIP</span></span></li><li data-kind="gate"><time>13:30</time><span class="tl-kind">gate</span><span>check_terms 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="gate"><time>13:30</time><span class="tl-kind">gate</span><span>check_docs 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="gate"><time>13:30</time><span class="tl-kind">gate</span><span>check_text 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="gate"><time>13:30</time><span class="tl-kind">gate</span><span>check_board 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="backlog"><time>13:17</time><span class="tl-kind">backlog</span><span>待办 B-4：给看板这批变更补 mini-spec 或走完整 9 步（当前无 spec/签约/核销/验收）</span></li><li data-kind="backlog"><time>13:04</time><span class="tl-kind">backlog</span><span>待办 B-3：设计规范 hub（living-styleguide），阻塞于仓库访问</span></li><li data-kind="backlog"><time>13:04</time><span class="tl-kind">backlog</span><span>待办 B-2：看板嵌进 DSH（插件 / 可视化）</span></li><li data-kind="backlog"><time>13:04</time><span class="tl-kind">backlog</span><span>待办 B-1：把 /ship-it 拆成 skill 集合（插件化管理）</span></li><li data-kind="decision"><time>13:04</time><span class="tl-kind">decision</span><span>D-006 选 只提交分支，不合并 main · 我拍的板</span></li><li data-kind="decision"><time>13:01</time><span class="tl-kind">decision</span><span>D-005 选 推迟并记 backlog · 我拍的板</span></li><li data-kind="decision"><time>13:01</time><span class="tl-kind">decision</span><span>D-004 选 先补缺失项 · 我拍的板</span></li><li data-kind="decision"><time>13:01</time><span class="tl-kind">decision</span><span>D-003 选 不做 · 我拍的板</span></li><li data-kind="decision"><time>13:01</time><span class="tl-kind">decision</span><span>D-002 选 只告警不拦 · 我拍的板</span></li><li data-kind="decision"><time>13:01</time><span class="tl-kind">decision</span><span>D-001 选 Ant Design · 我拍的板</span></li></ul>
+</section>
+
+<section data-views="contract" id="panel-contract" role="tabpanel">
+  <h2 class="section">决策台账 <span class="n">7 条</span></h2>
+  <div class="filters" id="dfilter" role="group" aria-label="决策筛选">
+    <button type="button" data-filter="all" class="is-active" aria-pressed="true">全部</button>
+    <button type="button" data-filter="user" aria-pressed="false">我拍的板</button>
+    <button type="button" data-filter="agent" aria-pressed="false">agent 自主</button>
+  </div>
+  <div class="grid2"><article class="card">
+  <div class="card-head"><code class="card-id">D-001</code><span class="tag tag-blue">我拍的板</span></div>
+  <p class="card-q">看板长什么样：20 套设计规范里选一套</p>
+  
+  <div class="card-meta"><span>选 <b>Ant Design</b></span><span>2026-12-04 13:01</span></div>
+  <p class="card-ev">依据 <code class="path">docs/reviews/2026-12-04-pr-body.md</code></p>
+</article><article class="card">
+  <div class="card-head"><code class="card-id">D-002</code><span class="tag tag-blue">我拍的板</span></div>
+  <p class="card-q">样式检查要不要拦闸门</p>
+  
+  <div class="card-meta"><span>选 <b>只告警不拦</b></span><span>2026-12-04 13:01</span></div>
+  <p class="card-ev">依据 <code class="path">docs/reviews/2026-12-04-pr-body.md</code></p>
+</article><article class="card">
+  <div class="card-head"><code class="card-id">D-003</code><span class="tag tag-blue">我拍的板</span></div>
+  <p class="card-q">做不做视觉回归测试</p>
+  
+  <div class="card-meta"><span>选 <b>不做</b></span><span>2026-12-04 13:01</span></div>
+  <p class="card-ev">依据 <code class="path">docs/reviews/2026-12-04-pr-body.md</code></p>
+</article><article class="card">
+  <div class="card-head"><code class="card-id">D-004</code><span class="tag tag-blue">我拍的板</span></div>
+  <p class="card-q">先拆 skill 集合还是先补流程缺失项</p>
+  
+  <div class="card-meta"><span>选 <b>先补缺失项</b></span><span>2026-12-04 13:01</span></div>
+  <p class="card-ev">依据 <code class="path">docs/reviews/2026-12-04-pr-body.md</code></p>
+</article><article class="card">
+  <div class="card-head"><code class="card-id">D-005</code><span class="tag tag-blue">我拍的板</span></div>
+  <p class="card-q">设计规范 hub 现在做还是推迟</p>
+  
+  <div class="card-meta"><span>选 <b>推迟并记 backlog</b></span><span>2026-12-04 13:01</span></div>
+  <p class="card-ev">依据 <code class="path">docs/reviews/2026-12-04-pr-body.md</code></p>
+</article><article class="card">
+  <div class="card-head"><code class="card-id">D-006</code><span class="tag tag-blue">我拍的板</span></div>
+  <p class="card-q">分支直接合 main 还是只提交分支</p>
+  
+  <div class="card-meta"><span>选 <b>只提交分支，不合并 main</b></span><span>2026-12-04 13:04</span></div>
+  <p class="card-ev">依据 <code class="path">docs/reviews/2026-12-04-pr-body.md</code></p>
+</article><article class="card">
+  <div class="card-head"><code class="card-id">D-007</code><span class="tag tag-blue">我拍的板</span></div>
+  <p class="card-q">这批变更加版本号升到 5.5.0 还是保持 5.4.1</p>
+  
+  <div class="card-meta"><span>选 <b>保持 5.4.1，走完 9 步再升</b></span><span>2026-12-04 13:33</span></div>
+  <p class="card-ev">依据 <code class="path">docs/reviews/2026-12-04-pr-body.md</code></p>
+</article></div>
+
+  <h2 class="section">暂停记录 <span class="n">0 条</span></h2>
+  <div class="box"><ul><li class="empty">没有暂停记录。</li></ul></div>
+</section>
+
+<section data-views="test" id="panel-test" role="tabpanel">
+  <h2 class="section">测试记录 <span class="n">0 条</span></h2>
+  <p class="empty">还没有测试记录。</p>
+
+  <h2 class="section">门禁留痕 <span class="n">7 次</span></h2>
+  <table><thead><tr><th scope="col">检查</th><th scope="col">阶段</th><th scope="col">步</th><th scope="col">退出码</th><th scope="col">结果</th><th scope="col">时间</th><th scope="col">日志</th></tr></thead><tbody><tr class="">
+  <td class="mono">check_board</td><td class="mono muted">verify</td><td class="num">—</td>
+  <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
+  <td class="mono muted">2026-12-04 13:30</td><td class="mono muted path">docs/reviews/2026-12-04-gate-board.log</td>
+</tr><tr class="">
+  <td class="mono">check_text</td><td class="mono muted">verify</td><td class="num">—</td>
+  <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
+  <td class="mono muted">2026-12-04 13:30</td><td class="mono muted path">docs/reviews/2026-12-04-gate-text.log</td>
+</tr><tr class="">
+  <td class="mono">check_docs</td><td class="mono muted">verify</td><td class="num">—</td>
+  <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
+  <td class="mono muted">2026-12-04 13:30</td><td class="mono muted path">docs/reviews/2026-12-04-gate-docs.log</td>
+</tr><tr class="">
+  <td class="mono">check_terms</td><td class="mono muted">verify</td><td class="num">—</td>
+  <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
+  <td class="mono muted">2026-12-04 13:30</td><td class="mono muted path">docs/reviews/2026-12-04-gate-terms.log</td>
+</tr><tr class="">
+  <td class="mono">tests.run_suite</td><td class="mono muted">test</td><td class="num">—</td>
+  <td class="num">2</td><td><span class="tag tag-default">SKIP</span></td>
+  <td class="mono muted">2026-12-04 13:33</td><td class="mono muted path">docs/reviews/2026-12-04-gate-tests.log</td>
+</tr><tr class="">
+  <td class="mono">check_board(self)</td><td class="mono muted">verify</td><td class="num">—</td>
+  <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
+  <td class="mono muted">2026-12-04 13:33</td><td class="mono muted path">docs/reviews/2026-12-04-gate-self.log</td>
+</tr><tr class="">
+  <td class="mono">tests.test_board</td><td class="mono muted">test</td><td class="num">—</td>
+  <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
+  <td class="mono muted">2026-12-04 13:33</td><td class="mono muted path">docs/reviews/2026-12-04-gate-board-tests.log</td>
+</tr></tbody></table>
+</section>
+
+<section data-views="supervise" id="panel-supervise" role="tabpanel">
+  <h2 class="section">监察巡视 <span class="n">0 轮</span></h2>
+  <p class="empty">还没有巡视记录。</p>
+
+  <h2 class="section">审查结论 <span class="n">0 条</span></h2>
+  <p class="empty">还没有审查结论。</p>
+
+  <h2 class="section">待办与阻塞</h2>
+  <div class="cols">
+    <div class="box"><div class="hd">待办 4</div><ul><li><span class="tag tag-default">P2</span> <code>B-1</code> 把 /ship-it 拆成 skill 集合（插件化管理）</li><li><span class="tag tag-default">P3</span> <code>B-2</code> 看板嵌进 DSH（插件 / 可视化）</li><li><span class="tag tag-gold">P1</span> <code>B-3</code> 设计规范 hub（living-styleguide），阻塞于仓库访问</li><li><span class="tag tag-gold">P1</span> <code>B-4</code> 给看板这批变更补 mini-spec 或走完整 9 步（当前无 spec/签约/核销/验收）</li></ul></div>
+    <div class="box"><div class="hd">阻塞 2</div><ul><li><code>K-1</code> 推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187 <span class="muted">（自 2026-12-04 13:33，第 1 轮）</span></li><li><code>K-2</code> 版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升 <span class="muted">（自 2026-12-04 13:33，第 1 轮）</span></li></ul></div>
+  </div>
+</section>
+
+<div class="notice"><b>说明</b>：本页内容由 <code>ledger.jsonl + spec</code> 重算得出，手改会被覆盖。
+状态标签只表示「动作发生过」，不表示「动作合法」——合法性看门禁退出码；不一致时顶部出现红色 Alert。</div>
+
+<footer>
+  <span>数据来源 <code>docs/board/ledger.jsonl</code> · 生成 <code>board/gen-board.mjs</code> · 事件 21 条</span>
+  <span>主题 Ant Design · 生成物，勿手改</span>
+</footer>
+</div>
+
+<script>
+const BOARD = {"schema":2,"meta":{"project":"ship-it","spec":"","revision":"","sign_hash":"","status":"","updated":"2026-12-04T13:33:31+08:00"},"current":{"step":1,"name":"需求澄清","gate":"","gate_state":"PENDING","elapsed":"","next":"spec 契约 + 签约"},"conflicts":[],"rings":[{"id":1,"name":"需求澄清","state":"pending","gate":"","elapsed":"","note":"本变更未走 9 步流程（无 spec/签约/核销/验收）；进度 0/9 不代表零工作量，真实进度看门禁/决策/待办三块"},{"id":2,"name":"spec 契约 + 签约","state":"pending","gate":"","elapsed":"","note":""},{"id":3,"name":"编码 + 自检","state":"pending","gate":"","elapsed":"","note":""},{"id":4,"name":"测试两支柱","state":"pending","gate":"","elapsed":"","note":""},{"id":5,"name":"契约核销","state":"pending","gate":"","elapsed":"","note":""},{"id":6,"name":"用户验收","state":"pending","gate":"","elapsed":"","note":""},{"id":7,"name":"版本 + PR","state":"pending","gate":"","elapsed":"","note":""},{"id":8,"name":"发布正式系统","state":"pending","gate":"","elapsed":"","note":""},{"id":9,"name":"清理 + 记录","state":"pending","gate":"","elapsed":"","note":""}],"gates":[{"name":"check_board","stage":"verify","step":null,"exit":0,"at":"2026-12-04T13:30:41+08:00","log":"docs/reviews/2026-12-04-gate-board.log","result":"PASS"},{"name":"check_text","stage":"verify","step":null,"exit":0,"at":"2026-12-04T13:30:41+08:00","log":"docs/reviews/2026-12-04-gate-text.log","result":"PASS"},{"name":"check_docs","stage":"verify","step":null,"exit":0,"at":"2026-12-04T13:30:41+08:00","log":"docs/reviews/2026-12-04-gate-docs.log","result":"PASS"},{"name":"check_terms","stage":"verify","step":null,"exit":0,"at":"2026-12-04T13:30:41+08:00","log":"docs/reviews/2026-12-04-gate-terms.log","result":"PASS"},{"name":"tests.run_suite","stage":"test","step":null,"exit":2,"at":"2026-12-04T13:33:01+08:00","log":"docs/reviews/2026-12-04-gate-tests.log","result":"SKIP"},{"name":"check_board(self)","stage":"verify","step":null,"exit":0,"at":"2026-12-04T13:33:02+08:00","log":"docs/reviews/2026-12-04-gate-self.log","result":"PASS"},{"name":"tests.test_board","stage":"test","step":null,"exit":0,"at":"2026-12-04T13:33:31+08:00","log":"docs/reviews/2026-12-04-gate-board-tests.log","result":"PASS"}],"decisions":[{"id":"D-001","at":"2026-12-04T13:01:09+08:00","step":null,"question":"看板长什么样：20 套设计规范里选一套","options":[],"chosen":"Ant Design","decided_by":"user","rationale":"20 套里唯一像「工作台」的：Tab 无底色、Steps 圆点、表格灰表头","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"id":"D-002","at":"2026-12-04T13:01:09+08:00","step":null,"question":"样式检查要不要拦闸门","options":[],"chosen":"只告警不拦","decided_by":"user","rationale":"规范化优先，不做砸门红；--strict-style 才拦","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"id":"D-003","at":"2026-12-04T13:01:09+08:00","step":null,"question":"做不做视觉回归测试","options":[],"chosen":"不做","decided_by":"user","rationale":"用户明确不需要","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"id":"D-004","at":"2026-12-04T13:01:09+08:00","step":null,"question":"先拆 skill 集合还是先补流程缺失项","options":[],"chosen":"先补缺失项","decided_by":"user","rationale":"拆分会改流程口径，得先有 spec 和签约","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"id":"D-005","at":"2026-12-04T13:01:09+08:00","step":null,"question":"设计规范 hub 现在做还是推迟","options":[],"chosen":"推迟并记 backlog","decided_by":"user","rationale":"living-styleguide 仓库当前 404 / 无凭据","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"id":"D-006","at":"2026-12-04T13:04:27+08:00","step":null,"question":"分支直接合 main 还是只提交分支","options":[],"chosen":"只提交分支，不合并 main","decided_by":"user","rationale":"用户要求不影响主分支；PR #22 已关闭未合并","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"id":"D-007","at":"2026-12-04T13:33:02+08:00","step":null,"question":"这批变更加版本号升到 5.5.0 还是保持 5.4.1","options":[],"chosen":"保持 5.4.1，走完 9 步再升","decided_by":"user","rationale":"Step 7 才递增版本号；三处同步是硬规矩","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true}],"patrol":[],"pauses":[],"reviews":[],"tests":[],"blocks":[{"id":"K-1","desc":"推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187","since":"2026-12-04T13:33:02+08:00","rounds":1},{"id":"K-2","desc":"版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升","since":"2026-12-04T13:33:02+08:00","rounds":1}],"backlog":[{"id":"B-1","desc":"把 /ship-it 拆成 skill 集合（插件化管理）","severity":"P2","source":""},{"id":"B-2","desc":"看板嵌进 DSH（插件 / 可视化）","severity":"P3","source":""},{"id":"B-3","desc":"设计规范 hub（living-styleguide），阻塞于仓库访问","severity":"P1","source":""},{"id":"B-4","desc":"给看板这批变更补 mini-spec 或走完整 9 步（当前无 spec/签约/核销/验收）","severity":"P1","source":""}],"stats":{"events":21,"done":0,"total":9,"gates":7,"decisions":7},"recent":[{"at":"2026-12-04T13:01:09+08:00","type":"decision","by":"user","id":"D-001","step":null,"question":"看板长什么样：20 套设计规范里选一套","options":[],"chosen":"Ant Design","rationale":"20 套里唯一像「工作台」的：Tab 无底色、Steps 圆点、表格灰表头","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"at":"2026-12-04T13:01:09+08:00","type":"decision","by":"user","id":"D-002","step":null,"question":"样式检查要不要拦闸门","options":[],"chosen":"只告警不拦","rationale":"规范化优先，不做砸门红；--strict-style 才拦","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"at":"2026-12-04T13:01:09+08:00","type":"decision","by":"user","id":"D-003","step":null,"question":"做不做视觉回归测试","options":[],"chosen":"不做","rationale":"用户明确不需要","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"at":"2026-12-04T13:01:09+08:00","type":"decision","by":"user","id":"D-004","step":null,"question":"先拆 skill 集合还是先补流程缺失项","options":[],"chosen":"先补缺失项","rationale":"拆分会改流程口径，得先有 spec 和签约","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"at":"2026-12-04T13:01:09+08:00","type":"decision","by":"user","id":"D-005","step":null,"question":"设计规范 hub 现在做还是推迟","options":[],"chosen":"推迟并记 backlog","rationale":"living-styleguide 仓库当前 404 / 无凭据","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"at":"2026-12-04T13:04:27+08:00","type":"decision","by":"user","id":"D-006","step":null,"question":"分支直接合 main 还是只提交分支","options":[],"chosen":"只提交分支，不合并 main","rationale":"用户要求不影响主分支；PR #22 已关闭未合并","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"at":"2026-12-04T13:04:27+08:00","type":"backlog","by":"lead","id":"B-1","desc":"把 /ship-it 拆成 skill 集合（插件化管理）","severity":"P2","source":""},{"at":"2026-12-04T13:04:27+08:00","type":"backlog","by":"lead","id":"B-2","desc":"看板嵌进 DSH（插件 / 可视化）","severity":"P3","source":""},{"at":"2026-12-04T13:04:27+08:00","type":"backlog","by":"lead","id":"B-3","desc":"设计规范 hub（living-styleguide），阻塞于仓库访问","severity":"P1","source":""},{"at":"2026-12-04T13:17:29+08:00","type":"backlog","by":"lead","id":"B-4","desc":"给看板这批变更补 mini-spec 或走完整 9 步（当前无 spec/签约/核销/验收）","severity":"P1","source":""},{"at":"2026-12-04T13:30:41+08:00","type":"gate","by":"gate","name":"check_board","stage":"verify","step":null,"exit":0,"log":"docs/reviews/2026-12-04-gate-board.log"},{"at":"2026-12-04T13:30:41+08:00","type":"gate","by":"gate","name":"check_text","stage":"verify","step":null,"exit":0,"log":"docs/reviews/2026-12-04-gate-text.log"},{"at":"2026-12-04T13:30:41+08:00","type":"gate","by":"gate","name":"check_docs","stage":"verify","step":null,"exit":0,"log":"docs/reviews/2026-12-04-gate-docs.log"},{"at":"2026-12-04T13:30:41+08:00","type":"gate","by":"gate","name":"check_terms","stage":"verify","step":null,"exit":0,"log":"docs/reviews/2026-12-04-gate-terms.log"},{"at":"2026-12-04T13:33:01+08:00","type":"gate","by":"gate","name":"tests.run_suite","stage":"test","step":null,"exit":2,"log":"docs/reviews/2026-12-04-gate-tests.log"},{"at":"2026-12-04T13:33:02+08:00","type":"gate","by":"gate","name":"check_board(self)","stage":"verify","step":null,"exit":0,"log":"docs/reviews/2026-12-04-gate-self.log"},{"at":"2026-12-04T13:33:02+08:00","type":"decision","by":"user","id":"D-007","step":null,"question":"这批变更加版本号升到 5.5.0 还是保持 5.4.1","options":[],"chosen":"保持 5.4.1，走完 9 步再升","rationale":"Step 7 才递增版本号；三处同步是硬规矩","evidence":["docs/reviews/2026-12-04-pr-body.md"],"reversible":true},{"at":"2026-12-04T13:33:02+08:00","type":"block","by":"lead","id":"K-1","desc":"推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187","since":"2026-12-04T13:33:02+08:00","rounds":1},{"at":"2026-12-04T13:33:02+08:00","type":"block","by":"lead","id":"K-2","desc":"版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升","since":"2026-12-04T13:33:02+08:00","rounds":1},{"at":"2026-12-04T13:33:31+08:00","type":"gate","by":"gate","name":"tests.test_board","stage":"test","step":null,"exit":0,"log":"docs/reviews/2026-12-04-gate-board-tests.log"}]};
+window.__boardExport = () => JSON.parse(JSON.stringify(BOARD));
+
+const tabs = document.getElementById('tabs');
+const views = document.querySelectorAll('[data-views]');
+function show(name) {
+  views.forEach((s) => s.classList.toggle('is-shown', s.dataset.views === name));
+  tabs.querySelectorAll('button').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.view === name);
+    b.setAttribute('aria-selected', String(b.dataset.view === name));
+  });
+}
+tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
+show('overview');
+
+const df = document.getElementById('dfilter');
+df?.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  df.querySelectorAll('button').forEach((x) => {
+    x.classList.toggle('is-active', x === b);
+    x.setAttribute('aria-pressed', String(x === b));
+  });
+  const f = b.dataset.filter;
+  document.querySelectorAll('.card').forEach((d) => { d.hidden = f !== 'all' && d.dataset.by !== f; });
+});
+
+const cp = document.getElementById('copy');
+cp?.addEventListener('click', () => {
+  const text = JSON.stringify(window.__boardExport(), null, 2);
+  if (navigator.clipboard) navigator.clipboard.writeText(text);
+  const t = cp.textContent; cp.textContent = '已复制';
+  setTimeout(() => (cp.textContent = t), 1400);
+});
+</script>
+</body>
+</html>
