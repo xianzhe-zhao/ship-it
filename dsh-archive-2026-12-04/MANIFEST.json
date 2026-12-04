@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-12-04T15:55:00+08:00",
+  "source": "~/.dsh/attachments + repo .dsh-project-memory",
+  "files": [
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/1d/1d80fb7c01637fa597a4847ca108c57a70fa4dfa5f4c3b612c3cad3f19aecb5b",
+      "bytes": 9636,
+      "sha256": "1d80fb7c01637fa597a4847ca108c57a70fa4dfa5f4c3b612c3cad3f19aecb5b"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/24/244ad1687fcde9d52148f6dad0f32d9c382a465f5a947c014907094dba749ba7",
+      "bytes": 133692,
+      "sha256": "244ad1687fcde9d52148f6dad0f32d9c382a465f5a947c014907094dba749ba7"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/33/330254ebe8536f558316b1f5beadf56bf387110ce897cd4abbda11e74af490bf",
+      "bytes": 15365,
+      "sha256": "330254ebe8536f558316b1f5beadf56bf387110ce897cd4abbda11e74af490bf"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/44/4439bdd07d66e2bd13dcc9f2c67d358a51f43c26c8408cba55a9f361fb612507",
+      "bytes": 107576,
+      "sha256": "4439bdd07d66e2bd13dcc9f2c67d358a51f43c26c8408cba55a9f361fb612507"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/4c/4cb437bb958c7287715ec31c4a7e5b07035e270ef393e07ab627b93e1ed16088",
+      "bytes": 83229,
+      "sha256": "4cb437bb958c7287715ec31c4a7e5b07035e270ef393e07ab627b93e1ed16088"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/5d/5d62848d6509375580b54f1076df54ccb97123db7d8317903e43af1639572f89",
+      "bytes": 122631,
+      "sha256": "5d62848d6509375580b54f1076df54ccb97123db7d8317903e43af1639572f89"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/66/66a45be0081fded5f5c3716efd6b5ed03b980ab061efe93e4c66100c7a80ef63",
+      "bytes": 126009,
+      "sha256": "66a45be0081fded5f5c3716efd6b5ed03b980ab061efe93e4c66100c7a80ef63"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/6c/6c7aec5be56dc1503ae2ebb2eba1cc17aa1b9e6b4a56022bb5a2a0126054a87d",
+      "bytes": 128966,
+      "sha256": "6c7aec5be56dc1503ae2ebb2eba1cc17aa1b9e6b4a56022bb5a2a0126054a87d"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/87/872d1b2e9b201c776300074983c13a2b5744283fafc30b28142e344cf84ae40c",
+      "bytes": 27026,
+      "sha256": "872d1b2e9b201c776300074983c13a2b5744283fafc30b28142e344cf84ae40c"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/94/94ab7fc3870785359d51cebe10cc65bedce41b387dec1c01314103c86fb88f4e",
+      "bytes": 79463,
+      "sha256": "94ab7fc3870785359d51cebe10cc65bedce41b387dec1c01314103c86fb88f4e"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/a1/a1fb746188a4a3bbf747be49e13173c924e4ad760408b0d8afad5cf8d9181b63",
+      "bytes": 72087,
+      "sha256": "a1fb746188a4a3bbf747be49e13173c924e4ad760408b0d8afad5cf8d9181b63"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/a4/a475095725c5c0676c8a029ce4b8a7f745d23038d92fac7ef76b08bdf94d731e",
+      "bytes": 41430,
+      "sha256": "a475095725c5c0676c8a029ce4b8a7f745d23038d92fac7ef76b08bdf94d731e"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/b2/b228c31f32d5b9a5626a480df23014572eed0452c3d45f67ab1ba64264dbc6a4",
+      "bytes": 92759,
+      "sha256": "b228c31f32d5b9a5626a480df23014572eed0452c3d45f67ab1ba64264dbc6a4"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/b6/b64f4491395ee0e95d479dd783a8b6bf5f829169c555999087016b713c492c27",
+      "bytes": 72038,
+      "sha256": "b64f4491395ee0e95d479dd783a8b6bf5f829169c555999087016b713c492c27"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/bc/bc4fcdf39d9bf00472d7353d751de153a7f6623e0fe4e029b7d1526137c57d5e",
+      "bytes": 149261,
+      "sha256": "bc4fcdf39d9bf00472d7353d751de153a7f6623e0fe4e029b7d1526137c57d5e"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/c9/c98b166490928d58c081206a730d2e29413d18a75e070937e58d7e28370ec0d1",
+      "bytes": 314639,
+      "sha256": "c98b166490928d58c081206a730d2e29413d18a75e070937e58d7e28370ec0d1"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/dc/dcf2b957c6282085ab86d7bc930ac56f37cd084a6e6ddf9f7669d95546be038c",
+      "bytes": 27397,
+      "sha256": "dcf2b957c6282085ab86d7bc930ac56f37cd084a6e6ddf9f7669d95546be038c"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/ee/eeef466ec6e5dabeed558ef8d51fcb05290b1a38ac89dff15b5c26545a3cf4a4",
+      "bytes": 135147,
+      "sha256": "eeef466ec6e5dabeed558ef8d51fcb05290b1a38ac89dff15b5c26545a3cf4a4"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/f7/f7a493cdfa70448326991a373a5b9971bef53202c6d1f316d0ed2bfe7996aa02",
+      "bytes": 96697,
+      "sha256": "f7a493cdfa70448326991a373a5b9971bef53202c6d1f316d0ed2bfe7996aa02"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/attachments/v1/objects/fc/fca5fe07fa633cd0292b4885270e5b6f10182561534c580da9c7646cebc7e6ce",
+      "bytes": 93156,
+      "sha256": "fca5fe07fa633cd0292b4885270e5b6f10182561534c580da9c7646cebc7e6ce"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/project-memory/.gitignore",
+      "bytes": 69,
+      "sha256": "197b4f0886aa1e06749c748fab964698afd6493b5126ee3f447b19e69a209fcc"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/project-memory/admission-shadow.jsonl",
+      "bytes": 23014,
+      "sha256": "6f46e5a69188d4add93c94772d2e9ad690e16d503b303ab67b306e59902c6480"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/project-memory/injection-audit.jsonl",
+      "bytes": 7500,
+      "sha256": "87b38baac3322afb54bb2136f755891744219cf2eeb63507ef95d3f700dd4e0a"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/project-memory/shards/a2618b42d180de84425a61dbceb6e54d05c1b06f1be120d611232b29e23c3f27.json",
+      "bytes": 4908,
+      "sha256": "d12c77eb42bb39cb4b2b83e6334a91d17e168a9099f22f6e04e88cfc9a886988"
+    },
+    {
+      "path": "dsh-archive-2026-12-04/README.md",
+      "bytes": 3070,
+      "sha256": "e49e7ff2b8f75ec14ebe03fdcb54757dd874d28509c2b2382ae26830884c6eab"
+    }
+  ]
+}
