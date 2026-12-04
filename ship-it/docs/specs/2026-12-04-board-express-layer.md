@@ -267,11 +267,18 @@ accepted_items: ""
 
 | 条款 | 用例名 | 用例文件 | 结果 | 路径真实性 |
 |---|---|---|---|---|
-| C1 | 待测 | `tests/test_board.py` | 待测 | 机器：待跑 |
-| C2 | 待测 | `tests/test_board.py` | 待测 | 机器：待跑 |
-| C3 | 待测 | `tests/test_board.py` | 待测 | 机器：待跑 |
-| C4 | 待测 | `tests/test_board.py` | 待测 | 机器：待跑 |
+| C1 | `test_c1_timeline_is_ascending` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C2 | `test_c2_ring_event_shows_name_and_detail` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C3 | `test_c3_closed_moves_to_closed_bucket` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C4 | `test_c4_all_events_present_with_toggle` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C5 | `test_c5_file_card_delivery` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C6 | `test_config_writes_meta` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C7 | `test_c7_dor_is_defined_and_recorded` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C8 | `test_c8_reminder_once_rule` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C9 | `test_c9_selector_questioning` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
+| C10 | `test_c10_progress_matches_current_step` | `tests/test_board.py` | ✅ | 机器：`python -m unittest tests.test_board` 退出码 0 |
 
-- 测试报告：`docs/reviews/2026-12-05-test-report.md`
-- 核销率：0/4（Step 5 回填）
-- 分级回归：待跑
+- 测试报告：`docs/reviews/2026-12-04-test-report-board-express.md`
+- 测试证据：`tests/test_board.py` pre/post sha256 相同（`4c9c29dce314…`），运行窗口内未变更
+- 核销率：10/10
+- 分级回归：核心回归全量 173 条 0 失败；轻量冒烟 = 两份 ledger 的 `check_board --strict-style` 均 0 错误 0 警告

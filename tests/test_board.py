@@ -333,6 +333,20 @@ class ExpressLayerTest(BoardCase):
         self.assertIn('data-toggle-row="1"', html, "超过 20 条要有「展开更早」控件")
         self.assertEqual(html.count('class="tl-early"'), 5, "默认折叠 25-20=5 条")
 
+    def test_c10_progress_matches_current_step(self) -> None:
+        """C10：进度卡同时给「已完成 N/9」与「当前第 M 步」，且 M ∈ {N, N+1}。"""
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.assertEqual(self.ring(1).returncode, 0)
+        html = self.render_html()
+        board = self.board_json()
+        done = sum(1 for r in board["rings"] if r["state"] in ("done", "skip"))
+        step = board["current"]["step"]
+        self.assertIn("已完成", html)
+        self.assertIn("当前第", html)
+        self.assertIn("%d / 9 步" % done, html, "进度卡必须显示已完成 N/9")
+        self.assertIn("%d 步 · %s" % (step, board["current"]["name"]), html, "进度卡必须显示当前第 M 步及名称")
+        self.assertIn(step, {done, done + 1}, "M 必须等于 N 或 N+1")
+
     def test_c4_no_toggle_when_few_events(self) -> None:
         self.assertEqual(self.gate(1).returncode, 0)
         html = self.render_html()
@@ -365,6 +379,43 @@ class DecisionPackTest(BoardCase):
         html = (self.root / "docs" / "board" / "BOARD.html").read_text(encoding="utf-8")
         for token in ("轨道", "feature", "形态", "0 单干", "issue", "记录并跟进"):
             self.assertIn(token, html, "看板顶部缺 %s 徽标" % token)
+
+
+class ProcessRuleTest(unittest.TestCase):
+    """C5 / C7 / C8 / C9：流程规则的机器可查证据（断言文档与记录状态，不靠自觉）。"""
+
+    def read(self, rel: str) -> str:
+        return (ROOT / rel).read_text(encoding="utf-8")
+
+    def test_c5_file_card_delivery(self) -> None:
+        skill = self.read("ship-it/SKILL.md")
+        spec = self.read("ship-it/docs/specs/2026-12-04-board-express-layer.md")
+        self.assertIn("可点击文件卡片", skill, "C5：SKILL.md 必须写明汇报用文件卡片")
+        self.assertIn("禁止用截图代替", skill, "C5：必须禁止用截图代替")
+        self.assertIn("可点击文件卡片", spec, "C5：契约里必须有该条款")
+
+    def test_c7_dor_is_defined_and_recorded(self) -> None:
+        skill = self.read("ship-it/SKILL.md")
+        spec = self.read("ship-it/docs/specs/2026-12-04-board-express-layer.md")
+        record = self.read("docs/reviews/2026-12-04-r1-clarification.md")
+        for token in ("五问", "范围锁定", "草稿复核"):
+            self.assertIn(token, skill, "C7：SKILL.md 缺 %s" % token)
+        self.assertIn("范围清单（9 条", spec, "C7：spec §1 缺范围清单")
+        self.assertIn("五问", record, "C7：R 轮记录缺五问")
+        self.assertIn("R1", record)
+        self.assertIn("R2", record)
+
+    def test_c8_reminder_once_rule(self) -> None:
+        skill = self.read("ship-it/SKILL.md")
+        spec = self.read("ship-it/docs/specs/2026-12-04-board-express-layer.md")
+        self.assertIn("签约提醒的时机与次数", skill, "C8：SKILL.md 必须写明提醒时机与次数")
+        self.assertIn("只出现一次", spec, "C8：契约必须写明只提醒一次")
+
+    def test_c9_selector_questioning(self) -> None:
+        skill = self.read("ship-it/SKILL.md")
+        record = self.read("docs/reviews/2026-12-04-r1-clarification.md")
+        self.assertIn("选择器", skill, "C9：SKILL.md 必须写明用选择器提问")
+        self.assertIn("选择器提问", record, "C9：R 轮记录必须写明选择器")
 
 
 class EmitPermissionTest(BoardCase):

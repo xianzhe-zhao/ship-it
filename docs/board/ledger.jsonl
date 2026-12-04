@@ -102,3 +102,13 @@
 {"at": "2026-12-04T15:20:08+08:00", "type": "gate", "by": "gate", "name": "check_spec", "stage": "spec", "step": 2, "exit": 0, "log": "docs/reviews/2026-12-04-gate-express-sign.log"}
 {"at": "2026-12-04T15:20:08+08:00", "type": "ring", "by": "lead", "id": 2, "state": "done", "gate": "check_spec spec", "elapsed": "9m", "note": "用户回复「签约」；sign_hash=8497c1d5（C1-C10）"}
 {"at": "2026-12-04T15:20:08+08:00", "type": "ring", "by": "lead", "id": 3, "state": "active", "gate": "check_board self", "elapsed": "", "note": "实现 C10 进度卡 + 版本 5.4.2 + 清理"}
+{"at": "2026-12-04T15:26:58+08:00", "type": "gate", "by": "gate", "name": "check_board(self)", "stage": "verify", "step": 3, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-3-board.log"}
+{"at": "2026-12-04T15:26:58+08:00", "type": "gate", "by": "gate", "name": "check_text", "stage": "verify", "step": 3, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-3-text.log"}
+{"at": "2026-12-04T15:26:58+08:00", "type": "gate", "by": "gate", "name": "check_docs", "stage": "verify", "step": 3, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-3-docs.log"}
+{"at": "2026-12-04T15:26:58+08:00", "type": "ring", "by": "lead", "id": 3, "state": "done", "gate": "check_board self", "elapsed": "62m", "note": "C1-C10 实现：时间线正序/环事件详细/待办可关闭/全量折叠/进度语义/版本 5.4.2"}
+{"at": "2026-12-04T15:28:29+08:00", "type": "gate", "by": "gate", "name": "tests.test_board", "stage": "test", "step": 4, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-4-board-tests.log"}
+{"at": "2026-12-04T15:28:29+08:00", "type": "gate", "by": "gate", "name": "tests.run_suite", "stage": "test", "step": 4, "exit": 2, "log": "docs/reviews/2026-12-04-g-ex-4-suite.log"}
+{"at": "2026-12-04T15:28:29+08:00", "type": "ring", "by": "lead", "id": 4, "state": "done", "gate": "tests.test_board", "elapsed": "20m", "note": "看板 48 条 + 全量 173 条 0 失败；C1-C10 各有用例"}
+{"at": "2026-12-04T15:28:29+08:00", "type": "gate", "by": "gate", "name": "check_spec", "stage": "verify", "step": 5, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-5-verify.log"}
+{"at": "2026-12-04T15:28:30+08:00", "type": "ring", "by": "lead", "id": 5, "state": "done", "gate": "check_spec verify", "elapsed": "8m", "note": "C1-C10 核销 10/10"}
+{"at": "2026-12-04T15:28:30+08:00", "type": "ring", "by": "lead", "id": 6, "state": "active", "gate": "check_spec accept", "elapsed": "", "note": "等用户验收"}

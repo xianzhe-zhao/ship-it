@@ -112,7 +112,7 @@ md.push('')
 md.push('## 现在在哪')
 md.push(`Step ${cur.step ?? '—'} ${cur.name ?? ''} ｜ 门禁：${cur.gate ?? '—'}（${cur.gate_state ?? 'PENDING'}）｜ 已用：${cur.elapsed ?? '—'} ｜ 下一步：${cur.next ?? '—'}`)
 md.push('')
-md.push(`进度：${doneCount}/${rings.length} 步（${pct}%）｜ 事件 ${stats.events ?? 0} 条 ｜ 决策 ${stats.decisions ?? 0} 条 ｜ 门禁 ${stats.gates ?? 0} 次`)
+md.push(`进度：已完成 ${doneCount}/${rings.length} 步（${pct}%）· 当前第 ${cur.step ?? '—'} 步 ${cur.name ?? ''} ｜ 事件 ${stats.events ?? 0} 条 ｜ 决策 ${stats.decisions ?? 0} 条 ｜ 门禁 ${stats.gates ?? 0} 次`)
 md.push('')
 if (conflicts.length) {
   md.push('## 冲突')
@@ -365,7 +365,8 @@ ${alert}
       <div class="k">进度</div>
       <div class="big">${doneCount}<small>/ ${rings.length} 步</small></div>
       <div class="progress"><i style="width:${pct}%"></i></div>
-      <div class="stat stat-inset"><span class="muted">百分比</span><span>${pct}%</span></div>
+      <div class="stat stat-inset"><span class="muted">已完成</span><span>${doneCount} / ${rings.length} 步（${pct}%）</span></div>
+      <div class="stat"><span class="muted">当前第</span><span>${esc(cur.step ?? '—')} 步 · ${esc(cur.name ?? '')}</span></div>
       <div class="stat"><span class="muted">下一步</span><span>${esc(cur.next ?? '—')}</span></div>
     </div>
     <div class="panel">

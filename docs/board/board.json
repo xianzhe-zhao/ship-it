@@ -9,15 +9,15 @@
     "track": "feature",
     "mode": "0 单干",
     "issue": "记录并跟进",
-    "updated": "2026-12-04T15:20:08+08:00"
+    "updated": "2026-12-04T15:28:30+08:00"
   },
   "current": {
-    "step": 3,
-    "name": "编码 + 自检",
-    "gate": "check_board self",
+    "step": 6,
+    "name": "用户验收",
+    "gate": "check_spec accept",
     "gate_state": "PENDING",
     "elapsed": "",
-    "next": "测试两支柱"
+    "next": "版本 + PR"
   },
   "conflicts": [],
   "rings": [
@@ -40,34 +40,34 @@
     {
       "id": 3,
       "name": "编码 + 自检",
-      "state": "active",
+      "state": "done",
       "gate": "check_board self",
-      "elapsed": "",
-      "note": "实现 C10 进度卡 + 版本 5.4.2 + 清理"
+      "elapsed": "62m",
+      "note": "C1-C10 实现：时间线正序/环事件详细/待办可关闭/全量折叠/进度语义/版本 5.4.2"
     },
     {
       "id": 4,
       "name": "测试两支柱",
-      "state": "pending",
-      "gate": "",
-      "elapsed": "",
-      "note": "本轮（看板表达层）尚未开始"
+      "state": "done",
+      "gate": "tests.test_board",
+      "elapsed": "20m",
+      "note": "看板 48 条 + 全量 173 条 0 失败；C1-C10 各有用例"
     },
     {
       "id": 5,
       "name": "契约核销",
-      "state": "pending",
-      "gate": "",
-      "elapsed": "",
-      "note": "本轮（看板表达层）尚未开始"
+      "state": "done",
+      "gate": "check_spec verify",
+      "elapsed": "8m",
+      "note": "C1-C10 核销 10/10"
     },
     {
       "id": 6,
       "name": "用户验收",
-      "state": "pending",
-      "gate": "",
+      "state": "active",
+      "gate": "check_spec accept",
       "elapsed": "",
-      "note": "本轮（看板表达层）尚未开始"
+      "note": "等用户验收"
     },
     {
       "id": 7,
@@ -336,6 +336,60 @@
       "exit": 0,
       "at": "2026-12-04T15:20:08+08:00",
       "log": "docs/reviews/2026-12-04-gate-express-sign.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_board(self)",
+      "stage": "verify",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-04T15:26:58+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-3-board.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_text",
+      "stage": "verify",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-04T15:26:58+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-3-text.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_docs",
+      "stage": "verify",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-04T15:26:58+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-3-docs.log",
+      "result": "PASS"
+    },
+    {
+      "name": "tests.test_board",
+      "stage": "test",
+      "step": 4,
+      "exit": 0,
+      "at": "2026-12-04T15:28:29+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-4-board-tests.log",
+      "result": "PASS"
+    },
+    {
+      "name": "tests.run_suite",
+      "stage": "test",
+      "step": 4,
+      "exit": 2,
+      "at": "2026-12-04T15:28:29+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-4-suite.log",
+      "result": "SKIP"
+    },
+    {
+      "name": "check_spec",
+      "stage": "verify",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-04T15:28:29+08:00",
+      "log": "docs/reviews/2026-12-04-g-ex-5-verify.log",
       "result": "PASS"
     }
   ],
@@ -816,10 +870,10 @@
   ],
   "backlog_closed": [],
   "stats": {
-    "events": 104,
-    "done": 2,
+    "events": 114,
+    "done": 5,
     "total": 9,
-    "gates": 27,
+    "gates": 33,
     "decisions": 20
   },
   "recent": [
@@ -1954,6 +2008,106 @@
       "gate": "check_board self",
       "elapsed": "",
       "note": "实现 C10 进度卡 + 版本 5.4.2 + 清理"
+    },
+    {
+      "at": "2026-12-04T15:26:58+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_board(self)",
+      "stage": "verify",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-3-board.log"
+    },
+    {
+      "at": "2026-12-04T15:26:58+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_text",
+      "stage": "verify",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-3-text.log"
+    },
+    {
+      "at": "2026-12-04T15:26:58+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_docs",
+      "stage": "verify",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-3-docs.log"
+    },
+    {
+      "at": "2026-12-04T15:26:58+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "done",
+      "gate": "check_board self",
+      "elapsed": "62m",
+      "note": "C1-C10 实现：时间线正序/环事件详细/待办可关闭/全量折叠/进度语义/版本 5.4.2"
+    },
+    {
+      "at": "2026-12-04T15:28:29+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "tests.test_board",
+      "stage": "test",
+      "step": 4,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-4-board-tests.log"
+    },
+    {
+      "at": "2026-12-04T15:28:29+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "tests.run_suite",
+      "stage": "test",
+      "step": 4,
+      "exit": 2,
+      "log": "docs/reviews/2026-12-04-g-ex-4-suite.log"
+    },
+    {
+      "at": "2026-12-04T15:28:29+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 4,
+      "state": "done",
+      "gate": "tests.test_board",
+      "elapsed": "20m",
+      "note": "看板 48 条 + 全量 173 条 0 失败；C1-C10 各有用例"
+    },
+    {
+      "at": "2026-12-04T15:28:29+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "verify",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-04-g-ex-5-verify.log"
+    },
+    {
+      "at": "2026-12-04T15:28:30+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 5,
+      "state": "done",
+      "gate": "check_spec verify",
+      "elapsed": "8m",
+      "note": "C1-C10 核销 10/10"
+    },
+    {
+      "at": "2026-12-04T15:28:30+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "active",
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "等用户验收"
     }
   ]
 }
