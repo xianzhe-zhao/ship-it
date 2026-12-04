@@ -123,3 +123,4 @@
 {"at": "2026-12-04T15:30:38+08:00", "type": "gate", "by": "gate", "name": "check_docs", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-9-docs.log"}
 {"at": "2026-12-04T15:30:39+08:00", "type": "ring", "by": "lead", "id": 9, "state": "done", "gate": "check_board self", "elapsed": "6m", "note": "tmp 清零（保留原有 test-conn.txt 已 symlink 移除）；闸门三跑全绿"}
 {"at": "2026-12-04T15:30:43+08:00", "type": "gate", "by": "gate", "name": "check_board(self)", "stage": "verify", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-04-g-ex-9-board.log"}
+{"at": "2026-12-04T15:31:49+08:00", "type": "decision", "by": "user", "id": "D-022", "step": 9, "question": "本轮 13 个 issue 是否回填证据并关闭", "options": [], "chosen": "已回填并关闭（#26/#27/#28/#29/#30/#31/#32/#33/#34/#36/#37/#38/#39）", "rationale": "D3=记录并跟进，按 D3 兑现", "evidence": ["docs/reviews/2026-12-04-test-report-board-express.md"], "reversible": true}

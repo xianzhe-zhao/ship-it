@@ -1,11 +1,11 @@
 # 看板 · ship-it
 
-更新：2026-12-04T15:30:43+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-express-layer.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-04T15:31:49+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-express-layer.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
 Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：6m ｜ 下一步：交付完成
 
-进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 事件 125 条 ｜ 决策 21 条 ｜ 门禁 38 次
+进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 事件 126 条 ｜ 决策 22 条 ｜ 门禁 38 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -44,6 +44,7 @@ Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：6m �
 | D-019 | 1 | 契约草稿（C1-C9）是否准确、可否定稿 | 准确，可以定稿；九条完全对应 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
 | D-020 | 1 | 改版后（标题含 9 条 + C10）草稿能否定稿 | 可以定稿；C10 显示「已完成 N/9 + 当前第 M 步」 | 我拍的板 | docs/reviews/2026-12-04-r1-clarification.md |
 | D-021 | 6 | C1-C10 是否验收通过 | A1-A10 全勾，验收通过 | 我拍的板 | ship-it/docs/specs/2026-12-04-board-express-layer.md |
+| D-022 | 9 | 本轮 13 个 issue 是否回填证据并关闭 | 已回填并关闭（#26/#27/#28/#29/#30/#31/#32/#33/#34/#36/#37/#38/#39） | 我拍的板 | docs/reviews/2026-12-04-test-report-board-express.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
