@@ -49,7 +49,7 @@ SCAN_FILES = [
 ]
 DEFAULT_SPEC = "<SPEC>"  # 占位符；resolve_spec 动态选取文件名版本号最高者
 CHANGELOG_FILES = ("ship-it/CHANGELOG.md", "CHANGELOG.md")
-EXPECTED_VERSION = "5.4.2"
+EXPECTED_VERSION = None  # C4（v5.5.0）：哨兵值，不得再赋版本字面量。版本单一事实源 = ship-it/SKILL.md frontmatter，main() 启动时动态赋值；SKILL.md 缺失或格式非法即 fail closed，哨兵不会被消费。
 EXPECTED_STEPS = 9
 DEFAULT_MAX_LINE = 500
 SPEC_MAX_LINE = 800  # C11：每条条款 ≤800 字符；已签约 spec 不再改行

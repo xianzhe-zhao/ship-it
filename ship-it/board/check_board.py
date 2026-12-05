@@ -102,9 +102,10 @@ def check_ledger(root: Path, events: list[dict], spec: dict, spec_path, board_ob
         if gates_n:
             passes.append("门禁来源：%d 条 gate 全部 by=gate" % gates_n)
 
-    # A4 ring done/concerns 必须有 exit=0 且 step 匹配的门禁先于它
-    done_rings = [e for e in events if e.get("type") == "ring" and e.get("state") in ("done", "concerns")]
-    gate_evs = [e for e in events if e.get("type") == "gate" and e.get("exit") == 0]
+    # A4 ring done/concerns 必须有 exit=0 且 step 匹配的门禁先于它（C1：只追最新轮界之后的门禁）
+    boundary = L.round_boundary(events)
+    done_rings = [e for i, e in enumerate(events) if i > boundary and e.get("type") == "ring" and e.get("state") in ("done", "concerns")]
+    gate_evs = [e for i, e in enumerate(events) if i > boundary and e.get("type") == "gate" and e.get("exit") == 0]
     missing = []
     for r in done_rings:
         rid, at = r.get("id"), str(r.get("at") or "")
@@ -409,12 +410,91 @@ def check_style(strict: bool = False):
         else:
             passes.append("设计锁一致：board.css 未被意外改动（设计 v%s）" % lock.get("design_version"))
 
+    # ---- S10 hub 快照锁（v5.5.0 C10 / issue #25 H2）----
+    # hub.json 存在才校验（消费 hub 的项目才有）；指纹三方一致：hub.json == 本地 board.css == design.lock
+    hub_path = css_path.parent / "hub.json"
+    if hub_path.exists():
+        try:
+            hub = json.loads(L.read_text(hub_path))
+        except Exception as exc:  # noqa: BLE001
+            errors.append("hub.json 解析失败：%s" % exc)
+            hub = None
+        if hub is not None:
+            cur_sha = hashlib.sha256(css.encode("utf-8")).hexdigest()
+            hub_sha = str(hub.get("css_sha256") or "")
+            if not hub_sha:
+                errors.append("hub.json 缺 css_sha256 字段")
+            elif hub_sha != cur_sha:
+                errors.append(
+                    "hub 锁不一致：hub.json css_sha256=%s ≠ 本地 board.css %s——跑 sync-hub.mjs 同步，或按设计评审更新 hub.json"
+                    % (hub_sha[:12], cur_sha[:12])
+                )
+            else:
+                passes.append("hub 锁一致：board.css 与 hub.json 指纹相同（%s@%s）"
+                              % (hub.get("repo", "?"), hub.get("ref", "?")))
+
     # 规范化优先：默认只提示，不拦闸门；--strict-style 才判红
     if not strict:
         warnings += errors
         errors = []
 
     return passes, warnings, errors
+
+
+def collect_evidence(events: list[dict]) -> list[str]:
+    """C7（v5.5.0）：收集 ledger 引用的全部证据文件路径（去重、保持出现序）。
+
+    收集范围（各层校验要求「必须存在」的引用）：
+      gate.log / decision.evidence / review.report / test.report / backlog.evidence / block.evidence。
+    pause.snapshot 不收集：那是 tmp/ 下的临时快照，Step 9 本来就该删。
+    """
+    out: list[str] = []
+    seen = set()
+
+    def add(p) -> None:
+        p = str(p or "").split("#", 1)[0].strip().replace("\\", "/")
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+
+    for e in events:
+        t = e.get("type")
+        if t == "gate":
+            add(e.get("log"))
+        elif t in ("decision", "backlog", "block"):
+            for item in e.get("evidence") or []:
+                add(item)
+        elif t in ("review", "test"):
+            add(e.get("report"))
+    return out
+
+
+def protect_evidence(root: Path, ledger_path: Path, as_json: bool) -> int:
+    """C7（v5.5.0）：清理动作的事前白名单——被 ledger 引用的文件不是垃圾，不得删。
+
+    真实翻车（issue #46）：Step 9 清理把闸门日志当临时文件删了，check_board 事后才红。
+    本模式把「事后判红」前移成「删之前先对照」。
+    """
+    try:
+        events = L.load_ledger(root) if ledger_path == L.ledger_path(root) else _load(ledger_path)
+    except SystemExit as e:
+        print(str(e))
+        return 1
+    files = collect_evidence(events)
+    missing = [p for p in files if not (root / p).exists()]
+    if as_json:
+        print(json.dumps({"files": files, "missing": missing}, ensure_ascii=False, indent=2))
+        return 1 if missing else 0
+    print("证据保护清单（--protect-evidence）：ledger 引用 %d 个文件" % len(files))
+    print("-" * 60)
+    for p in files:
+        print("%-8s %s" % ("MISSING" if p in missing else "OK", p))
+    print("-" * 60)
+    if missing:
+        print("结果 : FAIL（%d 个被引用文件缺失）——先从 git 恢复，或修正 ledger 引用" % len(missing))
+        return 1
+    print("结果 : PASS（证据齐全；Step 9 清理时这些文件不得删）")
+    return 0
 
 
 def main() -> int:
@@ -426,6 +506,8 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", dest="as_json")
     ap.add_argument("--no-style", action="store_true", help="跳过 C 层样式校验")
     ap.add_argument("--strict-style", action="store_true", help="样式问题也判红（默认只提示）")
+    ap.add_argument("--protect-evidence", action="store_true",
+                    help="C7（v5.5.0）：输出 ledger 引用的证据文件清单（清理前白名单）；缺失 → 退出码 1")
     args = ap.parse_args()
 
     root = Path(args.root).resolve()
@@ -438,6 +520,15 @@ def main() -> int:
 
     has_ledger = ledger_path.exists()
     has_board = board_path.exists()
+    if args.protect_evidence:
+        if not has_ledger:
+            msg = "找不到 ledger：%s" % ledger_path
+            if args.as_json:
+                print(json.dumps({"ok": False, "skipped": True, "errors": [msg]}, ensure_ascii=False))
+            else:
+                print("[SKIP] %s（退出码 2）" % msg)
+            return 2
+        return protect_evidence(root, ledger_path, args.as_json)
     if not has_ledger and not has_board:
         msg = "找不到 ledger 与 board：%s / %s" % (ledger_path, board_path)
         if args.as_json:

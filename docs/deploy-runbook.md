@@ -7,9 +7,10 @@
 
 - **系统形态**：单系统。本仓库是 ship-it skill 的**源码仓库**，无独立 test/prod 服务器。
 - **部署通道**：手动/脚本（真源 junction 模式）。`install.ps1`/`install.sh` 给 `ship-it/` 在 `~/.agents/skills/` 建 junction/symlink；`update.ps1`/`update.sh` 执行 `git pull`；`build.ps1`/`build.sh` 打包 `.skill` 到 `dist/`（不入库）。
-- **生效时机**：改 `ship-it/` 下文件存盘即生效（DSH/Codex 实时重扫 `~/.agents/skills`）；skill 正文变更需**下一轮对话**重新加载才被模型读到。无 CI/CD 自动发布（仓库无 `.github/workflows`）。
-- **版本来源（唯一真源）**：`ship-it/SKILL.md` frontmatter `version` + `ship-it/CHANGELOG.md`（skill 版本）+ `CHANGELOG.md`（仓库分发记录）。三处必须一致，**当前 v4.7.0**。
+- **生效时机**：改 `ship-it/` 下文件存盘即生效（DSH/Codex 实时重扫 `~/.agents/skills`）；skill 正文变更需**下一轮对话**重新加载才被模型读到。无 CI/CD 自动发布（`.github/workflows/ship-it-gates.yml` 仅为 PR/push 的门禁检查，无部署 job）。
+- **版本来源（唯一真源）**：`ship-it/SKILL.md` frontmatter `version` + `ship-it/CHANGELOG.md`（skill 版本）+ `CHANGELOG.md`（仓库分发记录）。三处必须一致，当前值以 `ship-it/SKILL.md` frontmatter 为准（本行不写死版本号，防漂移；`check_docs.py` 动态读取校验）。
 - **凭据纪律**：本文件及全仓库**不写任何密钥值**。办公环境 `aipro` 的凭据环境变量名为 `AIPRO_API_KEY`（值见 `~/.dsh/.credentials.yaml`，不入库）；家用环境 Token Plan 用 `BAILIAN_TPP_API_KEY`。
+- **`.dsh-project-memory/`**：DSH 运行时记忆库，v5.5.0 起解除 git 跟踪并进根 `.gitignore`：本地文件保留、不删、不入库，DSH 写入不再污染 `git status`；历史副本归档于 knowledge-base 仓库 `40-Archive/ship-it/dsh-project-memory/2026-12-04/`。
 
 ## 核心功能清单（分级回归依据，只读）
 
@@ -20,6 +21,7 @@
 5. `ship-it/scripts/guard_large_write.py` 正确保护大文件：`prepare|check|restore`；缩水/乱码/尾标丢失 → `check` 非零退出，`restore` 可恢复。
 6. `ship-it/references/` 交叉引用完整：SKILL.md 引用的 reference 文件（含 `rule-style.md`）均存在。
 7. `install`/`update`/`build` 脚本语法可用（PowerShell/Bash 解析无错）。
+8. `ship-it/board/` 看板工具链行为正确：`ledger.py` emit/new-round/derive/config、`check_board.py` 三层校验与 `--protect-evidence`、`gen-board.mjs` 产物生成与体积退化（tests/test_board.py 全绿即达标）。
 
 > 触及上述任一项 → 核心功能回归；否则轻量冒烟。回归只读、不改业务数据、不发付费请求。
 

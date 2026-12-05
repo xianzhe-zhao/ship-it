@@ -17,6 +17,10 @@
     python ship-it/board/ledger.py emit test --clauses C1,C2 --cases 12 --pass 11 --fail 1 --skip 0 --report docs/reviews/x.md
     python ship-it/board/ledger.py emit block --id K-1 --desc "..."
     python ship-it/board/ledger.py emit backlog --id B-1 --desc "..." --severity P2
+    python ship-it/board/ledger.py emit --args-file event.json   # C8（v5.5.0）：JSON 单对象传参，免疫 shell 引号
+
+    # 开新一轮（C1，v5.5.0）：round 事件 + 锁定新 spec + derive，一条命令替代手工连发 9 条 ring pending
+    python ship-it/board/ledger.py new-round --spec docs/specs/2026-12-05-y.md
 
     # 派生 board.json
     python ship-it/board/ledger.py derive
@@ -29,8 +33,8 @@
     # 一行自检
     python ship-it/board/ledger.py status
 
-事件类型（9 类 = 7 核心 + 2 辅助）:
-    ring / gate / decision / patrol / pause / review / test / block / backlog
+事件类型（10 类 = 8 核心 + 2 辅助）:
+    ring / gate / decision / patrol / pause / review / test / block / backlog / round
 
 写入权限（由 check_board 校验）:
     gate      → 只允许 by=gate（闸门脚本），agent 不得伪造
@@ -40,6 +44,7 @@
     ring      → 主脑
     decision  → 用户（chosen）或主脑（agent 自主）
     block/backlog → 主脑
+    round     → 主脑（new-round 命令）或用户
 """
 
 from __future__ import annotations
@@ -303,6 +308,32 @@ def append_event(root: Path, ev: dict) -> None:
 
 # ---------------------------------------------------------------- 派生
 
+def round_boundary(events: list[dict]) -> int:
+    """C1（v5.5.0）：返回最后一个 round 事件的下标；无 round 事件返回 -1（整本 ledger 视为第 1 轮）。
+
+    环状态与门禁追溯只认轮界之后的事件；轮界之前的事件仍进时间线与各类列表，全量可查。
+    """
+    idx = -1
+    for i, ev in enumerate(events):
+        if ev.get("type") == "round":
+            idx = i
+    return idx
+
+
+def resolve_spec_arg(spec_arg: str | None, root: Path) -> Path | None:
+    """--spec 参数解析：绝对路径 > 当前目录相对 > 项目根相对；不是文件返回 None（C1）。"""
+    if not spec_arg:
+        return None
+    p = Path(spec_arg)
+    if p.is_absolute():
+        return p if p.is_file() else None
+    cwd_rel = Path.cwd() / p
+    if cwd_rel.is_file():
+        return cwd_rel
+    root_rel = root / p
+    return root_rel if root_rel.is_file() else None
+
+
 def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str | None, root: Path | None = None) -> dict:
     rings: dict[int, dict] = {i: {"id": i, "name": n, "state": "pending", "gate": "", "elapsed": "", "note": ""} for i, n in STEPS}
     ring_at: dict[int, str] = {}
@@ -314,10 +345,15 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
     tests: list[dict] = []
     blocks: dict[str, dict] = {}
     backlog: dict[str, dict] = {}
+    boundary = round_boundary(events)  # C1：最后一个 round 标记；-1 = 无 round 事件（旧 ledger 行为不变）
+    round_starts = sum(1 for ev in events if ev.get("type") == "round")
+    in_round_gates: list[dict] = []
 
-    for ev in events:
+    for idx, ev in enumerate(events):
         t = ev.get("type")
         if t == "ring":
+            if idx < boundary:
+                continue  # C1：旧轮的环事件不再改环状态，历史只在时间线展示
             rid = int(ev.get("id", 0))
             if rid in rings:
                 st = ev.get("state")
@@ -332,17 +368,18 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
                         rings[rid][k] = ev[k]
                 ring_at[rid] = ev.get("at", "")
         elif t == "gate":
-            gates.append(
-                {
-                    "name": ev.get("name", ""),
-                    "stage": ev.get("stage", ""),
-                    "step": ev.get("step"),
-                    "exit": ev.get("exit"),
-                    "at": ev.get("at", ""),
-                    "log": ev.get("log", ""),
-                    "result": ev.get("result") or ("PASS" if ev.get("exit") == 0 else ("SKIP" if ev.get("exit") == 2 else "FAIL")),
-                }
-            )
+            entry = {
+                "name": ev.get("name", ""),
+                "stage": ev.get("stage", ""),
+                "step": ev.get("step"),
+                "exit": ev.get("exit"),
+                "at": ev.get("at", ""),
+                "log": ev.get("log", ""),
+                "result": ev.get("result") or ("PASS" if ev.get("exit") == 0 else ("SKIP" if ev.get("exit") == 2 else "FAIL")),
+            }
+            gates.append(entry)
+            if idx > boundary:  # C1：环完成追溯只认本轮门禁
+                in_round_gates.append(entry)
         elif t == "decision":
             did = ev.get("id", "")
             if did:
@@ -387,12 +424,12 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
                 "evidence": ev.get("evidence") or [],
             }
 
-    current = _current(rings, gates)
+    current = _current(rings, in_round_gates)  # C1：当前步与门禁状态只看本轮
     ring_list = [rings[i] for i, _ in STEPS]
 
     done = sum(1 for r in ring_list if r["state"] in ("done", "skip"))
     updated = max((ev.get("at", "") for ev in events), default="")
-    conflicts = compute_conflicts(rings, ring_at, gates, spec, current)
+    conflicts = compute_conflicts(rings, ring_at, in_round_gates, spec, current)
 
     def _split(items: dict) -> tuple[list, list]:
         """按 state 分成「未完成」与「已完成」两段；关闭项保留依据便于追溯。"""
@@ -404,21 +441,26 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
     backlog_open, backlog_closed = _split(backlog)
     blocks_open, blocks_closed = _split(blocks)
 
+    meta = {
+        "project": project or (root.name if root else (spec_path.parent.parent.parent.name if spec_path else "ship-it")),
+        # spec 存相对项目根的路径：换机器、换目录都不会让幂等校验误报
+        "spec": _rel(spec_path, root),
+        "revision": spec.get("revision", ""),
+        "sign_hash": spec.get("sign_hash", ""),
+        "status": spec.get("status", ""),
+        # 本轮决策包（轨道 / 形态 / issue 口径）来自 docs/board/config.json，看板顶部据此显示
+        "track": str((read_config(root) if root else {}).get("track") or ""),
+        "mode": str((read_config(root) if root else {}).get("mode") or ""),
+        "issue": str((read_config(root) if root else {}).get("issue") or ""),
+        "updated": updated,
+    }
+    if round_starts:
+        # C1：有 round 事件才写轮次号；旧 ledger（无 round）不写该字段，derive 输出保持逐字节兼容
+        meta["rounds"] = round_starts + 1
+
     return {
         "schema": 2,
-        "meta": {
-            "project": project or (root.name if root else (spec_path.parent.parent.parent.name if spec_path else "ship-it")),
-            # spec 存相对项目根的路径：换机器、换目录都不会让幂等校验误报
-            "spec": _rel(spec_path, root),
-            "revision": spec.get("revision", ""),
-            "sign_hash": spec.get("sign_hash", ""),
-            "status": spec.get("status", ""),
-            # 本轮决策包（轨道 / 形态 / issue 口径）来自 docs/board/config.json，看板顶部据此显示
-            "track": str((read_config(root) if root else {}).get("track") or ""),
-            "mode": str((read_config(root) if root else {}).get("mode") or ""),
-            "issue": str((read_config(root) if root else {}).get("issue") or ""),
-            "updated": updated,
-        },
+        "meta": meta,
         "current": current,
         "conflicts": conflicts,
         "rings": ring_list,
@@ -513,7 +555,7 @@ def validate_event(ev: dict) -> list[str]:
     errs: list[str] = []
     t = ev.get("type")
     by = ev.get("by")
-    if t not in ("ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog"):
+    if t not in ("ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog", "round"):
         return [f"未知事件类型：{t!r}"]
     if t == "gate" and by != "gate":
         errs.append("gate 事件只允许 by=gate（闸门脚本），agent 不得伪造")
@@ -555,13 +597,80 @@ def validate_event(ev: dict) -> list[str]:
             errs.append(f"block 的 state 必须是 {BLOCK_STATES}")
         if state == "resolved" and not ev.get("evidence"):
             errs.append("解除阻塞（state=resolved）必须带 evidence（依据路径）")
+    if t == "round":
+        if by not in ("lead", "user"):
+            errs.append("round 只允许 by ∈ (lead, user)")
+        if not str(ev.get("spec") or "").strip():
+            errs.append("round 事件必须带 spec（新轮锁定的契约路径）")
     return errs
 
 
 # ---------------------------------------------------------------- 子命令
 
+def merge_args_file(args, root: Path) -> str | None:
+    """C8（v5.5.0）：--args-file 的 JSON 单对象合并进 args；返回错误消息（None = 成功）。
+
+    动机（issue #47 实测翻车）：PowerShell 会把未加引号的中文引号/括号当语法元素，
+    参数被截断或游离，事件静默写不进 ledger。文件传参彻底绕开 shell 引号层。
+    JSON 键名与事件字段同名（pass 用 "pass"，options 用 "options"，reversible 布尔均可）；
+    与命令行冲突时以文件为准并打 WARN（by/at 的解析器默认值不参与冲突判定，避免噪声）。
+    """
+    p = Path(args.args_file)
+    if not p.is_absolute() and not p.is_file():
+        p = root / args.args_file
+    try:
+        data = json.loads(p.read_text(encoding="utf-8-sig"))
+    except OSError as exc:
+        return "--args-file 读不到：%s" % exc
+    except json.JSONDecodeError as exc:
+        return "--args-file 不是合法 JSON：%s" % exc
+    if not isinstance(data, dict):
+        return "--args-file 必须是 JSON 单对象"
+    if not str(data.get("type") or "").strip():
+        return "--args-file 缺 type 字段"
+    alias = {"options": "option", "pass": "pass_"}
+    merged: dict = {}
+    for key, val in data.items():
+        if key == "type":
+            continue
+        dest = alias.get(key, key)
+        if key == "reversible":
+            dest, val = "irreversible", not val
+        if key in ("clauses", "members") and isinstance(val, (list, tuple)):
+            val = ",".join(str(x) for x in val)
+        merged[dest] = val
+    conflicts = []
+    for key, val in merged.items():
+        if key in ("by", "at"):
+            continue
+        cur = getattr(args, key, None)
+        if cur not in (None, [], False) and str(cur) != str(val):
+            conflicts.append(key)
+    if args.type and args.type != str(data["type"]).strip():
+        conflicts.append("type")
+    if conflicts:
+        print("WARN：%s 以 --args-file 为准（与命令行参数不一致）" % "、".join(conflicts))
+    for dest, val in merged.items():
+        setattr(args, dest, val)
+    args.type = str(data["type"]).strip()
+    return None
+
+
 def cmd_emit(args) -> int:
     root = Path(args.root).resolve()
+    if getattr(args, "args_file", None):
+        err = merge_args_file(args, root)
+        if err:
+            print("emit 被拒绝：")
+            print("  - " + err)
+            return 1
+    if not args.type:
+        print("emit 被拒绝：")
+        print("  - 缺事件类型（位置参数或 --args-file 至少要给一个）")
+        return 1
+    if args.type == "ring" and args.id is None:
+        print("ring 事件必须给 --id")
+        return 1
     if args.at:
         # C1：写入口归一为北京时间；解析不了直接拒绝，不落盘
         at = to_beijing(args.at)
@@ -627,6 +736,12 @@ def cmd_emit(args) -> int:
             state=args.state or "open",
             evidence=args.evidence or [],
         )
+    elif args.type == "round":
+        sp = resolve_spec_arg(args.spec, root)
+        if sp is None:
+            print("emit 被拒绝：round 事件的 spec 不存在：%r" % (args.spec,))
+            return 1
+        ev.update(spec=_rel(sp, root), note=args.note or "")
 
     errs = validate_event(ev)
     if errs:
@@ -637,9 +752,52 @@ def cmd_emit(args) -> int:
 
     append_event(root, ev)
     print(f"已追加 {args.type} 事件 → {ledger_path(root)}")
+    # C8（v5.5.0）：写后回读——「没写进去/被截断」当场可见（issue #47 静默失败的根治）
+    try:
+        tail = [x for x in ledger_path(root).read_text(encoding="utf-8").splitlines() if x.strip()][-1]
+        last = json.loads(tail)
+        print("回读: at=%s type=%s id=%s" % (last.get("at"), last.get("type"),
+                                             last.get("id") or last.get("name") or "—"))
+    except Exception as exc:  # noqa: BLE001
+        print("回读失败（ledger 末行不可读）：%s" % exc)
+        return 1
     if getattr(args, "derive_after", False):
         return cmd_derive(args)
     return 0
+
+
+def cmd_new_round(args) -> int:
+    """C1（v5.5.0）：一条命令开新一轮 = 写 round 事件 + config 锁定新 spec + derive。
+
+    取代「手工连发 9 条 ring pending 模拟复位」的旧做法（issue #40）：
+    derive 见到 round 标记后自动把九环归 pending、进度归零，门禁追溯按轮界切分；
+    旧轮事件全部保留，时间线仍可查。
+    """
+    root = Path(args.root).resolve()
+    sp = resolve_spec_arg(args.spec, root)
+    if sp is None:
+        print("new-round 被拒绝：spec 不存在：%r" % (args.spec,))
+        return 1
+    if args.at:
+        at = to_beijing(args.at)
+        if at is None:
+            print("new-round 被拒绝：--at 不是合法 ISO 8601 时间：%r（例：2026-12-05T10:00:00+08:00）" % (args.at,))
+            return 1
+    else:
+        at = now_iso()
+    ev = {"at": at, "type": "round", "by": args.by, "spec": _rel(sp, root), "note": args.note or ""}
+    errs = validate_event(ev)
+    if errs:
+        print("new-round 被拒绝：")
+        for e in errs:
+            print("  - " + e)
+        return 1
+    append_event(root, ev)
+    round_starts = sum(1 for e in load_ledger(root) if e.get("type") == "round")
+    print(f"已记录 round 事件 → {ledger_path(root)}（开第 {round_starts + 1} 轮，spec={ev['spec']}）")
+    write_config(root, {"spec": ev["spec"], "pinned_at": at})
+    print(f"已锁定 spec：{ev['spec']}")
+    return cmd_derive(args)
 
 
 def cmd_derive(args) -> int:
@@ -743,7 +901,10 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--derive-after", action="store_true", help="追加后立即派生 board.json")
     e.add_argument("--project", default=None)
     e.add_argument("--spec", default=None)
-    e.add_argument("type", choices=["ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog"])
+    e.add_argument("type", nargs="?", default=None,
+                   choices=["ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog", "round"])
+    e.add_argument("--args-file", default=None,
+                   help="C8（v5.5.0）：JSON 单对象文件路径，承载全部事件字段；彻底绕开 shell 引号，冲突时以文件为准")
     e.add_argument("--by", default="lead", help="写入者：gate/lead/user/auditor/referee/security/tester")
     e.add_argument("--id", default=None, help="ring 用步号 1..9；decision/block/backlog 用 D-n / K-n / B-n")
     e.add_argument("--state", default=None,
@@ -798,6 +959,13 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--mode", default=None, help="本轮执行形态：0 单干 / 1 小改 / 2 中改 / 3 大改")
     c.add_argument("--issue", default=None, help="本轮 issue 口径：不记录 / 只记录 / 记录并跟进")
 
+    nr = sub.add_parser("new-round", help="开新一轮：round 事件 + 锁定新 spec + derive（C1，v5.5.0）")
+    add_common(nr)
+    nr.add_argument("--spec", required=True, help="新轮契约路径（必须存在；相对当前目录或项目根）")
+    nr.add_argument("--note", default=None, help="开轮备注（可空）")
+    nr.add_argument("--by", default="lead", choices=["lead", "user"])
+    nr.add_argument("--project", default=None)
+
     return ap
 
 
@@ -824,10 +992,9 @@ def main() -> int:
         args.at = None
 
     if args.cmd == "emit":
-        if args.type == "ring" and args.id is None:
-            print("ring 事件必须给 --id")
-            return 1
         return cmd_emit(args)
+    if args.cmd == "new-round":
+        return cmd_new_round(args)
     if args.cmd == "derive":
         return cmd_derive(args)
     if args.cmd == "status":

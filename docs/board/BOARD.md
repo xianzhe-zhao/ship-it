@@ -1,24 +1,24 @@
 # 看板 · Ship-it
 
-更新：2026-12-04T22:35:40+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-express-layer.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-05T14:32:21+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-hub-tooling.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：6m ｜ 下一步：交付完成
+Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：清理 + 记录
 
-进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 事件 130 条 ｜ 决策 23 条 ｜ 门禁 38 次
+进度：已完成 7/9 步（78%）· 当前第 8 步 发布正式系统 ｜ 事件 190 条 ｜ 决策 28 条 ｜ 门禁 61 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
 |---|---|---|---|---|---|
-| 1 | 需求澄清 | 完成 | check_spec draft | 28m | 需求定稿：五问+范围锁定+草稿复核（R1/R2 选择器追问） |
-| 2 | spec 契约 + 签约 | 完成 | check_spec spec | 9m | 用户回复「签约」；sign_hash=8497c1d5（C1-C10） |
-| 3 | 编码 + 自检 | 完成 | check_board self | 62m | C1-C10 实现：时间线正序/环事件详细/待办可关闭/全量折叠/进度语义/版本 5.4.2 |
-| 4 | 测试两支柱 | 完成 | tests.test_board | 20m | 看板 48 条 + 全量 173 条 0 失败；C1-C10 各有用例 |
-| 5 | 契约核销 | 完成 | check_spec verify | 8m | C1-C10 核销 10/10 |
-| 6 | 用户验收 | 完成 | check_spec accept | 3m | 用户验收 A1-A10 全勾，accept_commit=97023b8 |
-| 7 | 版本 + PR | 完成 | git push | 4m | 版本 5.4.2；推到 feature/board-ledger-antd-theme；不建 PR |
-| 8 | 发布正式系统 | 跳过 |  |  | 单系统形态：无测试/正式环境，Step 8 跳过 |
-| 9 | 清理 + 记录 | 完成 | check_board self | 6m | tmp 清零（保留原有 test-conn.txt 已 symlink 移除）；闸门三跑全绿 |
+| 1 | 需求澄清 | 完成 | check_spec draft | 45m | 澄清记录+决策树产出物+五问+范围锁定；R1 已答，R2 待答（B-26） |
+| 2 | spec 契约 + 签约 | 完成 | check_spec spec | 25m | 用户发「签约」，sign_hash=37d3285c，confirmed C1-C10 |
+| 3 | 编码 + 自检 | 完成 | check_board --strict-style | 80m | C1-C10 实现+用例全绿（213 条）；跨仓库 C3/C9 已执行（API 通道） |
+| 4 | 测试两支柱 | 完成 | tests.run_suite 215/0/0/4 + protect-evidence | 6m | 测试报告落盘（哈希窗口 13:39:48-13:40:17）；两支柱全绿 |
+| 5 | 契约核销 | 完成 | check_spec --stage verify | 40m | 核销 10/10；四闸门全绿；独立审查 CONCERNS 无 BLOCK，4 条跟进项入 B-29..B-32 |
+| 6 | 用户验收 | 完成 | check_spec --stage accept | 5m | 用户发「验收」，A1-A10 全勾，accept_commit=e01af31 |
+| 7 | 版本 + PR | 完成 | check_spec --stage accept | 3m | 版本 5.5.0 三处同步（e01af31）+ PR #50 已创建，等用户合并 |
+| 8 | 发布正式系统 | 进行中 |  |  | 单系统无正式环境，合并后由用户触发，Step 8 跳过 |
+| 9 | 清理 + 记录 | 未开始 |  |  | v5.5.0 新一轮复位：#40 修复前手工连发 pending（C1 落地后改用 new-round） |
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |
@@ -46,6 +46,11 @@ Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：6m �
 | D-021 | 6 | C1-C10 是否验收通过 | A1-A10 全勾，验收通过 | 我拍的板 | ship-it/docs/specs/2026-12-04-board-express-layer.md |
 | D-022 | 9 | 本轮 13 个 issue 是否回填证据并关闭 | 已回填并关闭（#26/#27/#28/#29/#30/#31/#32/#33/#34/#36/#37/#38/#39） | 我拍的板 | docs/reviews/2026-12-04-test-report-board-express.md |
 | D-023 | 7 | 分支通过全部门禁后以何种方式合入 main | 创建 PR 由用户点合并 | 我拍的板 | docs/reviews/2026-12-04-pr-merge-decision.md |
+| D-024 | 1 | 决策包三项 + 本轮范围 + 记忆库治理方式 | feature / 单干形态2 / 记录并跟进 / 全套 10 项 / 同步后解除跟踪（历史保留） | 我拍的板 | docs/reviews/2026-12-04-v550-r1-clarification.md |
+| D-025 | 2 | R2 四项技术方向：#44 SKILL 预算 / #25 hub 消费机制 / #40 复位形态 / #41 体积退化 | 拆分下沉 / 快照+锁（路径随现状） / new-round 命令+round 事件 / 阈值 300KB+截断嵌入 200 条 | 我拍的板 | docs/reviews/2026-12-04-v550-r1-clarification.md |
+| D-026 | 2 | v5.5.0 契约签约（C1-C10 全文已贴出核对） | 签约（2026-12-05 00:09:09，strip 后严格两字） | 我拍的板 | ship-it/docs/specs/2026-12-04-board-hub-tooling.md<br>docs/reviews/2026-12-04-v550-r1-clarification.md |
+| D-027 | 3 | 跨仓库写通道：git clone/push 连败后怎么走 | 改走 gh api Contents 通道（一轮重试后切换） | agent 自主 | docs/reviews/2026-12-05-v550-crossrepo-log.md |
+| D-028 | 6 | v5.5.0 验收（A1-A10） | 验收（2026-12-05 14:25:42，strip 后严格两字） | 我拍的板 | ship-it/docs/specs/2026-12-04-board-hub-tooling.md<br>docs/reviews/2026-12-05-test-report-v550.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -88,6 +93,29 @@ Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：6m �
 | check_text | verify | 9 | 0 | PASS | 2026-12-04T15:30:38+08:00 | docs/reviews/2026-12-04-g-ex-9-text.log |
 | check_docs | verify | 9 | 0 | PASS | 2026-12-04T15:30:38+08:00 | docs/reviews/2026-12-04-g-ex-9-docs.log |
 | check_board(self) | verify | 9 | 0 | PASS | 2026-12-04T15:30:43+08:00 | docs/reviews/2026-12-04-g-ex-9-board.log |
+| check_spec | draft | 1 | 0 | PASS | 2026-12-04T23:43:51+08:00 | docs/reviews/2026-12-04-v550-gate-draft.log |
+| check_board | r1 | 1 | 0 | PASS | 2026-12-04T23:43:52+08:00 | docs/reviews/2026-12-04-v550-gate-r1-board.log |
+| check_spec | draft | 2 | 0 | PASS | 2026-12-04T23:51:41+08:00 | docs/reviews/2026-12-04-v550-gate-draft-r2.log |
+| check_board | r2 | 2 | 0 | PASS | 2026-12-04T23:51:42+08:00 | docs/reviews/2026-12-04-v550-gate-r2-board.log |
+| check_spec | spec | 2 | 0 | PASS | 2026-12-05T00:14:15+08:00 | docs/reviews/2026-12-05-v550-gate-spec.log |
+| check_writes_before_sign | start | 3 | 0 | PASS | 2026-12-05T00:14:15+08:00 | docs/reviews/2026-12-05-v550-gate-start.log |
+| check_board | sign | 2 | 0 | PASS | 2026-12-05T00:14:16+08:00 | docs/reviews/2026-12-05-v550-gate-sign-board.log |
+| tests.run_suite | step3 | 3 | 2 | SKIP | 2026-12-05T13:37:26+08:00 | docs/reviews/2026-12-05-v550-gate-step3-suite.log |
+| check_text | step3 | 3 | 0 | PASS | 2026-12-05T13:37:26+08:00 | docs/reviews/2026-12-05-v550-gate-step3-text.log |
+| check_docs | step3 | 3 | 0 | PASS | 2026-12-05T13:37:26+08:00 | docs/reviews/2026-12-05-v550-gate-step3-docs.log |
+| check_board | step3 | 3 | 0 | PASS | 2026-12-05T13:37:26+08:00 | docs/reviews/2026-12-05-v550-gate-step3-board.log |
+| check_board | step3-final | 3 | 0 | PASS | 2026-12-05T13:37:27+08:00 | docs/reviews/2026-12-05-v550-gate-step3-board2.log |
+| tests.run_suite | step4 | 4 | 2 | SKIP | 2026-12-05T13:45:53+08:00 | docs/reviews/2026-12-05-v550-gate-step4-suite.log |
+| check_board(--protect-evidence) | step4 | 4 | 0 | PASS | 2026-12-05T13:45:53+08:00 | docs/reviews/2026-12-05-v550-gate-step4-evidence.log |
+| check_board | step4 | 4 | 0 | PASS | 2026-12-05T13:45:54+08:00 | docs/reviews/2026-12-05-v550-gate-step4-board.log |
+| check_spec | verify | 5 | 0 | PASS | 2026-12-05T14:20:46+08:00 | docs/reviews/2026-12-05-v550-gate-step5-verify.log |
+| check_docs | verify | 5 | 0 | PASS | 2026-12-05T14:20:47+08:00 | docs/reviews/2026-12-05-v550-gate-step5-docs.log |
+| check_text | verify | 5 | 0 | PASS | 2026-12-05T14:20:47+08:00 | docs/reviews/2026-12-05-v550-gate-step5-text.log |
+| check_board | verify | 5 | 0 | PASS | 2026-12-05T14:20:47+08:00 | docs/reviews/2026-12-05-v550-gate-step5-board.log |
+| check_board | step5-final | 5 | 0 | PASS | 2026-12-05T14:20:48+08:00 | docs/reviews/2026-12-05-v550-gate-step5-board2.log |
+| check_spec | accept | 6 | 0 | PASS | 2026-12-05T14:28:02+08:00 | docs/reviews/2026-12-05-v550-gate-step6-accept.log |
+| check_board | step6 | 6 | 0 | PASS | 2026-12-05T14:28:03+08:00 | docs/reviews/2026-12-05-v550-gate-step6-board.log |
+| check_board | step7 | 7 | 0 | PASS | 2026-12-05T14:32:21+08:00 | docs/reviews/2026-12-05-v550-gate-step7-board.log |
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）
@@ -114,5 +142,12 @@ Step 9 清理 + 记录 ｜ 门禁：check_board self（PASS）｜ 已用：6m �
 - [待办] B-23（P1）看板同一轮次复位机制缺失：本轮靠连发 7 条 ring pending 模拟，应内置「新一轮」语义
 - [待办] B-24（P2）版本号单一事实源：check_docs 的 EXPECTED_VERSION 硬编码 5.2.1 已漂移两版，应改为读 SKILL.md
 - [待办] B-25（P2）.dsh-project-memory 被 git 跟踪（main 上已有），是否 git rm --cached + 加 .gitignore
+- [待办] B-27（P3）spec §1 五问含「本轮看板以 new-round 自举开轮」措辞，实际本轮开于 C1 实现前（手工复位）；A1 验收以演示 ledger 为准，下一轮实盘用 new-round 自举，验收时请用户复核此差异
+- [待办] B-28（P2）check_title_scope 选「范围清单」行取首个命中，遇无编号叙述行会静默跳过标题校验（与 C6 已修复的选行逻辑同源）；Step 9 开 issue 跟进
+- [待办] B-29（P3）契约 P2 白名单未含 hub CHANGELOG.md 但 C9 后置要求写一行（实现从 C9），下轮统一措辞
+- [待办] B-30（P3）sync-hub --check 网络失败退出码口径：C10 限定 sync 模式，§3 蓝图措辞可被读成覆盖 --check，下轮显式区分
+- [待办] B-31（P3）看板/校验三处脆弱点：S10 文本 sha 依赖 LF/无 BOM、退化模式轮次分隔线编号偏移、退化后超 105% 只 WARN
+- [待办] B-32（P3）analysis 假设 2 盘点口径（8 处 vs 4+3+2+短语集，漏列 test_reviewer_judge_contract.py），下轮按文件列全断言清单
 - [阻塞] K-1 推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187（自 2026-12-04T13:33:02+08:00，第 1 轮）
 - [阻塞] K-2 版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升（自 2026-12-04T13:33:02+08:00，第 1 轮）
+- [已完成] B-26 R2 四项技术方向待用户拍板：Q0 #44 方向 / Q1 #25 机制 / Q2 #40 形态 / Q3 #41 退化

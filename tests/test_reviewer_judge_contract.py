@@ -204,8 +204,8 @@ class ReviewerJudgeContractTest(unittest.TestCase):
         form1 = next(line for line in self.team.splitlines() if line.startswith("| **1 小改**"))
         cells = [c.strip() for c in form1.strip().strip("|").split("|")]
         self.assertIn("裁判员", cells[2], f"形态 1 必派列缺裁判员：{cells}")
-        # Step 1 澄清员必须写「按需」
-        self.assertIn("**按需**派**需求分析师**", self.skill)
+        # Step 1 澄清员必须写「按需」（v5.5.0 C5：细则下沉 clarification.md，断言目标为合并文本）
+        self.assertIn("**按需**派**需求分析师**", self.skill + read("ship-it/references/clarification.md"))
 
     # C14 监察员主动巡视协议
     def test_c14_reviewer_patrol(self) -> None:

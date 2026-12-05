@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案分析 · v5.5.0 看板工具链与设计规范 hub（10 条 issue）</title>
+<style>
+  :root { --bg:#f5f5f5; --surface:#fff; --border:#f0f0f0; --text:#000000e0; --text-2:#000000a6;
+    --text-3:#00000073; --green:#52c41a; --gold:#faad14; --red:#ff4d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--text);
+    font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:980px; margin:0 auto; }
+  h1 { font-size:20px; font-weight:600; margin:0 0 4px; }
+  h2 { font-size:16px; font-weight:600; margin:30px 0 12px; }
+  .sub { color:var(--text-3); margin-bottom:20px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px 20px; margin-bottom:12px; }
+  .q { font-weight:600; margin-bottom:8px; }
+  .rec { border-left:3px solid var(--green); padding-left:12px; margin:8px 0 0; }
+  .why { color:var(--text-2); }
+  .tag { display:inline-block; padding:0 8px; border-radius:6px; font-size:12px; line-height:20px; margin-right:6px; }
+  .t-rec { background:#f6ffed; color:var(--green); border:1px solid #b7eb8f; }
+  .t-no { background:#fff2f0; color:var(--red); border:1px solid #ffccc7; }
+  .t-mid { background:#fffbe6; color:#ad6800; border:1px solid #ffe58b; }
+  table { width:100%; border-collapse:collapse; background:var(--surface); }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { background:#fafafa; font-weight:600; color:var(--text-2); }
+  code { background:#f5f5f5; border-radius:4px; padding:1px 6px; font-size:13px; }
+  ul { margin:8px 0; padding-left:20px; }
+  .tree { font-family:ui-monospace,Consolas,monospace; font-size:13px; white-space:pre; background:var(--surface);
+    border:1px solid var(--border); border-radius:8px; padding:16px 20px; }
+  .foot { color:var(--text-3); font-size:12px; margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>方案分析 · v5.5.0 看板工具链与设计规范 hub（#25 / #40 / #41 / #42 / #43 / #44 / #45 / #46 / #47 / #48）</h1>
+  <div class="sub">2026-12-04 ｜ 轨道：新增功能（feature）｜ 形态：单干 · 2 中改 ｜ issue：记录并跟进 ｜ 目标版本：5.5.0（minor）｜ 产出物：决策树 + 选项 + 推荐 + 理由</div>
+
+  <h2>需求清单（10 条，一条不漏）</h2>
+  <table>
+    <tr><th>Issue</th><th>要解决什么</th><th>落到的条款</th></tr>
+    <tr><td>#40</td><td>看板开新一轮只能手工连发 ring pending（上轮 7+2 条复位噪声）；要一键 new-round 复位</td><td>C1</td></tr>
+    <tr><td>#41</td><td>时间线全量后 BOARD.html 体积线性涨、无阈值未实测；要实测 + 阈值 + 退化 + 用例守住</td><td>C2</td></tr>
+    <tr><td>#42</td><td><code>.dsh-project-memory/</code> 被 git 跟踪，与 Step 9 垃圾零容忍冲突；要解除跟踪 + gitignore + runbook</td><td>C3</td></tr>
+    <tr><td>#48</td><td>记忆记录先归档再删：同步 4 文件到 knowledge-base 后从版本库解除跟踪（用户已选「同步后解除跟踪」）</td><td>C3</td></tr>
+    <tr><td>#43</td><td>版本号单一事实源收尾：动态读已在 v5.2.1 落地，但 check_docs 第 52 行仍留冗余常量；删常量 + 测试钉住</td><td>C4</td></tr>
+    <tr><td>#44</td><td>SKILL.md 398/400 行只剩 2 行余量，本轮还要加字；拆分下沉或提上限（issue 明示需用户定）</td><td>C5</td></tr>
+    <tr><td>#45</td><td>方案分析产出物的 issue 清单与契约 §1 范围清单没有一致性校验；draft 阶段要机器比对</td><td>C6</td></tr>
+    <tr><td>#46</td><td>闸门日志既是证据又像垃圾，Step 9 清理误删过；要事前「证据受保护」清单 + 流程文案</td><td>C7</td></tr>
+    <tr><td>#47</td><td>emit 参数含中文引号/括号被 PowerShell 吃掉、静默失败；要 --args-file + 写后回读</td><td>C8</td></tr>
+    <tr><td>#25</td><td>设计规范 hub 迁移（H0 搬资产 / H1 dist+manifest / H2 ship-it 快照+锁；H3 公开发布不在本轮）；仓库访问阻塞已解除</td><td>C9、C10</td></tr>
+  </table>
+
+  <h2>决策树</h2>
+  <div class="tree">v5.5.0 看板工具链与 hub 迁移怎么改
+├─ Q0 #44 SKILL.md 行数预算（需用户定）
+│   ├─ 选项 A 拆分下沉：Step 1/2 细则移 references/clarification.md，SKILL 留钩子   ← 推荐
+│   ├─ 选项 B 提上限 400→450：同步 check_text/test_text_quality 两处常量
+│   └─ 选项 C 双管齐下：先拆分再提上限到 420 做缓冲
+├─ Q1 #25 ship-it 怎么消费 hub
+│   ├─ 选项 A hub 出 dist+manifest，ship-it 侧同步脚本 + hub.json 快照锁（路径随现状）← 推荐
+│   ├─ 选项 B 注册进 hub 的 sync-design.py（hub 脚本直写 ship-it 本地路径）
+│   └─ 选项 C 直读 hub 不落副本（hub 指南口径，但 ship-it 离线不可用）
+├─ Q2 #40 复位语义做成什么形态
+│   ├─ 选项 A ledger.py new-round 写 round 事件，derive 见标记归零九环        ← 推荐
+│   └─ 选项 B ring 事件加 --reset 标记，pending 回归纯状态
+├─ Q3 #41 超阈值怎么退化
+│   ├─ 选项 A 阈值 300KB：超限只嵌入/渲染最近 200 条 + 提示看 board.json      ← 推荐
+│   └─ 选项 B 分片 board-n.json 按需加载（file:// 双击打开时 fetch 被浏览器拦，风险高）
+├─ Q4 #45 产出物扫描口径
+│   ├─ 选项 A 剥离 style/script 后全文提取 issue 编号，与 §1 范围清单比对      ← 推荐
+│   └─ 选项 B 只解析「需求清单」表格区块（产出物格式强耦合，表格改名即失效）
+├─ Q5 #46 证据保护形态
+│   ├─ 选项 A check_board --protect-evidence 输出被引用清单 + Step 9 文案      ← 推荐
+│   └─ 选项 B pre-commit hook 拦截删除（hook 不入库、跨机器不生效，保护不完整）
+├─ Q6 #47 emit 加固
+│   ├─ 选项 A --args-file JSON 传参 + 写后回读打印 at/type/id                 ← 推荐
+│   └─ 选项 B 只写文档约定引号纪律（治标：shell 行为不可控，仍会静默失败）
+├─ Q7 #43 收尾方式
+│   ├─ 选项 A 删冗余常量改 fail-closed 哨兵 + 新增「源码无版本字面量」用例     ← 推荐
+│   └─ 选项 B 保留常量当 fallback（继续漂移，违背单一事实源）
+├─ Q8 #42/#48 归档路径
+│   ├─ 选项 A knowledge-base 40-Archive/ship-it/dsh-project-memory/2026-12-04/ ← 推荐
+│   └─ 选项 B 放 60-DSH（该目录由 kb-sync 插件独占、明示勿手工编辑，不可用）
+└─ Q9 实施顺序
+    ├─ 选项 A 先 #44 释放行数预算 → 船内工具项 → 跨仓库项收尾（外部风险隔离在后）← 推荐
+    └─ 选项 B 按 issue 编号顺序做（#44 靠后会被行数上限卡死）</div>
+
+  <h2>逐项分析</h2>
+
+  <div class="card">
+    <div class="q">Q0 · #44 SKILL.md 行数预算（P1，issue 明示需用户定）</div>
+    <div><span class="tag t-rec">推荐 A 拆分下沉</span><span class="tag t-mid">B 提上限=踢罐</span></div>
+    <div class="rec"><b>拆分下沉</b>：Step 1/2 的澄清与签约细则（五问门槛、追问纪律、签约与 spec-first 细节、暂停重签约、契约作废四步、小需求快速通道）移入 <code>references/clarification.md</code>，SKILL.md 各留 2–4 行钩子；预计释放 40–60 行。</div>
+    <ul>
+      <li><b>理由 1</b>：v5.4.0 已经提过一次上限（380→400），再提只是把撞墙推迟一轮；拆分与 issue 23「skill 集合化」方向一致，一次投入长期受益。</li>
+      <li><b>理由 2</b>：已盘点 8 处测试直接断言 SKILL.md 内容（文件卡片 / 五问三词 / 提醒时机 / 选择器 / 契约作废 / 先分析后契约 / 启动即派角色 / 测试服务器分支策略），拆分时同步把断言目标改为「SKILL.md + references 合并文本」，机械可完成；语义零丢失用「下沉段落逐条可在 references grep 到」的用例钉住。</li>
+      <li><b>风险</b>：SKILL.md 34KB 属大文件整体重排，走 guard_large_write prepare/check 流程，失败即 restore。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q1 · #25 ship-it 消费 hub 的机制</div>
+    <div><span class="tag t-rec">推荐 A 快照+锁</span><span class="tag t-no">否决 C 直读</span></div>
+    <div class="rec"><b>快照+锁</b>：hub 侧 H1 新增 <code>dist/board.css</code>（与 ship-it 现行 board.css v1 同源）+ <code>dist/manifest.json</code>（file/sha256/ref/built_at）；ship-it 侧新增 <code>board/hub.json</code>（repo/ref/path/css_sha256/synced_at）与 <code>sync-hub.mjs</code>（拉取+校验+写副本，--check 只校验）；<code>check_board --strict-style</code> 校验 hub.json 指纹 == 本地 board.css sha256，且与 design.lock.json 并存不冲突。路径随现状（board.css 不搬家），偏离 issue 原案的 <code>board/style/</code> 子目录——搬目录要连改 check_style/gen-board/design.lock 三处引用，收益为零。</div>
+    <ul>
+      <li><b>理由 1</b>：ship-it 是离线可用的 skill 仓库，运行时不能依赖网络直读 hub（否决 C）；hub 的 design-sync-guide「直读不落副本」纪律适用于有网络的项目，skill 分发场景必须落副本+锁指纹。</li>
+      <li><b>理由 2</b>：hub 现有 sync-design.py 面向 CLAUDE.md/DESIGN.md 文档同步且要求兄弟目录布局（否决 B）；CSS 资产同步是新资产类，manifest+sha256 是 hub H1 本来要建的能力，ship-it 做第一个消费者正好验证它。</li>
+      <li><b>边界</b>：H3（GitHub Pages 公开发布）改变 hub 仓库可见性，不在本轮，留用户单独拍板。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q2 · #40 复位语义（C1）</div>
+    <div><span class="tag t-rec">推荐 A new-round 命令</span></div>
+    <div class="rec"><b>round 事件 + new-round 命令</b>：事件类型新增第 10 类 <code>round</code>（at/type/by/spec/note）；<code>ledger.py new-round --spec &lt;path&gt;</code> 一条命令 = 校验 spec 存在 → 写 round 事件 → 自动 config 锁定新 spec → derive。derive 以「最后一个 round 标记」为界：环状态/门禁追溯只认界内事件，界外事件仅供时间线与统计展示；九环归 pending 并清空 gate/elapsed/note（复用 D4 修复的清空逻辑）。</div>
+    <ul>
+      <li><b>理由 1</b>：与 issue 验收口径一字不差——「同一 ledger 上跑两次 new-round，看板进度分别归零且旧轮事件仍可查」；选项 B（ring --reset）仍要连发 9 条，没消除灌水。</li>
+      <li><b>理由 2</b>：round 标记同时修复「完成有据」的隐患：旧轮 gate 不会被新一轮的环误引用（按轮界匹配）。</li>
+      <li><b>兼容</b>：无 round 事件的旧 ledger 行为完全不变（整本 ledger 视为第 1 轮），用现有 130 条 ledger 幂等重算 + 48 条既有用例钉住回归。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q3 · #41 体积阈值与退化（C2）</div>
+    <div><span class="tag t-rec">推荐 A 阈值 300KB + 截断嵌入</span></div>
+    <div class="rec"><b>实测先行</b>：合成 200/500/1000 条事件的 ledger，实测 BOARD.html 字节数与结构（数据记入 <code>board/README.md</code>，现状 130 条 ≈ 96KB 作为基线行）。<b>退化</b>：生成产物 &gt; 300KB 时只嵌入并渲染最近 200 条，页脚提示「更早 N 条未嵌入，全量见 docs/board/board.json」；阈值与截断数是 gen-board.mjs 顶部具名常量。用例：构造超阈值 ledger 断言产物 ≤ 阈值 + 提示文案存在；未超阈值断言全量嵌入。</div>
+    <ul>
+      <li><b>理由 1</b>：BOARD.html 内嵌「全量 JSON + 全量时间线 HTML」双份数据，体积 ≈ 事件数 × 双份；截断嵌入把增长封顶，board.json 仍是全量真源（不丢数据）。</li>
+      <li><b>理由 2</b>：分片 board-n.json 需要 file:// 下 fetch 本地文件，主流浏览器默认拦截，双击即看的体验会被破坏（否决 B）。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q4 · #45 产出物一致性校验（C6）</div>
+    <div><span class="tag t-rec">推荐 A 剥离样式后全文比对</span></div>
+    <div class="rec"><b>校验</b>：check_spec draft 阶段（C9[A5-C] 已定位产出物文件后）追加：读产出物 → 剥离 <code>&lt;style&gt;/&lt;script&gt;</code> 区块 → 提取全部 <code>#数字</code> 集合 → 与 §1 范围清单行集合比对，缺/多都判红并列出编号。沿用 check_title_scope 的比对与报错文风。配套写作纪律（P3）：产出物与新增文档引用范围外 issue 一律写「issue 23」不带井号，本产出物自身即按此纪律书写并通过新校验（自举验证）。</div>
+    <ul>
+      <li><b>理由 1</b>：不剥样式会误报——CSS 十六进制色值（如深色系色值）会被 <code>#数字</code> 正则命中；剥离后全文扫描比只解析表格更稳（表格标题改名不失效，否决 B）。</li>
+      <li><b>理由 2</b>：真实翻车（上上轮产出物写 4 条、契约 9 条）就是全文口径能拦住的；负向用例（人为增/删一个编号）必须实测判红。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q5 · #46 证据事前保护（C7）</div>
+    <div><span class="tag t-rec">推荐 A --protect-evidence 清单</span></div>
+    <div class="rec"><b>事前清单</b>：<code>check_board.py --protect-evidence</code> 遍历 ledger 全部被引用路径（gate.log、decision.evidence、review.report、test.report、backlog/block.evidence），逐行输出存在的与缺失的（缺失标 MISSING 且退出码 1——顺手把事后校验前移）；<code>--json</code> 输出数组供脚本消费。SKILL.md Step 9 清理清单加一行「docs/reviews/ 下被 ledger 引用的日志是证据，不得删；先跑 --protect-evidence 对照」。</div>
+    <ul>
+      <li><b>理由 1</b>：上轮真实翻车是「清理时把证据当垃圾删了，check_board 事后才红」；事前给清理动作一份白名单，把冲突消解在删除之前。</li>
+      <li><b>理由 2</b>：pre-commit hook 不入库、跨机器不生效（上轮 gate-spec-draft.log 编码事故就是本机行为差异），保护不完整（否决 B）。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q6 · #47 emit 防 shell 吃参（C8）</div>
+    <div><span class="tag t-rec">推荐 A --args-file + 回读</span></div>
+    <div class="rec"><b>双保险</b>：① <code>emit --args-file &lt;json&gt;</code>：JSON 单对象承载全部事件字段（与现行 emit 参数一一映射），读文件构造事件，走同一 validate_event，彻底绕开 shell 引号；与位置参数混用时 args-file 优先、冲突字段报错。② emit 成功后自回读 ledger 末行并打印 <code>at/type/id</code>，让「没写进去」当场可见。③ board/README.md 已知限制补一条：PowerShell 下含中文引号/括号的参数一律 --args-file 或单引号包裹。</div>
+    <ul>
+      <li><b>理由 1</b>：上轮两次静默失败（括号被当子表达式、中文引号截断参数）都是 shell 层行为，Python 侧引号纪律治不了根；文件传参把不可控面清零。</li>
+      <li><b>理由 2</b>：负向用例可测：JSON 里塞中文引号+全角括号+反引号，落盘逐字节无损；坏 JSON 报错退出码 1 且不写 ledger。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q7 · #43 单一事实源收尾（C4）</div>
+    <div><span class="tag t-rec">推荐 A 删常量+钉用例</span></div>
+    <div class="rec"><b>现状核实（修正 issue 前提）</b>：动态读 SKILL.md frontmatter + fail-closed 已在 v5.2.1 可靠性契约 C2 落地（check_docs.py 第 1168–1200 行，tests/test_v5_2_1_reliability.py 已有 3 条用例），上轮只是把过期常量 5.2.1 手改成 5.4.2。<b>剩余收尾</b>：第 52 行常量改为 None 哨兵（动态赋值前任何使用即 fail closed），删掉误导；全仓审计确认无其他版本字面量（已扫：仅 check_docs.py 一处，check_spec.py 命中的是 docstring 示例）；新增用例断言 check_docs.py 源码不含 <code>EXPECTED_VERSION = "数字"</code> 模式，防复发。</div>
+    <ul>
+      <li><b>理由</b>：留着常量就留着「改版本忘改它」的心智负担与漂移面；哨兵化让遗漏在第一次运行就爆炸，而不是静默用旧值。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q8 · #42+#48 记忆库治理（C3，用户已选「同步后解除跟踪」）</div>
+    <div><span class="tag t-rec">推荐 A 40-Archive 路径</span><span class="tag t-no">否决 B 60-DSH</span></div>
+    <div class="rec"><b>执行</b>：① 4 个文件拷入 knowledge-base <code>40-Archive/ship-it/dsh-project-memory/2026-12-04/</code>（附 README 说明来源与最后修改时间），提交推送；② ship-it 侧 <code>git rm -r --cached .dsh-project-memory</code> + 根 .gitignore 加 <code>.dsh-project-memory/</code> + docs/deploy-runbook.md 注明「DSH 运行时记忆库，不入库」；③ 本地磁盘文件保留（DSH 运行时继续用，git status 从此干净）；④ 不做 filter-repo 历史清除（用户已在 R1 确认推荐项：历史保留）。</div>
+    <ul>
+      <li><b>理由 1</b>：knowledge-base 的 60-DSH 目录由 kb-sync 插件独占写入、README 明示勿手工编辑（否决 B）；40-Archive 是人工归档区，符合 PARA 语义。</li>
+      <li><b>理由 2</b>：拷前对 4 个文件做一次凭据模式扫描（token/key/password），审计日志入第二仓库前过一道卫生检查。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="q">Q9 · 实施顺序（P1 流程规则）</div>
+    <div><span class="tag t-rec">推荐 A 行数预算先行</span></div>
+    <div class="rec"><b>顺序</b>：第一批 C5（#44 拆分，释放 SKILL.md 行数）→ 第二批 船内工具项 C1/C2/C7/C8/C4/C6（#40/#41/#46/#47/#43/#45，全部有既有用例基线）→ 第三批 SKILL.md 文案增量（#46 的 Step 9 一行、new-round 用法一行、#45 写作纪律——依赖第一批腾出的预算）→ 第四批 跨仓库项 C3/C9/C10（#42+#48 治理、#25 hub H0-H2，外部依赖风险隔离在最后，且 P4 降级预案只影响这批）。</div>
+    <ul>
+      <li><b>理由</b>：SKILL.md 只剩 2 行余量，任何先加字的条目都会撞 400 上限把 check_text 打红；跨仓库项受网络/凭据影响，放最后不阻塞船内交付。</li>
+    </ul>
+  </div>
+
+  <h2>最危险的三个假设（互审必查）</h2>
+  <div class="card">
+    <ul>
+      <li><b>假设 1：living-styleguide 推送凭据可用</b>——目前只验证了「可读」（gh api 拉树成功），view 权限不等于 push 权限。<b>验证方式</b>：H0 动工前先 <code>git push --dry-run</code> 到一个临时分支再删除；失败即触发 P4 降级（hub 侧产物在本地准备齐、推送延后并记看板 block）。</li>
+      <li><b>假设 2：SKILL.md 拆分不丢语义、测试跟得动</b>——8 处内容断言已盘点到文件与行号（test_board 4 处、test_v5_2_1_reliability 3 处、test_process_gates 2 处、test_text_quality 短语集），但可能还有间接引用（check_text 禁词/边界语扫描范围）。<b>验证方式</b>：拆分前先全仓 grep「SKILL」拿到完整耦合清单入 spec 影响面；拆分红一条修一条，guard_large_write 全程护写。</li>
+      <li><b>假设 3：round 事件向后兼容</b>——derive 按轮界切分后，旧 ledger（无 round 事件）与既有 48 条用例、本仓 130 条 ledger 的幂等重算必须逐一不变。<b>验证方式</b>：改 derive 前先存当前 board.json 指纹；改后重算 diff 必须为空；两轮 new-round 场景新增用例（第二轮 done 环不得引用第一轮的 gate）。</li>
+    </ul>
+  </div>
+
+  <div class="foot">产出物：方案分析（Step 1 → Step 2 前置，C9[A5-P]）｜ 分支 feature/v5.5.0-board-hub-tooling ｜ 生成 2026-12-04 ｜ 依据：10 条 issue 原文、代码核查（check_docs 1168–1200 行、check_spec 811–891 行、ledger.py derive 306–434 行、gen-board.mjs 嵌入逻辑、测试断言盘点）、两外部仓库实测（living-styleguide 树与同步指南、knowledge-base 目录惯例）。</div>
+</div>
+</body>
+</html>

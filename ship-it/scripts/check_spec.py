@@ -855,6 +855,55 @@ def check_analysis_artifact(text, sections, stage, root, errors, warnings):
         errors.append("C9[A5-C]：方案分析产出物 %s 缺决策树结构标记（须含 ≥2 个：选项/推荐/决策树/理由，实际 %s）" % (found_path, "、".join(hits) if hits else "无"))
 
 
+def check_analysis_scope(text, sections, stage, root, errors, warnings):
+    """C6（v5.5.0 / issue #45）：方案分析产出物的 issue 编号集合必须与 §1 范围清单一致。
+
+    真实翻车（上轮）：产出物只写 4 条、契约正文 9 条，只看产出物评审的人漏掉 5 条。
+    口径：剥离 <style>/<script> 区块后全文提取 #数字（避免 CSS 十六进制色值误命中）；
+    缺/多都判红。写作纪律（契约 P3）：产出物正文引用范围外 issue 写「issue NN」不带井号。
+    """
+    if stage != "draft":
+        return
+    candidate_paths = []
+    for sec_num in (1, 2):
+        if sec_num not in sections:
+            continue
+        body = sections[sec_num][1]
+        for m in re.finditer(r'(docs/reviews/[^\s`"\']+\.(?:html|htm))', body):
+            candidate_paths.append(m.group(1))
+    if not candidate_paths:
+        return  # 缺产出物路径由 C9[A5-C] 报错，这里不重复
+    scope_line = ""
+    body1 = sections.get(1, ("", ""))[1]
+    for line in body1.splitlines():
+        # 要同时含「范围清单」和 #编号：避免选中提及"范围清单"字样但没有编号的叙述行（真实踩坑）
+        if "范围清单" in line and re.search(r"#\d+", line):
+            scope_line = line
+            break
+    scope_ids = set(re.findall(r"#(\d+)", scope_line))
+    if not scope_ids:
+        return  # 无范围清单时退回 check_title_scope 的标题校验
+    for rel in dict.fromkeys(candidate_paths):
+        real = os.path.join(root, rel.replace("/", os.sep))
+        if not os.path.isfile(real):
+            continue  # 文件不存在由 C9[A5-C] 报错
+        try:
+            with open(real, "r", encoding="utf-8", errors="replace") as fh:
+                artifact_text = fh.read()
+        except OSError:
+            continue
+        cleaned = re.sub(r"<(style|script)\b[^>]*>.*?</\1>", " ", artifact_text, flags=re.S | re.I)
+        art_ids = set(re.findall(r"#(\d+)", cleaned))
+        missing = sorted(scope_ids - art_ids, key=int)
+        extra = sorted(art_ids - scope_ids, key=int)
+        if missing:
+            errors.append("C6：方案分析产出物 %s 缺范围清单里的 issue 编号 %s（产出物需求清单必须一条不漏）"
+                          % (rel, "、".join("#" + x for x in missing)))
+        if extra:
+            errors.append("C6：方案分析产出物 %s 多出范围外的 issue 编号 %s（改写「issue NN」不带井号，或补进 §1 范围清单）"
+                          % (rel, "、".join("#" + x for x in extra)))
+
+
 def check_title_scope(text, sections, stage, errors):
     """C10：H1 标题里的 issue 编号必须与 §1「范围清单」行完全一致。
 
@@ -1785,6 +1834,8 @@ def main(argv=None):
         check_new_specific(normalized, sections, clauses, args.stage, root, errors, warnings)
         # C9[A5-C]：draft 阶段校验方案分析产出物（先分析后契约）
         check_analysis_artifact(normalized, sections, args.stage, root, errors, warnings)
+        # C6（v5.5.0）：产出物的 issue 编号集合必须与 §1 范围清单一致（缺/多都判红）
+        check_analysis_scope(normalized, sections, args.stage, root, errors, warnings)
         # C10：标题里的 issue 编号必须与 §1 范围清单一致（防标题漏 issue）
         check_title_scope(normalized, sections, args.stage, errors)
         # C6（本轮新增）：spec_version >= 3 的 spec 必须在 §1 写「决策包」（轨道 / 形态 / issue 记录）

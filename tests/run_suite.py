@@ -35,6 +35,7 @@ SUITES = [
     "tests.test_a19_accept_hash",
     "tests.test_v5_2_1_reliability",
     "tests.test_board",
+    "tests.test_v5_5_0_tooling",
 ]
 DEFAULT_MAX_SECONDS = 300
 DEFAULT_OUT = "tmp/test-run.json"

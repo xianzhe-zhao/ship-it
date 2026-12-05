@@ -656,5 +656,372 @@ class GenBoardNoSpecTest(BoardCase):
         self.assertNotIn("undefined", html)
 
 
+def write_extra_spec(root, name, status="draft"):
+    """C1（v5.5.0）测试辅助：在 fixture 项目里再放一份 spec，返回相对路径。"""
+    p = root / "docs" / "specs" / name
+    p.write_text("---\nname: %s\nstatus: %s\nrevision: 1\n---\n\n# %s\n" % (name, status, name),
+                 encoding="utf-8")
+    return "docs/specs/" + name
+
+
+def do_new_round(root, spec_rel, note=None):
+    cmd = [LEDGER, "new-round", "--spec", spec_rel, "--root", str(root)]
+    if note:
+        cmd += ["--note", note]
+    return run(cmd, root)
+
+
+class NewRoundTest(BoardCase):
+    """v5.5.0 C1：new-round 一键开新一轮（issue #40）。
+
+    验收口径（issue 原句）：同一 ledger 上跑两次 new-round，看板进度分别归零且旧轮事件仍可查。
+    """
+
+    spec_status = "signed"
+
+    def test_c1_new_round_resets_progress(self) -> None:
+        self.happy_path()
+        self.assertEqual(self.board_json()["current"]["step"], 3, "前置：第 1 轮走到 Step 3")
+        spec2 = write_extra_spec(self.root, "2026-12-05-u.md")
+        r = do_new_round(self.root, spec2)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        board = self.board_json()
+        self.assertEqual(board["meta"]["rounds"], 2, "C1：meta.rounds 应递增")
+        self.assertEqual(board["current"]["step"], 1, "C1：进度归零")
+        self.assertTrue(all(x["state"] == "pending" for x in board["rings"]), "C1：九环全归 pending")
+        self.assertTrue(all(not x["gate"] and not x["elapsed"] and not x["note"] for x in board["rings"]),
+                        "C1：复位要清空 gate/elapsed/note")
+        self.assertEqual(board["meta"]["spec"], spec2, "C1：new-round 应锁定新契约")
+        self.assertEqual(board["meta"]["status"], "draft")
+        self.assertEqual(len(board["gates"]), 2, "C1：旧轮门禁全量保留")
+        self.assertEqual(len(board["recent"]), len(self.ledger_lines()), "C1：时间线保留全量事件")
+        self.assertEqual(self.check().returncode, 0, "C1：复位后看板应全绿（draft ↔ Step 1）")
+
+    def test_c1_two_rounds_each_reset(self) -> None:
+        self.happy_path()
+        self.assertEqual(do_new_round(self.root, write_extra_spec(self.root, "2026-12-05-u.md")).returncode, 0)
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.assertEqual(self.ring(1).returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+        self.assertEqual(self.board_json()["current"]["step"], 2, "前置：第 2 轮走到 Step 2")
+        self.assertEqual(do_new_round(self.root, write_extra_spec(self.root, "2026-12-06-v.md")).returncode, 0)
+        board = self.board_json()
+        self.assertEqual(board["meta"]["rounds"], 3, "C1：两轮 new-round 后 rounds=3")
+        self.assertEqual(board["current"]["step"], 1, "C1：第 3 轮进度独立归零")
+        self.assertTrue(all(x["state"] == "pending" for x in board["rings"]))
+        kinds = [e.get("type") for e in board["recent"]]
+        self.assertEqual(kinds.count("round"), 2, "C1：两次开轮标记都可查")
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_c1_gate_trace_only_within_round(self) -> None:
+        self.happy_path()
+        self.assertEqual(do_new_round(self.root, write_extra_spec(self.root, "2026-12-05-u.md")).returncode, 0)
+        self.assertEqual(self.ring(1).returncode, 0)   # 新一轮直接标 done，没有本轮门禁
+        self.assertEqual(self.derive().returncode, 0)
+        r = self.check()
+        self.assertEqual(r.returncode, 1, "C1：新一轮的环 done 不得借用上一轮的门禁")
+        self.assertIn("环 1", r.stdout)
+
+    def test_c1_new_round_missing_spec_rejected(self) -> None:
+        before = len(self.ledger_lines())
+        r = do_new_round(self.root, "docs/specs/nope.md")
+        self.assertEqual(r.returncode, 1, "C1：spec 不存在必须拒绝")
+        self.assertIn("不存在", r.stdout)
+        self.assertEqual(len(self.ledger_lines()), before, "C1：拒绝时不得写任何文件")
+
+    def test_c1_emit_round_validation(self) -> None:
+        r = self.emit("round", "--by", "lead")
+        self.assertEqual(r.returncode, 1, "C1：round 事件必须带 spec")
+        r2 = self.emit("round", "--by", "lead", "--spec", "docs/specs/2026-12-04-t.md")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        last = self.ledger_lines()[-1]
+        self.assertEqual(last["type"], "round")
+        self.assertEqual(last["spec"], "docs/specs/2026-12-04-t.md", "C1：spec 应存相对路径")
+        r3 = self.emit("round", "--by", "gate", "--spec", "docs/specs/2026-12-04-t.md")
+        self.assertEqual(r3.returncode, 1, "C1：round 只允许 lead/user 写")
+
+    def test_c1_legacy_ledger_unchanged(self) -> None:
+        self.happy_path()   # 无 round 事件的旧 ledger
+        board = self.board_json()
+        self.assertNotIn("rounds", board["meta"],
+                         "C1：旧 ledger 不得多出 rounds 字段（derive 输出保持逐字节兼容）")
+        raw1 = (self.root / "docs" / "board" / "board.json").read_bytes()
+        self.assertEqual(self.derive().returncode, 0)
+        raw2 = (self.root / "docs" / "board" / "board.json").read_bytes()
+        self.assertEqual(raw1, raw2, "C1：derive 幂等且逐字节不变")
+
+
+@unittest.skipUnless(NODE, "需要 node 才能生成看板")
+class NewRoundRenderTest(BoardCase):
+    """v5.5.0 C1 渲染侧：时间线轮次分隔线 + 进度行轮次徽标。"""
+
+    spec_status = "signed"
+
+    def test_c1_round_divider_in_html_and_md(self) -> None:
+        self.happy_path()
+        self.assertEqual(do_new_round(self.root, write_extra_spec(self.root, "2026-12-05-u.md")).returncode, 0)
+        r = subprocess.run([NODE, str(GEN)], cwd=str(self.root), text=True, encoding="utf-8",
+                           errors="replace", capture_output=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        html = (self.root / "docs" / "board" / "BOARD.html").read_text(encoding="utf-8")
+        md = (self.root / "docs" / "board" / "BOARD.md").read_text(encoding="utf-8")
+        self.assertIn("第 2 轮", html, "C1：时间线应有轮次分隔线")
+        self.assertIn("2026-12-05-u", html, "C1：分隔线应带新契约短名")
+        self.assertIn("第 2 轮", md, "C1：BOARD.md 进度行应带轮次")
+        self.assertNotIn("undefined", html, "占位符没替换")
+
+
+class ProtectEvidenceTest(BoardCase):
+    """v5.5.0 C7：--protect-evidence 事前证据白名单（issue #46：清理误删闸门日志）。"""
+
+    def test_c7_lists_referenced_evidence(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.emit("decision", "--id", "D-001", "--step", "1", "--question", "q", "--chosen", "A",
+                  "--by", "user", "--evidence", "docs/reviews/gate.log")
+        self.emit("review", "--by", "referee", "--role", "referee", "--stage", "J3",
+                  "--verdict", "PASS", "--report", "docs/reviews/gate.log")
+        r = self.check("--protect-evidence")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("docs/reviews/gate.log", r.stdout)
+        self.assertIn("OK", r.stdout)
+        self.assertEqual(r.stdout.count("docs/reviews/gate.log"), 1, "C7：同一文件应去重只列一次")
+
+    def test_c7_missing_evidence_is_red(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        (self.root / "docs" / "reviews" / "gate.log").unlink()   # 模拟 Step 9 误删
+        r = self.check("--protect-evidence")
+        self.assertEqual(r.returncode, 1, "C7：被引用证据缺失必须退出码 1")
+        self.assertIn("MISSING", r.stdout)
+        self.assertIn("docs/reviews/gate.log", r.stdout)
+
+    def test_c7_json_output(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        r = self.check("--protect-evidence", "--json")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        data = json.loads(r.stdout)
+        self.assertIn("docs/reviews/gate.log", data["files"])
+        self.assertEqual(data["missing"], [])
+
+    def test_c7_no_ledger_skips(self) -> None:
+        r = self.check("--protect-evidence")
+        self.assertEqual(r.returncode, 2, "C7：无 ledger 按 SKIP 语义退出码 2")
+
+
+class ArgsFileTest(BoardCase):
+    """v5.5.0 C8：emit --args-file JSON 传参 + 写后回读（issue #47：shell 吃参静默失败）。"""
+
+    def write_args(self, data, name="ev.json") -> Path:
+        p = self.root / name
+        p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return p
+
+    def emit_file(self, path, *extra):
+        return run([LEDGER, "emit", "--args-file", str(path), "--root", str(self.root), *extra], self.root)
+
+    def test_c8_tricky_chars_roundtrip(self) -> None:
+        note = '用户回复「签约」（严格两字）；跑了 check_board(self) 得到 `退出码 0`；$env 与;分号 | 管道'
+        p = self.write_args({"type": "ring", "by": "lead", "id": 1, "state": "active", "note": note})
+        r = self.emit_file(p)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        last = self.ledger_lines()[-1]
+        self.assertEqual(last["note"], note, "C8：中文引号/全角括号/反引号必须逐字节无损落盘")
+        self.assertEqual(last["id"], 1)
+        self.assertIn("回读: at=", r.stdout, "C8：emit 成功必须回读打印 at/type/id")
+        self.assertIn("type=ring", r.stdout)
+
+    def test_c8_bad_json_rejected(self) -> None:
+        p = self.root / "bad.json"
+        p.write_text("{not json", encoding="utf-8")
+        r = self.emit_file(p)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("JSON", r.stdout)
+        self.assertEqual(self.ledger_lines(), [], "C8：拒绝时不得写 ledger")
+
+    def test_c8_missing_type_rejected(self) -> None:
+        p = self.write_args({"by": "lead", "id": 1})
+        r = self.emit_file(p)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("type", r.stdout)
+        self.assertEqual(self.ledger_lines(), [])
+
+    def test_c8_args_file_wins_with_warn(self) -> None:
+        p = self.write_args({"type": "backlog", "id": "B-1", "desc": "文件版本", "severity": "P2"})
+        r = run([LEDGER, "emit", "--args-file", str(p), "--root", str(self.root),
+                 "--id", "B-2", "--desc", "命令行版本"], self.root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("WARN", r.stdout, "C8：冲突要打一行 WARN")
+        last = self.ledger_lines()[-1]
+        self.assertEqual(last["id"], "B-1", "C8：冲突以 --args-file 为准")
+        self.assertEqual(last["desc"], "文件版本")
+
+    def test_c8_validation_not_bypassed(self) -> None:
+        """args-file 不绕过 validate_event：gate 事件 by≠gate 仍被拒。"""
+        p = self.write_args({"type": "gate", "by": "lead", "name": "x", "step": 1, "exit": 0})
+        r = self.emit_file(p)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("by=gate", r.stdout)
+        self.assertEqual(self.ledger_lines(), [])
+
+    def test_c8_decision_lists_roundtrip(self) -> None:
+        p = self.write_args({"type": "decision", "by": "user", "id": "D-001", "step": 2,
+                             "question": "选 A 还是 B", "options": ["A", "B"], "chosen": "A",
+                             "evidence": ["docs/reviews/gate.log"]})
+        r = self.emit_file(p)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        last = self.ledger_lines()[-1]
+        self.assertEqual(last["options"], ["A", "B"])
+        self.assertEqual(last["evidence"], ["docs/reviews/gate.log"])
+
+
+@unittest.skipUnless(NODE, "需要 node 才能生成看板")
+class SizeDegradeTest(BoardCase):
+    """v5.5.0 C2：HTML 体积阈值守护（300KB）与退化（只嵌入/渲染最近 200 条）。"""
+
+    LIMIT_BYTES = 300 * 1024
+    TOLERANCE_BYTES = 315 * 1024   # 阈值 + 5%（提示语浮动）
+
+    def synth_ledger(self, n: int, decision_every: int = 0) -> None:
+        """合成 n 条事件的 ledger（ring/gate 为主，可选每 decision_every 条一个 decision）。"""
+        lines = []
+        kid = 0
+        for i in range(n):
+            at = "2026-12-05T%02d:%02d:00+08:00" % (i // 60 % 24, i % 60)
+            step = (i % 9) + 1
+            kind = i % 3
+            if decision_every and i % decision_every == decision_every - 1:
+                kid += 1
+                lines.append({"at": at, "type": "decision", "by": "user", "id": "D-%03d" % kid,
+                              "step": step, "question": "第 %d 个决策问题：选 A 还是选 B，理由是什么" % kid,
+                              "options": ["A 方案（推荐）", "B 方案"], "chosen": "A 方案（推荐）",
+                              "rationale": "合成数据：用于体积实测", "evidence": ["docs/reviews/gate.log"],
+                              "reversible": True})
+            elif kind == 0:
+                lines.append({"at": at, "type": "ring", "by": "lead", "id": step, "state": "active",
+                              "gate": "", "elapsed": "", "note": ""})
+            elif kind == 1:
+                lines.append({"at": at, "type": "gate", "by": "gate", "name": "check_synth",
+                              "stage": "s%d" % step, "step": step, "exit": 0,
+                              "log": "docs/reviews/gate.log"})
+            else:
+                lines.append({"at": at, "type": "ring", "by": "lead", "id": step, "state": "done",
+                              "gate": "check_synth", "elapsed": "1m", "note": "合成事件 %d" % i})
+        p = self.root / "docs" / "board" / "ledger.jsonl"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in lines) + "\n", encoding="utf-8")
+
+    def gen(self) -> subprocess.CompletedProcess:
+        return subprocess.run([NODE, str(GEN)], cwd=str(self.root), text=True, encoding="utf-8",
+                              errors="replace", capture_output=True, timeout=180)
+
+    def html(self) -> str:
+        return (self.root / "docs" / "board" / "BOARD.html").read_text(encoding="utf-8")
+
+    def test_c2_constants_pinned(self) -> None:
+        src = GEN.read_text(encoding="utf-8")
+        self.assertIn("SIZE_LIMIT_KB = 300", src, "C2：阈值必须是具名常量 300KB")
+        self.assertIn("EMBED_LIMIT = 200", src, "C2：截断条数必须是具名常量 200")
+
+    def test_c2_under_limit_full_embed(self) -> None:
+        self.synth_ledger(150)
+        self.assertEqual(self.derive().returncode, 0)
+        r = self.gen()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        html = self.html()
+        self.assertLess(len(html.encode("utf-8")), self.LIMIT_BYTES, "C2：150 条应在阈值内")
+        self.assertNotIn("未嵌入", html, "C2：未超阈值必须全量嵌入（行为同现行）")
+        self.assertEqual(html.count("<li data-kind=") + html.count('<li hidden class="tl-early" data-kind='),
+                         150, "C2：150 条应全部渲染")
+
+    def test_c2_over_limit_degrades(self) -> None:
+        self.synth_ledger(900)
+        self.assertEqual(self.derive().returncode, 0)
+        r = self.gen()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        html = self.html()
+        size = len(html.encode("utf-8"))
+        self.assertLessEqual(size, self.TOLERANCE_BYTES,
+                             "C2：900 条退化后单文件必须 ≤315KB，实际 %d 字节" % size)
+        self.assertIn("未嵌入", html, "C2：退化必须有提示语")
+        self.assertIn("board.json", html, "C2：提示语必须指向全量真源")
+        rendered = html.count('<li data-kind=') + html.count('<li hidden class="tl-early" data-kind=')
+        self.assertLessEqual(rendered, 200, "C2：退化后时间线只渲染最近 200 条，实际 %d" % rendered)
+        board = self.board_json()
+        self.assertEqual(len(board["recent"]), 900, "C2：board.json 必须保持全量真源（derive 不截断）")
+
+    def test_c2_decision_heavy_fallback_degrades(self) -> None:
+        """决策卡占比高的病态数据：预估未触发时由构建后实测兜底（--degrade 二次构建）。"""
+        self.synth_ledger(400, decision_every=2)
+        self.assertEqual(self.derive().returncode, 0)
+        r = self.gen()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        html = self.html()
+        size = len(html.encode("utf-8"))
+        self.assertLessEqual(size, self.TOLERANCE_BYTES,
+                             "C2：病态构成也必须守住 ≤315KB，实际 %d 字节" % size)
+        self.assertIn("未嵌入", html)
+
+
+class HubLockTest(BoardCase):
+    """v5.5.0 C10：hub 快照+锁——check_board S10 三方指纹一致性（issue #25 H2）。
+
+    C 层校验读的是「check_board.py 所在目录」的 board.css/design.lock.json/hub.json，
+    所以把工具目录拷到 fixture 里改 hub.json，不污染真实仓库。
+    """
+
+    def copy_tool(self) -> Path:
+        tool = Path(self._tmp.name) / "tool"
+        tool.mkdir(exist_ok=True)
+        for item in BOARD.iterdir():
+            if item.name == "example":
+                continue
+            if item.is_dir():
+                shutil.copytree(item, tool / item.name)
+            else:
+                shutil.copy2(item, tool / item.name)
+        return tool
+
+    def prepare_board(self) -> None:
+        self.assertEqual(self.gate(1).returncode, 0)
+        self.assertEqual(self.derive().returncode, 0)
+
+    def run_check(self, tool: Path):
+        return run([tool / "check_board.py", "--root", str(self.root), "--strict-style"], self.root)
+
+    def test_c10_consistent_hub_passes(self) -> None:
+        tool = self.copy_tool()
+        self.assertTrue((tool / "hub.json").is_file(), "前置：工具目录应带 hub.json")
+        self.prepare_board()
+        r = self.run_check(tool)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("hub 锁一致", r.stdout, "C10：三方指纹一致应 PASS 并留痕")
+
+    def test_c10_fingerprint_mismatch_is_red(self) -> None:
+        tool = self.copy_tool()
+        hub = json.loads((tool / "hub.json").read_text(encoding="utf-8"))
+        hub["css_sha256"] = "0" * 64
+        (tool / "hub.json").write_text(json.dumps(hub, ensure_ascii=False, indent=2), encoding="utf-8")
+        self.prepare_board()
+        r = self.run_check(tool)
+        self.assertEqual(r.returncode, 1, "C10：hub.json 指纹与本地 board.css 不一致必须判红")
+        self.assertIn("hub 锁不一致", r.stdout)
+
+    def test_c10_css_tampered_is_red(self) -> None:
+        tool = self.copy_tool()
+        css = tool / "board.css"
+        css.write_text(css.read_text(encoding="utf-8") + "\n/* tampered */\n", encoding="utf-8")
+        self.prepare_board()
+        r = self.run_check(tool)
+        self.assertEqual(r.returncode, 1, "C10：board.css 被改一字节，设计锁与 hub 锁都应判红")
+        self.assertIn("hub 锁不一致", r.stdout)
+
+    def test_c10_no_hub_json_unaffected(self) -> None:
+        tool = self.copy_tool()
+        (tool / "hub.json").unlink()
+        self.prepare_board()
+        r = self.run_check(tool)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("hub 锁", r.stdout, "C10：无 hub.json 的工具目录（如 example 场景）不受影响")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
