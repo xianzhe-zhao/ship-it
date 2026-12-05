@@ -10,3 +10,6 @@ dist/
 # 临时文件
 .tmp/
 tmp/
+
+# DSH 运行时记忆库（v5.5.0 C3：不入库；本地保留，历史归档见 knowledge-base 40-Archive/ship-it/）
+.dsh-project-memory/

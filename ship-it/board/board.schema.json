@@ -16,6 +16,7 @@
         "revision": { "type": "string" },
         "sign_hash": { "type": "string", "description": "来自 spec front matter；不一致时判红" },
         "status": { "enum": ["draft", "signed", "paused", "accepted", ""], "description": "来自 spec front matter" },
+        "rounds": { "type": "integer", "minimum": 2, "description": "C1（v5.5.0）：当前轮次号 = round 事件数 + 1；无 round 事件的旧 ledger 不写此字段（derive 输出保持逐字节兼容）" },
         "updated": { "type": "string", "description": "最后一条事件的时间" }
       }
     },

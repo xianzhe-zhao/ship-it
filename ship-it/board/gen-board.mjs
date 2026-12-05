@@ -15,6 +15,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
 
 // 无参数时默认读当前目录的 docs/board/board.json
 let argv = process.argv.slice(2)
@@ -28,8 +29,10 @@ if (!argv.length) {
 }
 const jsonPath = argv[0]
 let outDir = ''
+let forceDegrade = false
 for (let i = 1; i < argv.length; i++) {
   if (argv[i] === '--out') outDir = argv[++i]
+  else if (argv[i] === '--degrade') forceDegrade = true
   else {
     console.error(`未知参数: ${argv[i]}`)
     process.exit(2)
@@ -55,19 +58,53 @@ const esc = (s = '') =>
 const meta = b.meta ?? {}
 const cur = b.current ?? {}
 const rings = Array.isArray(b.rings) ? b.rings : []
-const gates = Array.isArray(b.gates) ? b.gates : []
-const decisions = Array.isArray(b.decisions) ? b.decisions : []
-const patrol = Array.isArray(b.patrol) ? b.patrol : []
-const pauses = Array.isArray(b.pauses) ? b.pauses : []
-const reviews = Array.isArray(b.reviews) ? b.reviews : []
-const tests = Array.isArray(b.tests) ? b.tests : []
-const blocks = Array.isArray(b.blocks) ? b.blocks : []
-const backlog = Array.isArray(b.backlog) ? b.backlog : []
-const blocksClosed = Array.isArray(b.blocks_closed) ? b.blocks_closed : []
-const backlogClosed = Array.isArray(b.backlog_closed) ? b.backlog_closed : []
+let gates = Array.isArray(b.gates) ? b.gates : []
+let decisions = Array.isArray(b.decisions) ? b.decisions : []
+let patrol = Array.isArray(b.patrol) ? b.patrol : []
+let pauses = Array.isArray(b.pauses) ? b.pauses : []
+let reviews = Array.isArray(b.reviews) ? b.reviews : []
+let tests = Array.isArray(b.tests) ? b.tests : []
+let blocks = Array.isArray(b.blocks) ? b.blocks : []
+let backlog = Array.isArray(b.backlog) ? b.backlog : []
+let blocksClosed = Array.isArray(b.blocks_closed) ? b.blocks_closed : []
+let backlogClosed = Array.isArray(b.backlog_closed) ? b.backlog_closed : []
 const conflicts = Array.isArray(b.conflicts) ? b.conflicts : []
-const recent = Array.isArray(b.recent) ? b.recent : []
+let recent = Array.isArray(b.recent) ? b.recent : []
 const stats = b.stats ?? {}
+
+// ---------------- C2（v5.5.0）：体积阈值守护 ----------------
+// 实测基线：157 事件 = 60KB 嵌入 JSON → 148KB HTML（系数 ≈ 2.5，见 board/README.md 实测表）。
+// 预估产物超 SIZE_LIMIT_KB → 退化：事件驱动的视图只渲染最近 EMBED_LIMIT 条，
+// 嵌入 JSON 只保留 recent 最近 EMBED_LIMIT 条 + 骨架字段；board.json 始终是全量真源（derive 不截断）。
+// 预估失准时由构建后的实测兜底：超限未退化 → 以 --degrade 强制重建第二遍。
+const SIZE_LIMIT_KB = 300
+const EMBED_LIMIT = 200
+const recentTotal = recent.length
+let degraded = false
+let droppedCount = 0
+{
+  const estimated = Math.round(Buffer.byteLength(JSON.stringify(b)) * 2.5)
+  if ((forceDegrade || estimated > SIZE_LIMIT_KB * 1024) && recentTotal > EMBED_LIMIT) {
+    degraded = true
+    droppedCount = recentTotal - EMBED_LIMIT
+    recent = recent.slice(-EMBED_LIMIT)
+    gates = gates.slice(-EMBED_LIMIT)
+    decisions = decisions.slice(-EMBED_LIMIT)
+    patrol = patrol.slice(-EMBED_LIMIT)
+    pauses = pauses.slice(-EMBED_LIMIT)
+    reviews = reviews.slice(-EMBED_LIMIT)
+    tests = tests.slice(-EMBED_LIMIT)
+    blocks = blocks.slice(-EMBED_LIMIT)
+    backlog = backlog.slice(-EMBED_LIMIT)
+    blocksClosed = blocksClosed.slice(-EMBED_LIMIT)
+    backlogClosed = backlogClosed.slice(-EMBED_LIMIT)
+  }
+}
+// 退化模式下长文本再截一刀，保证「单文件 ≤ 阈值 + 5%」不被超大字段击穿
+const clip = (s, n = 60) => {
+  const t = String(s ?? '')
+  return degraded && t.length > n ? `${t.slice(0, n)}…` : t
+}
 
 // Ant Steps 的四种状态：finish / process / wait / error
 const STEP_STATE = {
@@ -112,8 +149,12 @@ md.push('')
 md.push('## 现在在哪')
 md.push(`Step ${cur.step ?? '—'} ${cur.name ?? ''} ｜ 门禁：${cur.gate ?? '—'}（${cur.gate_state ?? 'PENDING'}）｜ 已用：${cur.elapsed ?? '—'} ｜ 下一步：${cur.next ?? '—'}`)
 md.push('')
-md.push(`进度：已完成 ${doneCount}/${rings.length} 步（${pct}%）· 当前第 ${cur.step ?? '—'} 步 ${cur.name ?? ''} ｜ 事件 ${stats.events ?? 0} 条 ｜ 决策 ${stats.decisions ?? 0} 条 ｜ 门禁 ${stats.gates ?? 0} 次`)
+md.push(`进度：已完成 ${doneCount}/${rings.length} 步（${pct}%）· 当前第 ${cur.step ?? '—'} 步 ${cur.name ?? ''}${meta.rounds > 1 ? ` ｜ 第 ${meta.rounds} 轮` : ''} ｜ 事件 ${stats.events ?? 0} 条 ｜ 决策 ${stats.decisions ?? 0} 条 ｜ 门禁 ${stats.gates ?? 0} 次`)
 md.push('')
+if (degraded) {
+  md.push(`> 退化模式（C2）：预估产物超 ${SIZE_LIMIT_KB}KB，各视图只保留最近 ${EMBED_LIMIT} 条，更早 ${droppedCount} 条未嵌入；全量见 docs/board/board.json。`)
+  md.push('')
+}
 if (conflicts.length) {
   md.push('## 冲突')
   for (const c of conflicts) md.push(`- ⚠ ${c.msg}`)
@@ -193,14 +234,14 @@ const decisionCards = decisions.length
         const ev = (d.evidence ?? []).map((p) => `<code class="path">${esc(p)}</code>`).join(' ')
         const opts = (d.options ?? []).length
           ? `<div class="opts">${(d.options ?? [])
-              .map((o) => `<span class="opt${String(o).startsWith(String(d.chosen)) ? ' is-selected' : ''}">${esc(o)}</span>`)
+              .map((o) => `<span class="opt${String(o).startsWith(String(d.chosen)) ? ' is-selected' : ''}">${esc(clip(o))}</span>`)
               .join('')}</div>`
           : ''
         return `<article class="card">
   <div class="card-head"><code class="card-id">${esc(d.id)}</code>${tag(KIND[d.decided_by] ?? '', d.decided_by === 'user' ? 'blue' : 'default')}</div>
-  <p class="card-q">${esc(d.question ?? '')}</p>
+  <p class="card-q">${esc(clip(d.question))}</p>
   ${opts}
-  <div class="card-meta"><span>选 <b>${esc(d.chosen ?? '')}</b></span>${d.step ? `<span>Step ${esc(d.step)}</span>` : ''}${d.at ? `<span>${esc(fmt(d.at))}</span>` : ''}${d.reversible === false ? tag('不可逆', 'red') : ''}</div>
+  <div class="card-meta"><span>选 <b>${esc(clip(d.chosen))}</b></span>${d.step ? `<span>Step ${esc(d.step)}</span>` : ''}${d.at ? `<span>${esc(fmt(d.at))}</span>` : ''}${d.reversible === false ? tag('不可逆', 'red') : ''}</div>
   <p class="card-ev">依据 ${ev || tag('缺依据', 'red')}</p>
 </article>`
       })
@@ -222,6 +263,13 @@ const gateRows = gates.length
 // 时间线：全量事件 + 默认折叠更早的部分 + 环事件详细化（C1/C2/C4）
 const TL_VISIBLE = 20
 const ringNameOf = (id) => (rings.find((r) => r.id === id) || {}).name || `环 ${id}`
+// C1（v5.5.0）：round 事件渲染成轮次分隔线；第 N 个 round 事件 = 开第 N+1 轮
+const roundNumbers = new Map()
+{
+  let n = 1
+  for (const e of recent) if ((e.type ?? '') === 'round') { n += 1; roundNumbers.set(e, n) }
+}
+const specShort = (s) => String(s ?? '').split('/').pop().replace(/\.md$/, '')
 const renderEvent = (e) => {
   const k = e.type ?? '?'
   let what = ''
@@ -242,6 +290,7 @@ const renderEvent = (e) => {
   else if (k === 'test') what = `测试 ${esc(e.cases ?? '—')} 例，失败 ${esc(e.fail ?? 0)}，跳过 ${esc(e.skip ?? 0)}`
   else if (k === 'block') what = `阻塞 ${esc(e.id)}${e.state === 'resolved' ? '（已解除）' : ''}：${esc(e.desc ?? '')}`
   else if (k === 'backlog') what = `待办 ${esc(e.id)}${e.state === 'done' ? '（已完成）' : ''}：${esc(e.desc ?? '')}`
+  else if (k === 'round') what = `<b>── 第 ${roundNumbers.get(e) ?? 2} 轮 · ${esc(specShort(e.spec))} ──</b>${e.note ? ` <span class="muted">（${esc(e.note.length > 40 ? `${e.note.slice(0, 40)}…` : e.note)}）</span>` : ''}`
   return `<li data-kind="${esc(k)}"><time>${esc(short(e.at))}</time><span class="tl-kind">${esc(k)}</span><span>${what}</span></li>`
 }
 // recent 已是时间正序（追加序）；更早的部分默认折叠，展开后全部可见
@@ -305,7 +354,10 @@ const pauseItems = listHtml(
   '没有暂停记录。',
 )
 
-const embedded = JSON.stringify({ ...b, meta, current: cur, rings, gates, decisions, patrol, pauses, reviews, tests, blocks, backlog, conflicts })
+const embedded = degraded
+  ? JSON.stringify({ schema: b.schema, meta, current: cur, rings, conflicts, stats, recent,
+      degraded: { dropped: droppedCount, limit_kb: SIZE_LIMIT_KB, full: 'docs/board/board.json' } })
+  : JSON.stringify({ ...b, meta, current: cur, rings, gates, decisions, patrol, pauses, reviews, tests, blocks, backlog, conflicts })
 
 // ---------------- 页面 ----------------
 const html = `<!doctype html>
@@ -334,6 +386,7 @@ ${CSS}
         ${meta.track ? `<span>轨道 <b>${esc(meta.track)}</b></span>` : ''}
         ${meta.mode ? `<span>形态 <b>${esc(meta.mode)}</b></span>` : ''}
         ${meta.issue ? `<span>issue <b>${esc(meta.issue)}</b></span>` : ''}
+        ${meta.rounds > 1 ? `<span>轮次 <b>第 ${esc(meta.rounds)} 轮</b></span>` : ''}
         <span>更新 <b>${esc(fmt(meta.updated))}</b></span>
       </div>
     </div>
@@ -428,7 +481,7 @@ ${alert}
 状态标签只表示「动作发生过」，不表示「动作合法」——合法性看门禁退出码；不一致时顶部出现红色 Alert。</div>
 
 <footer>
-  <span>数据来源 <code>docs/board/ledger.jsonl</code> · 生成 <code>board/gen-board.mjs</code> · 事件 ${esc(stats.events ?? 0)} 条</span>
+  <span>数据来源 <code>docs/board/ledger.jsonl</code> · 生成 <code>board/gen-board.mjs</code> · 事件 ${esc(stats.events ?? 0)} 条${degraded ? ` · <b>退化模式</b>：更早 ${droppedCount} 条未嵌入，全量见 <code>docs/board/board.json</code>` : ''}</span>
   <span>主题 Ant Design · 生成物，勿手改</span>
 </footer>
 </div>
@@ -484,6 +537,17 @@ if (tlToggle) {
 </body>
 </html>
 `
+
+// C2（v5.5.0）：预估可能失准——实际产物超阈值且未退化时，以 --degrade 强制重建第二遍（兜底）
+if (!degraded && Buffer.byteLength(html) > SIZE_LIMIT_KB * 1024 && recentTotal > EMBED_LIMIT) {
+  const pass2 = spawnSync(process.execPath,
+    [fileURLToPath(import.meta.url), jsonPath, ...(outDir ? ['--out', outDir] : []), '--degrade'],
+    { stdio: 'inherit' })
+  process.exit(pass2.status ?? 1)
+}
+if (degraded && Buffer.byteLength(html) > SIZE_LIMIT_KB * 1024 * 1.05) {
+  console.warn(`警告：退化后产物仍 ${(Buffer.byteLength(html) / 1024).toFixed(0)}KB，超出 ${SIZE_LIMIT_KB}KB×105%（数据构成极端，见 README 阈值说明）`)
+}
 
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'BOARD.html'), html, 'utf8')

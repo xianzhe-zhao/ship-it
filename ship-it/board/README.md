@@ -12,7 +12,7 @@
 
 ```
 动作发生
-   ├─ 主脑   → ledger.py emit ring|decision|block|backlog
+   ├─ 主脑   → ledger.py emit ring|decision|block|backlog（开新一轮用 new-round）
    ├─ 闸门   → ledger.py emit gate（只允许 by=gate）
    ├─ 监察员 → ledger.py emit patrol|pause
    ├─ 裁判员 → ledger.py emit review
@@ -44,16 +44,18 @@ project/
 
 ```
 ship-it/board/
-├── ledger.py            emit / derive / status
-├── gen-board.mjs        生成 HTML + Markdown（4 个视图）
-├── check_board.py       双层机器校验
+├── ledger.py            emit / new-round / derive / status / config
+├── gen-board.mjs        生成 HTML + Markdown（4 个视图；超阈值自动退化）
+├── check_board.py       三层机器校验 + --protect-evidence 证据白名单
+├── sync-hub.mjs         设计资产同步（按 hub manifest 校验 sha256 后原子写副本）
+├── hub.json             hub 快照锁 {repo, ref, path, css_sha256, synced_at}
 ├── board.schema.json    派生结果的数据契约
 ├── DESIGN.md            视觉规范（tokens / 组件 / 禁止项）
 ├── README.md            本文件
 └── example/             自测样例（含假 spec、假日志、真 ledger）
 ```
 
-## 五条命令
+## 常用命令
 
 ```powershell
 # 1 追加事件（每个动作一行）
@@ -70,6 +72,19 @@ python ship-it/board/check_board.py --root .
 
 # 5 锁定当前契约（可选，但多 spec 项目建议加）
 python ship-it/board/ledger.py config --spec docs/specs/2026-12-04-x.md
+
+# 6 开新一轮（v5.5.0 C1：round 事件 + 锁新 spec + derive 复位，一条命令）
+python ship-it/board/ledger.py new-round --spec docs/specs/2026-12-05-y.md
+
+# 7 清理前证据白名单（v5.5.0 C7：被 ledger 引用的文件不得删）
+python ship-it/board/check_board.py --protect-evidence
+
+# 8 参数含中文引号/括号时用 JSON 文件传参（v5.5.0 C8，免疫 shell 吃参）
+python ship-it/board/ledger.py emit --args-file event.json
+
+# 9 设计资产同步 / 校验（v5.5.0 C10：hub 快照+锁）
+node ship-it/board/sync-hub.mjs --check   # 只校验：hub.json == 本地 board.css（联网可达时再对 manifest）
+node ship-it/board/sync-hub.mjs           # 同步：拉 hub dist 资产，sha256 校验通过后原子替换
 ```
 
 **为什么要锁 spec**：不锁时 `derive` 取 `docs/specs/` 里文件名最新的一个；项目新加一份 spec，
@@ -104,7 +119,17 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 结论：看板数据可用
 ```
 
-## 九类事件
+## 开新一轮（new-round，v5.5.0 C1）
+
+同一块看板开新契约时**不要再手工连发 `ring pending`**（旧做法：事件灌水、易漏发、pending 语义被污染）。用：
+
+```powershell
+python ship-it/board/ledger.py new-round --spec docs/specs/<新spec>.md
+```
+
+一条命令做三件事：写一条 `round` 事件 → `config` 锁定新 spec → `derive` 复位。derive 见到轮界后：九环全归 `pending`（gate/elapsed/note 清空）、进度归零、环完成的门禁追溯只认轮界之后的事件；旧轮事件全部保留在时间线与列表里，全量可查。连续两次 new-round，两轮各自独立归零。无 round 事件的旧 ledger 整本视为第 1 轮，derive 输出与旧版逐字节一致（向后兼容有用例钉住）。
+
+## 十类事件
 
 | 类型 | 谁写 | 关键参数 | 说明 |
 | --- | --- | --- | --- |
@@ -117,8 +142,9 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 | `test` | 测试员 | `--clauses --cases --pass --fail --skip --report` | 测试记录 |
 | `block` | 主脑 | `--id K-n --desc --rounds` | 阻塞 |
 | `backlog` | 主脑 | `--id B-n --desc --severity` | 待办 |
+| `round` | 主脑 / 用户 | `--spec <路径>`（必须存在）`[--note]` | 开新一轮轮界；建议用 `new-round` 命令而非裸 emit |
 
-`--by` 决定权限：`gate` 必须是 `gate`；`ring`/`block`/`backlog` 是 `lead`；`decision` 是 `user` 或 `lead`；`patrol`/`pause` 是 `auditor`；`review` 是 `referee`/`security`；`test` 是 `tester`。写错会被 `emit` 当场拒绝。
+`--by` 决定权限：`gate` 必须是 `gate`；`ring`/`block`/`backlog` 是 `lead`；`decision`/`round` 是 `user` 或 `lead`；`patrol`/`pause` 是 `auditor`；`review` 是 `referee`/`security`；`test` 是 `tester`。写错会被 `emit` 当场拒绝。
 
 ## 校验：三层
 
@@ -167,9 +193,35 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 
 底部提供 `window.__boardExport()`，检查脚本可直接读机器值。
 
+## 体积阈值与退化模式（v5.5.0 C2）
+
+BOARD.html 内嵌看板数据（JSON + 渲染双份），体积随事件数线性增长。实测（2026-12-05，Node v24.22.1，合成事件 ring/gate 混合）：
+
+| 事件数 | BOARD.html 字节 | 约 KB | 生成耗时 ms | 是否退化 |
+|---|---|---|---|---|
+| 130 | 82297 | 80 | 52 | 否 |
+| 200 | 113932 | 111 | 49 | 否 |
+| 500 | 248305 | 242 | 53 | 否 |
+| 1000 | 142530 | 139 | 55 | 是 |
+
+本仓库真实看板参照：158 条事件 → 149249 字节（146 KB；决策/门禁长文本比合成数据重）。
+
+规则：预估产物（嵌入 JSON 字节 × 2.5 实测系数）超 `SIZE_LIMIT_KB=300` → 退化模式：时间线与各列表只嵌入/渲染最近 `EMBED_LIMIT=200` 条、长文本截断、嵌入 JSON 只留骨架字段 + recent 最近 200 条，页脚提示「更早 N 条未嵌入，全量见 docs/board/board.json」；`board.json` 始终全量（derive 不截断）。预估失准由实测兜底：构建完成后的 HTML 若仍超 300KB，自动以 `--degrade` 强制重建第二遍。不变式：任何事件数下 BOARD.html 单文件 ≤ 315KB（阈值 + 5%），由 `tests/test_board.py` SizeDegradeTest 守住。
+
+## 设计资产与 hub（快照 + 锁，v5.5.0 C9/C10）
+
+看板主题的设计资产真源在 hub 仓库 `xianzhe-zhao/living-styleguide`：`dist/board.css`（资产本体）+ `dist/manifest.json`（sha256 指纹清单）+ `projects/ship-it-board/DESIGN.md`（项目指针）。ship-it 是离线可用的 skill 仓库，按 issue #25 既定方案采用**快照 + 锁**而非直读：
+
+- **本地副本**：`board.css` 与 hub `dist/board.css` 字节一致（sha256 锁定）。
+- **快照锁**：`hub.json` 记 `{repo, ref, path, css_sha256, synced_at}`。
+- **同步**：`node sync-hub.mjs` 拉 manifest → 校验 ref 与 sha256 → 原子写副本与锁；任何一步失败都零文件改动退出码 1。`--check` 只校验不写。
+- **校验**：`check_board --strict-style` 的 S10 验三方指纹一致（hub.json == 本地 board.css == design.lock.json）；无 hub.json 的工具目录跳过此项。
+- **拉取通道**：hub 为私有仓库时匿名 raw 返回 404，自动回退 `gh api`（本机 gh 凭据，contents API 单文件上限 1MB）；hub 公开发布后匿名 raw 优先。
+- **改样式必须过设计评审**：hub 更新 dist 与 manifest → ship-it 跑 `sync-hub.mjs` → 同步更新 `design.lock.json`（design_version +1），否则 check_board 判红。
+
 ## 反例自测（改完必须跑）
 
-自动化版本见 `tests/test_board.py`（23 条，`python -m unittest tests.test_board`）：
+自动化版本见 `tests/test_board.py`（`python -m unittest tests.test_board`）：
 
 | 变异 | 期望 |
 | --- | --- |
@@ -185,7 +237,7 @@ spec    : docs/specs/2026-12-04-x.md  status=signed
 ## 全套自测
 
 ```powershell
-python -m unittest tests.test_board -v          # 23 条，约 15 秒
+python -m unittest tests.test_board -v
 python ship-it/board/check_board.py --root ship-it/board/example --strict-style
 ```
 
@@ -215,6 +267,7 @@ CI（`.github/workflows/ship-it-gates.yml`）两步都会跑：`check_board` 用
 5. 事件顺序即时间顺序：**补记历史会被 A2 判红**，这是有意的。
 6. **Windows 落门禁日志别用 PowerShell 的 `*>`**：会写成 UTF-16，git 认成二进制文件。用 `| Out-File -Encoding utf8NoBOM`，或让脚本自己 `write_text(..., encoding="utf-8")`。
 7. **时间只有北京时间一个口径（+08:00）**：`emit` 会把 `--at` 归一（`Z` / `±HH:MM` / 无时区都行，无时区按北京时间理解），解析不了直接拒写；`check_board` 发现非 `+08:00` 的事件判红；`BOARD.html` 渲染时显式 +8 小时，与浏览器时区无关。
+8. **PowerShell 下 emit 参数含中文引号/括号/反引号时一律用 `--args-file`**（v5.5.0 C8）：shell 会吃掉或截断这些字符，事件曾静默写不进 ledger（issue #47 两次实测）。`--args-file <json>` 以 JSON 单对象承载全部事件字段（键名与事件字段同名），彻底绕开 shell；与命令行参数冲突时以文件为准并打 WARN；emit 成功后一律回读打印 `at/type/id`，当场可核对。
 
 ## 暂未做
 

@@ -1,7 +1,7 @@
 ---
 name: ship-it
 description: "代码变更→测试→发布（契约模式），9 步不跳步：澄清→spec 签约→编码→测试→核销→验收→PR→发布→清理。用户提出需要修改代码并最终交付/发布的需求时启用。签约/验收分别只认只含“签约”“验收”两个字的用户消息；核销与全文一致性由机器校验。团队模式含代码安全员/监察员/裁判员。触发词：改代码、修 bug、加功能、重构、需求评审、安全审查、漏洞、写个 spec、契约、验收标准、写测试、回归测试、E2E、视觉自测、准备 PR、版本号、发布、上线、deploy、release。"
-version: 5.4.2
+version: 5.5.0
 ---
 
 # ship-it（开发发布工作流 · 契约模式）
@@ -30,10 +30,10 @@ version: 5.4.2
 ## 文件地图
 
 - `references/rule-style.md` 文本铁律与硬禁用词；`references/security-review.md` 周期安全审查 playbook；`references/security-kb.md` 代码安全员审查库。
-- `references/spec-template.md` spec 模板（签约/验收块、入口清单、P1..Pn、5 列核销、5 变更轨道、C 条款 revision+修订台账、四零件清晰度自评、ai/human 验收方式）；`references/self-check.md` 自检与坐标断言；`references/project-adaptation.md` 项目接入；`references/team-mode.md` 团队角色与派发协议；`references/role-glossary.md` 角色术语表（v5.0.0 新建，角色名规范与别名映射）；`references/term-glossary.md` 流程术语词典（v5.2.1 新建 C5，check_terms/check_terms 共享单一词典源）。
+- `references/spec-template.md` spec 模板（签约/验收块、入口清单、P1..Pn、5 列核销、5 变更轨道、C 条款 revision+修订台账、四零件清晰度自评、ai/human 验收方式）；`references/clarification.md` 澄清与签约细则（v5.5.0 C5 新建：Step 1 追问纪律/决策包/定稿判定、Step 2 方案自审七项/hash_scope/三分流/作废重立项/mini-spec 细则，SKILL 留钩子）；`references/self-check.md` 自检与坐标断言；`references/project-adaptation.md` 项目接入；`references/team-mode.md` 团队角色与派发协议；`references/role-glossary.md` 角色术语表（v5.0.0 新建，角色名规范与别名映射）；`references/term-glossary.md` 流程术语词典（v5.2.1 新建 C5，check_terms/check_terms 共享单一词典源）。
 - `scripts/check_spec.py` spec 四阶段（draft/spec/verify/accept）与 `--git-check`（v5.2.0 扩展 C9 条款 revision 校验）；`scripts/check_roles.py` 闸门（`--stage start|pause|sign|verify|accept`）；`scripts/check_docs.py` 全文一致性（默认选文件名版本号最高的 spec）；`scripts/check_text.py` 文本质量；`scripts/check_terms.py` 角色术语扫描（v5.0.0 新建）；`scripts/check_writes_before_sign.py` 规划期只读保护（v5.2.0 新建 C5，事前拦截签约前实现文件改动）；`scripts/spec_flow.py` sign/accept/reconcile 一条命令（v5.2.1 新建 C3）；`scripts/local_check.py` 本地复刻 CI 四步（v5.2.1 新建 C4）。
 - `scripts/guard_large_write.py` 大文件写保护；`scripts/pre_commit_check.py` pre-commit（`check` / `install-hooks`，`--base` 默认 `HEAD`）；`scripts/install-hooks.py` 安装 git pre-commit hook；`scripts/spec_hash.py` spec 哈希计算；`scripts/watchdog_daemon.py` 监察员常驻守护（v5.0.0 新建 C34）。
-- `board/` 看板工具：`ledger.py`（emit / derive / status / config）、`gen-board.mjs`（生成 BOARD.html + BOARD.md）、`check_board.py`（A/B/C 三层校验）、`DESIGN.md`（视觉规范）、`README.md`（用法与反例）。
+- `board/` 看板工具：`ledger.py`（emit / new-round / derive / status / config；emit 支持 `--args-file` JSON 传参防 shell 吃参）、`gen-board.mjs`（生成 BOARD.html + BOARD.md，产物超 300KB 自动退化只嵌最近 200 条）、`check_board.py`（A/B/C 三层校验 + `--protect-evidence` 证据白名单）、`DESIGN.md`（视觉规范）、`README.md`（用法与反例）。
 
 ## 何时使用 / 系统形态 / 部署通道
 
@@ -128,54 +128,28 @@ python ship-it/board/check_board.py --root .
 
 多 spec 项目在 Step 2 结束后跑一次 `ledger.py config --spec <本次 spec>` 锁定契约，否则新 spec 落盘会让看板改选、幂等校验误报。
 
+开新一轮一律用 `ledger.py new-round --spec <新 spec>`（v5.5.0 C1）：一条命令写 round 事件 + 锁定契约 + derive，九环归零、进度归零、门禁追溯按轮界切分，旧轮事件全量可查；不再手工连发 `ring pending` 模拟复位。
+
 ## Step 1：需求澄清与提示词优化（每次做，分轻重）
 
-- 三种手段按需组合：①联网搜索（官方文档/可行方案）②向用户提问（有歧义点一次性问完）③主脑优化（口语化需求重写为专业、准确、可执行描述）。
-- 采用决策树+分轮追问机制：把需求整理成决策树并标注依赖，按依赖分轮追问（每轮只问前置已定的决策），每问附推荐答案与理由，事实/决策分离（能查清的事实自己查清不列进待问清单）；搬机制不搬触发方式，互审闸门保留。
+- 三种手段按需组合：①联网搜索 ②向用户提问（有歧义点一次性问完）③主脑优化（口语化需求重写为专业、准确、可执行描述）；输出 = 优化后需求 + 需求澄清记录（原始→优化+说明+用户问答）→ spec 第 1 节，签约时展示给用户确认。
+- 决策树+分轮追问：按依赖分轮，每问附推荐与理由，事实/决策分离；**每轮第一步摆决策包三项（轨道 / 形态 / issue 口径）带推荐请用户确认**，写进 spec §1 与看板徽标，issue 口径只问不拦；每轮 3–5 问、**用选择器提问**（DSH `ask_user_question`）、记录「查验 → 据此提问 → 用户答」入 spec §1。
+- **需求定稿 = 五问门槛（谁受影响 / 现状实际行为（核实过）/ 期望行为 / 为什么现在 / 怎么算完成（可观测））+ 范围锁定（做什么、不做什么、最小可用版本、失败模式与回滚）+ 草稿复核（摘要 + 条款摆给用户问「这准确吗？我哪里理解错了？」，用户明确认可才算定稿；机器闸门只做质量门）**；四零件检查单（角色/任务/背景/要求）与团队模式需求分析师/契约互审细则见 `references/clarification.md` §1。
 - 跨仓库主体确认：需求涉及 ≥2 个仓库/项目时，必须显式确认“规范基准是哪个项目？改动对象是哪个项目？”并写进需求澄清记录。
-- 输出：优化后需求 + 需求澄清记录（原始→优化+说明+用户问答）→ spec 第 1 节，签约时展示给用户确认理解对不对。
-- **五问门槛（gstack 口径，五问全答才进范围）**：谁受影响 / 现状实际行为（核实过）/ 期望行为 / 为什么现在 / 怎么算完成（可观测）。
-- **范围锁定（澄清阶段就锁，不留到 spec 末尾）**：做什么、不做什么、最小可用版本、失败模式与回滚；锁定后经用户确认。
-- **草稿复核（需求定稿的唯一判定）**：契约写成后把摘要 + 条款摆给用户，问「这准确吗？我哪里理解错了？」；用户明确认可才算定稿，**机器闸门只做质量门，不替代定稿**。
-- **追问纪律**：每轮 3–5 个问题、编号、歧义最大者在前；**用选择器提问**（DSH `ask_user_question`），选项 2–4 个、推荐项排第一并标「（推荐）」、保留自由输入；每轮记录「查验 → 据此提问 → 用户答」，写入 spec §1。
-- **决策包（每轮第一步，含首次使用）**：轨道（feature/bug/refactor/perf/framework/spike）/ 形态（0 单干–3 大改）/ issue 口径（不记录/只记录/记录并跟进），三项带推荐摆出来让用户确认，写进 spec §1 与看板徽标；**issue 口径只问不拦**。
-- 团队模式：**按需**派**需求分析师** subagent（一次性，不直接面对用户）做联网搜索+分析+问题清单；清晰需求/小改由主脑兼任。需求模糊或跳过需求分析师 → 主脑组织监察员/裁判员契约互审（至少 1 轮）后再向用户总结最终契约。互审必须列出最危险的 1-3 个假设及验证方式（具体到哪几个假设、用什么手段验证），不止泛泛谈“假设/反驳/替代/风险”。
-- 分轻重：清晰需求快速过；模糊需求（缺关键要素/涉及不熟悉技术/有歧义）深入；用户说“帮我理一下需求” → 深入做。
-- 四零件检查单：优化后需求必须含 角色（谁来做/给谁用）、任务（做什么）、背景（为什么/现状）、要求（做到什么程度/验收口径）四块；缺哪补哪，补不齐不进 Step 2。正例：“前端开发（角色）给运营加导出 CSV 按钮（任务），现报表只能在线看、运营每天手抄（背景），导出 ≤1 万行、文件名带日期、导出后表格无错位（要求）。”反例：“加个导出功能。”（缺角色/背景/要求，无法验收）。
 - **C9[A5-P] 先分析后契约硬约束**：方案分析产出物（决策树 HTML，含选项/推荐/决策树/理由标记）未就绪不得进 Step 2 落盘 spec；Step 2 前 `check_spec.py --stage draft` 必须绿（含产出物存在性+决策树标记检查）。借 draft 先于 sign 的状态机保证"先分析后契约"，不靠人自觉。
 
 ## Step 2：方案自审 + 技术蓝图 + spec 契约落盘（签约后编码）
 
-### 方案自审（写进 spec「方案自审」节）
+### 方案自审 / 技术蓝图 / 落盘 spec / 三问（细则见 `references/clarification.md` §2–§4）
 
-1. 现有能力盘点（必须实际查）：逐层查页面/路由、组件、公共逻辑、后端接口、数据表、脚本工具、依赖；目录映射见 `references/project-adaptation.md`。
-2. 三选一决策（必须写理由 + 放弃了什么）：A 复用（现有能力直接满足，只改配置/数据/文案）；B 扩展（现有能力约 80% 满足，加参数/字段/分支且向后兼容）；C 新建（确实没有且复用显著增加复杂度，必须写“复用成本 vs 新建成本”对比）。选 A/B 必须补一句“放弃了什么”——说明未选方案的代价（如选 A 放弃了 B 的扩展余地、选 B 放弃了 C 的彻底解耦）。默认 A/B；选 C 不写对比 = 未通过自审。
-3. 影响面分析：优先用 ast-grep 或 LSP references 查调用方/表/配置，写进 spec：受影响页面/路由、接口与调用方、表/字段、配置/缓存/端口、回归范围。无 ast-grep/LSP 时降级为 `grep`，spec 注明"影响面分析用 grep，精度有限"。
-4. 入口清单：从实际架构扫描导航/仪表盘/底栏/深链/搜索/快捷入口/API 调用方等入口；每个入口写打开方式与预期。无 UI 变更 → spec §2 写 `入口清单：无 UI 变更`。
-5. 成本预算：涉及 LLM/付费 API 写单次/日上限与限流；不涉及写“无”。
-6. 测试策略：写 3–5 条可验证验收条件（DoD）→ 升格为 C 条款；指明回归范围；新增 E2E 断言/测试数据只允许写测试库。
-7. 测试服务器配置（C2）：查 runbook 里有没有 `test`/`staging` 分支、测试服务器地址、测试环境部署脚本。有则 Step 7 先提 PR 到 test，无则直接提 PR 到 main。
-
-### 技术蓝图（写进 spec「技术蓝图」节，不涉及的写“无变更”）
-
-前端：页面/组件改动、UI 坐标断言点、设计规范遵循。后端：接口契约（参数/返回/错误码）、业务逻辑变更。数据库：表/字段变更、向前兼容、迁移脚本。环境依赖：新增依赖/服务/配置/端口/环境变量；依赖变更走审批。
-
-### 落盘 spec 契约
-
-默认路径 `docs/specs/YYYY-MM-DD-<英文短名>.md`，模板见 `references/spec-template.md`（front matter 含签约/验收块、`hash_scope`）。节：1 背景与目标+需求澄清记录（what & why ≤5 行）；2 方案自审+入口清单+流程规则 P1..Pn（P 只用于流程规则）；3 技术蓝图；4 非目标；5 契约条款 C1/C2/…（前置/后置/失败/不变式，🔒 标受保护规则）；6 验收标准 A1/A2/…；7 边界与异常；8 三问完整性检查+DoR。
-
-写条款四条硬标准：①可验证（能写测试用例或明确页面断言）；②一条一句；③不写实现；④失败行为必写（状态码/错误文案/是否泄露内部信息）。受保护规则 🔒 不可被悄悄改；改这些事实必须产生显式 Diff 等用户审批（防“同源共错”）。
-
-### 三问完整性检查（答不出任何一问 = 回去补）
-
-① 每个字段的取值范围能否用正则/枚举/数值区间精确描述？② 有状态的流程能否画成状态机（含触发条件与 guard）？③ 每个输出的生成逻辑能否用一句话（函数调用）描述？DoR 自检：需求无歧义、技术可行、影响面已盘。
+- 方案自审七项（写进 spec「方案自审」节）：①现有能力盘点（必须实际查）②三选一决策 A 复用 / B 扩展 / C 新建（选 C 必写复用成本 vs 新建成本对比；选 A/B 补“放弃了什么”）③影响面分析（优先 ast-grep/LSP，降级 grep 要注明精度有限）④入口清单（从实际架构扫描；无 UI 变更 → spec §2 写 `入口清单：无 UI 变更`）⑤成本预算 ⑥测试策略（3–5 条 DoD 升格 C 条款）⑦测试服务器配置（C2）：查 runbook 有无 test/staging 分支与部署脚本，有则 Step 7 先提 PR 到 test，无则直接提 main。
+- 技术蓝图（写进 spec「技术蓝图」节）：前端 / 后端 / 数据库 / 环境依赖，不涉及的写“无变更”。
+- 落盘 spec：默认 `docs/specs/YYYY-MM-DD-<英文短名>.md`，模板见 `references/spec-template.md`；节 1 背景+澄清记录 / 2 方案自审+入口清单+流程规则 P1..Pn / 3 技术蓝图 / 4 非目标 / 5 契约条款 C（前置/后置/失败/不变式，🔒 受保护）/ 6 验收标准 A / 7 边界与异常 / 8 三问+DoR。写条款四条硬标准：①可验证 ②一条一句 ③不写实现 ④失败行为必写；🔒 不可被悄悄改，改必须显式 Diff 等用户审批（防“同源共错”）。
+- 三问完整性检查（答不出任何一问 = 回去补）：①取值范围能否用正则/枚举/数值区间精确描述 ②有状态流程能否画成状态机（含触发与 guard）③每个输出的生成逻辑能否一句话描述；DoR 自检：需求无歧义、技术可行、影响面已盘。
 
 ### 签约与 spec-first
 
-- spec 入 git；**spec 首次提交必须 docs-only**（只含 docs：spec + 审查报告，且该提交里的 spec 已含 `status: signed`、`sign_quote: 签约` 与正确 `sign_hash`）；**实现文件**含 `docs/` 下非 spec/reviews、`ship-it/**/*.md`、README、模板、team-mode、scripts/tests——`.md` 不是天然豁免；实现首次提交不得早于最新 signed spec 的 docs-only 提交。
-- `hash_scope`：每个 spec front matter 必须写 `full_body` / `sections_1_8` / `sections_1_8_a_normalized`；`--git-check` 按每个提交内 spec 的 `hash_scope` 计算；缺省按日期/修订推断（旧 spec rev1–3 full_body；v4.7.1 rev1–3 sections_1_8；rev>=4 用 A 归一化）。验收勾选 A 前若为 `sections_1_8`，改为 `sections_1_8_a_normalized`（front matter 不参与 sign_hash，sign_hash 不变）。
-- 签约前机器闸门：`check_spec.py --stage draft`；`--stage spec --print-sign-hash`；`--stage spec --git-check --base <基线>`；`check_roles.py --stage sign`（团队模式 J1）。退出码非零不得请用户签约。
-- 团队模式签约前过 J1：`check_roles.py --stage sign` 退出码 0 才可请用户签约；J1 结论附入签约汇报；所有需要用户拍板的选项必须在正文完整列出。
+- spec 入 git；**spec 首次提交必须 docs-only**（只含 docs：spec + 审查报告，且该提交里的 spec 已含 `status: signed`、`sign_quote: 签约` 与正确 `sign_hash`）；实现首次提交不得早于最新 signed spec 的 docs-only 提交。`hash_scope` 三种取值与推断规则、签约前机器闸门命令清单、团队模式 J1 与目标管理提问，细则见 `references/clarification.md` §5。
 - **签约提醒（原样发送，缺关键词 = FAIL）**：
 
 > 刚才的说明可能造成误解：是否要签约？如果需要签约，请发送“签约”两个字才可以；不发送“签约”两个字，我不会开始编码。只发送这两个字，不要加标点、引号或其他内容。
@@ -185,40 +159,19 @@ python ship-it/board/check_board.py --root .
 - **签约提醒的时机与次数（C8）**：只有「需求定稿（五问 + 范围锁定 + 草稿复核）+ `--stage draft` 绿 + 本轮未提醒过」三条同时满足，才发**一次**正式提醒；
   未定稿时最多说「后面会请你签约」。定稿前贴正式提醒、或一轮内提醒多次 = 流程不合格。
 - 判定：用户消息 `strip()` 后严格等于“签约”才写签约块：`status: signed`、`signed_by`、`signed_at`、`sign_quote: 签约`、`sign_hash`（按 hash_scope）、`confirmed_clauses`、`decisions`；写后跑 `--stage spec` 退出码 0 才编码。主脑不得代写、补记、推断。签约后 spec 正文任何改动 → `sign_hash` 失效，回 draft 重签。
-- 团队模式签约时顺带问：“本次是否启用目标管理（目标 + 任务树）？”用户选择写进需求澄清记录；未答/不启用 = 不创建目标。
 
-### 执行中需求变更 / 暂停重签约
+### 执行中需求变更 / 暂停重签约（细则见 `references/clarification.md` §6）
 
-**中途变更三分流**（C8）：执行中发现新 bug/新需求，先按"性质(同源/无关) × 成熟度(近完成/早期)"分流（主脑判断 + 用户确认），不一刀切暂停：
+- 中途变更三分流（C8）：按"性质(同源/无关) × 成熟度(近完成/早期)"分流（主脑判断 + 用户确认），不一刀切暂停；已核销/已通过项默认冻结不重跑，解冻必须显式声明原因并记入 §9 核销表（C16 机器可查）；无关新项记 `docs/backlog.md`，当前完成后另开 spec 独立走 9 步。
+- 暂停重签约：主脑先回应用户不得沉默；spec 立即置 `status: paused`（不先改正文）+ 暂停前快照到 `tmp/spec-before-<rev>.md` + pause 记录先于任何 spec 编辑落盘 + 监察员向活跃子代理发暂停令；暂停期间只读盘点与 spec 编辑；重新严格“签约”+新 `sign_hash` 后才恢复，受影响闸门重跑。
+- 防膨胀一问：每条拟新增/扩大的内容先问“这个 issue 的目标和验收标准需要它吗？”——需要就回对应步骤补进 spec；不需要就记一笔备查；只有用户同意的才变成新 issue，不得顺手加需求。
 
-| 性质 \ 成熟度 | 近完成 | 早期 |
-|---|---|---|
-| **同源衍生** | ①并入当前：加补充条款，只测新条款，已通过不重跑 | ④并入当前：加补充条款，正常推进 |
-| **无关新项** | ②收尾当前跑到验收，新项记 `docs/backlog.md` 另开契约 | ③看紧急度：更紧急→暂停保存切过去；不紧急→当前继续，新项排队 |
+### 契约作废与重新立项（C8/A4，四步细则与机器校验见 `references/clarification.md` §7）
+> 用户判定契约作废才走（主脑不得自判）：作废判定 → 暂停（`signed→paused` + pause 记录先落盘，文件名不动不删）→ 复盘（retrospective + lesson 沉淀）→ 重新立项（`-redo` 后缀新 spec 走完整 9 步，旧 spec 维持 paused 不复活）。
 
-- **冻结已通过**（C8，C16 机器可查）：已核销 ✅/已通过测试/已验收项，变更后默认冻结不重跑；只有变更真影响已冻结项（如改共用接口）才解冻重跑并显式声明"解冻原因"且记入 §9 核销表（C16：check_spec verify 校验解冻记录）；无关新项不得解冻当前已通过工作。
-- **backlog**：无关新项记 `docs/backlog.md`（时间/描述/严重度/来源），当前完成后另开 spec 独立走 9 步。下列暂停机制只在分流③"新项更紧急+在途早期"才触发，其余三种不粗暴暂停。
+### 小需求快速通道（细则见 `references/clarification.md` §8）
 
-1. 主脑先回应用户（当前状态/影响/下一步），不得沉默。
-2. spec 立即置 `status: paused`（不先改正文）；监察员向所有活跃子代理发暂停/结束令，主脑只向监察员下达意图。
-3. 暂停前把当前 spec 快照到 `tmp/spec-before-<rev>.md`；pause 记录写 `spec_before_revision/hash/snapshot` 且先于任何 spec 编辑落盘；`check_roles.py --stage pause --spec <spec>` 必须为 0。
-4. 暂停期间只做只读盘点与 spec 编辑，不写代码、不提交；宿主不能中断时，等在跑子智能体到安全点/自然结束，只停新派发，记录“未能立即停住”。
-5. 回 Step 2 改 spec 并重新签约（严格“签约”+新 `sign_hash`），签约后才恢复；受影响闸门（start/J1–J4/测试/安全）重跑。
-6. 防膨胀一问：每条拟新增/扩大的内容先问“这个 issue 的目标和验收标准需要它吗？”——需要就回对应步骤补进 spec；不需要就记一笔备查，不进 spec；只有用户同意的才变成新 issue，不得顺手加需求。
-
-### 契约作废与重新立项（C8/A4）
-> 用户判定已签约 spec “改动没达预期”或宣布契约作废时，走四步标准流程（C8 机器校验 + 本节永久文档）。改规则者受规则约束：本流程自身也受其约束。
-1. **作废判定**：用户明确判定契约作废；主脑不得自判。
-2. **暂停**：spec `status: signed→paused` + 追加 `paused_at`/`pause_reason`；**文件名不动不删**（守“不删不复活”）；先落 `docs/reviews/<date>-pause.md` 再改 status（满足 mtime 因果）。
-3. **复盘**：落 `docs/reviews/<date>-retrospective.md`（根因+教训+重做要点）+ memory-lesson 沉淀（验收后 `save_lesson`）。
-4. **重新立项**：落盘新 spec（`<date>-<name>-redo.md`，`-redo` 后缀）；旧 spec 维持 paused 不复活；新 spec 走完整 9 步。
-**机器校验**（C8）：`check_spec.py` 识别 `signed→paused` + 校验 pause/复盘记录存在 + 旧 spec 不复活；`check_roles.find_spec` 同日多候选过滤 paused 取唯一活跃 spec。
-
-### 小需求快速通道
-
-同时满足三条时不建 spec 文件，在 PR 描述里写 4 行 mini-spec：只改 1 个文件且不改接口契约；不涉及 DDL/权限/外部输入；影响面为 0。mini-spec 含目标/非目标/契约 C1..Cn/验收 A1..An。越过任一条件（多文件/改接口/动表/动权限/有外部输入）→ 必须走完整 spec。mini-spec Step 1 需求澄清仍做。资格不可自判：三条门槛由客观事实判定；疑义时走完整 spec 或问用户。
-
-**纯文档/流程改动**：只改文档/注释/README/脚本文案，无代码逻辑/接口/数据/权限变化 → 免安全审查与 spec，PR 写“变更摘要 + 影响面（仅文档）”。判断口径：能不能跑到线上产物里。改动涉及流程规则/skill 本身/agent 行为约束时不可免流程，必须走完整 spec。
+同时满足三条（只改 1 文件不改接口契约 / 不涉及 DDL、权限、外部输入 / 影响面为 0）才可在 PR 里写 4 行 mini-spec（目标/非目标/C/A），越过任一条走完整 spec；资格不可自判，疑义时走完整 spec 或问用户。**纯文档/流程改动**（判断口径：能不能跑到线上产物里）免安全审查与 spec；涉及流程规则/skill 本身/agent 行为约束时不可免流程。
 
 ## Step 3：编码 + 自检
 **开工前机器闸门**（C5）：`check_writes_before_sign.py <spec>` 退出码 0 才编码——spec 未签约（status=draft/paused）时扫 git 工作区，发现实现文件（src/lib/app 等非 docs/.agents/ship-it）被改即退出码 1 拦截；已签约（signed/accepted）退出码 0 放行。与 `check_roles.py --stage start` 并列；把"签约才编码"从事后 git-check 升级为事前编码即拦截。按变更轨道加检查（轨道在 spec「变更类型」节 5 轨道 + spike 特殊态）：feature 有 UI 变更必出前端演示页（Step 2）；bug 必须先交失败测试（先红后绿，证明 bug 真能复现）；perf 必出性能基线与压测对比；framework 必出迁移影响图与全量回归；spike 探索代码进 scratch 分支永不合并主干；refactor 现有测试不许改（只跑不改，改了 = 测试失效）。
@@ -305,7 +258,7 @@ python ship-it/board/check_board.py --root .
 
 ## Step 7：版本号 + PR
 
-先找项目版本来源：`package.json` / `pyproject.toml` / `VERSION` / `CHANGELOG.md` 顶部 / git tag。有则按 SemVer 递增，无则从 `1.0.0` 起。在项目里明确唯一来源，别让两处版本号打架。本 skill 自身三处一致：`ship-it/SKILL.md` frontmatter、`ship-it/CHANGELOG.md`、根 `CHANGELOG.md`（当前 v5.4.2）。
+先找项目版本来源：`package.json` / `pyproject.toml` / `VERSION` / `CHANGELOG.md` 顶部 / git tag。有则按 SemVer 递增，无则从 `1.0.0` 起。在项目里明确唯一来源，别让两处版本号打架。本 skill 自身三处一致：`ship-it/SKILL.md` frontmatter、`ship-it/CHANGELOG.md`、根 `CHANGELOG.md`（当前 v5.5.0）。
 
 提交：`git checkout main && git pull` → `git checkout -b feature/<简短描述>` → `git add -A` → `git commit -m "<type>(<scope>): <摘要> [v<版本号>]"` → `git push origin <branch>` → `gh pr create --base main --head <branch>`。
 
@@ -332,8 +285,12 @@ PR 说明四块缺一不可：①版本号 + 变更摘要；②spec 契约（文
 服务类安全规则：禁止 `pm2 kill` / `pm2 delete all` / `pm2 delete` 不带服务名；只操作具体服务名。操作前先 `pm2 list` 确认当前状态；重启后确认全部 online。前端部署“先清后放”（原子换目录），禁止在旧产物上覆盖。部署前确认目标路径（测试 vs 生产）并确认基线 commit 已合入 main。凭据（`.env` 值、口令、密钥）一律不写进文档、脚本、commit；需要时写“见服务器 `.env`”。耗时不能作为部署失败判据（跨境链路可能 10–60s）；看状态码 + 产物大小/hash 是否与本地一致；有内网/VPN 入口优先用它验证。
 
 ## Step 9：清理 + 变更记录
-1. 删远程/本地已合并分支：`git push origin --delete <branch>` / `git branch -d <branch>`。2. 垃圾零容忍：删除 `tmp/`、`.tmp/`、`.dsh-project-memory/`、`tests/__pycache__/`、`test/**/*.tmp`、`*.gz`；一次性测试脚本、诊断脚本、临时日志、截图、`.bak` 备份、guard manifest 全部清掉；`git status` 只剩有意提交的文件；确认 `.gitignore` 覆盖到位。**局部 Git 校验**（C12）：校验限缩到 spec §2「变更涉及的文件清单」——清单内必须干净，清单外只告警不阻塞。pre-commit hook 说明：`.git/hooks/pre-commit` 是本地门禁，不入库、不提交，Step 9 不删除。
-3. 写变更记录（`CHANGELOG.md` 顶部或项目既有 `deploy-log.md`）：版本、变更内容、测试环境验证、生产部署与验证。4. 同步受影响的文档（端口/表结构/接口/文件清单）。5. 向用户汇报：合并的 PR、版本号、生产状态、清理结果、请强刷提示。
+1. 删远程/本地已合并分支：`git push origin --delete <branch>` / `git branch -d <branch>`。
+2. 垃圾零容忍：删除 `tmp/`、`.tmp/`、`tests/__pycache__/`、`test/**/*.tmp`、`*.gz`；一次性测试脚本、诊断脚本、临时日志、截图、`.bak` 备份、guard manifest 全部清掉；`git status` 只剩有意提交的文件；确认 `.gitignore` 覆盖到位。
+3. `.dsh-project-memory/` 是 DSH 运行时记忆库（v5.5.0 起解除 git 跟踪并进 `.gitignore`）：本地文件保留、不删、不入库。
+4. **证据保护（v5.5.0 C7）**：被 ledger 引用的 `docs/reviews/` 闸门日志是证据不是垃圾——清理前先跑 `python ship-it/board/check_board.py --protect-evidence` 对照白名单，MISSING 项先从 git 恢复再清理。
+5. **局部 Git 校验**（C12）：校验限缩到 spec §2「变更涉及的文件清单」——清单内必须干净，清单外只告警不阻塞。pre-commit hook 说明：`.git/hooks/pre-commit` 是本地门禁，不入库、不提交，Step 9 不删除（安装用 `install-hooks.py`）。
+6. 写变更记录（`CHANGELOG.md` 顶部或项目既有 `deploy-log.md`）：版本、变更内容、测试环境验证、生产部署与验证；同步受影响的文档（端口/表结构/接口/文件清单）；向用户汇报：合并的 PR、版本号、生产状态、清理结果、请强刷提示。
 
 ## 版本号规则
 
@@ -343,7 +300,7 @@ PR 说明四块缺一不可：①版本号 + 变更摘要；②spec 契约（文
 | 新功能 | minor | `1.4.3` → `1.5.0` |
 | 破坏性更新 | major | `1.5.0` → `2.0.0` |
 
-破坏性变更必须在变更摘要里显式标注 ⚠️。本 skill 版本三处一致（当前 v5.4.2），改一处必须同步另两处。
+破坏性变更必须在变更摘要里显式标注 ⚠️。本 skill 版本三处一致（当前 v5.5.0），改一处必须同步另两处。
 
 ## 关键原则
 1. 不跳步：Step 6 用户验收不能省——自动化通过 ≠ 用户验收通过。2. 每步汇报：先更新看板再汇报，再讲做了什么 / 结果 / 下一步。3. 遇阻即停：任何一步失败停下修或等指示，不带病推进。4. spec-first：需求变更先改 spec，再派生代码与测试。5. 默认复用：A/B 优先，选 C 新建必须写成本对比。6. 自测两层性：逻辑正确（条款核销）+ 路径真实（鼠标操作 + 坐标断言）；只过第一层就交付 = 返工。7. 垃圾文件零容忍。8. 凭据纪律。9. 测试只读、只打测试环境。10. 禁止自证：agent 不可自判合规，关键节点（mini-spec 资格 / 纯文档免流程资格 / 核销 ✅ / 能力声明）必须机器可查或用户确认；执行者 ≠ 裁定者 🔒。11. 监督分离：监察员是主脑唯一汇总接口；测试员只做验收测试；代码安全员代码审查+安全检查；裁判员只审契约（不审代码/不测试）；三者只读、只报告，裁判员 PASS 不替代用户验收与机器校验；主脑不得代写审查记录、不得直接给子代理发结束令 🔒。

@@ -1,5 +1,15 @@
 # Changelog — ship-it
 
+## 5.5.0（2026-12-05）
+
+**看板工具链与设计规范 hub（minor）**：
+
+- C1 `new-round` 一键开新一轮（round 事件 + 轮界语义 + 向后兼容）；C2 体积阈值 300KB 自动退化（四档实测入 README）；C4 版本单一事实源收尾（哨兵化）；C5 SKILL.md 398→355 行（细则下沉 clarification.md）；C6 产出物 issue 集合机器比对；C7 `--protect-evidence` 证据白名单；C8 `emit --args-file` 防 shell 吃参。
+- C3 记忆库治理：`.dsh-project-memory/` 归档 knowledge-base 后解除跟踪 + gitignore。
+- C9/C10 设计规范 hub：living-styleguide 发布 `dist/board.css`+`manifest.json`；ship-it 以 `sync-hub.mjs`+`hub.json` 快照+锁消费，`check_board` S10 三方指纹校验。
+
+spec：`ship-it/docs/specs/2026-12-04-board-hub-tooling.md`。minor。
+
 ## 5.4.2（2026-12-04）
 
 **看板表达层 + 流程规则（patch）**：

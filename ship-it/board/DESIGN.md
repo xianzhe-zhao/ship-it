@@ -231,3 +231,7 @@ python ship-it/board/check_board.py --root . --no-style      # 跳过样式层
 - Ant 文档自述「白字压 `#1677ff` 低于 WCAG AA 4.5:1」→ 状态标签改用浅底 + 深字；
 - Ant 的 `menu-item-selected` 用 `#E6F4FF` 浅蓝底 → 「当前」标记沿用该做法，不算破坏 Tabs 规则。
 
+
+## 资产来源（v5.5.0 C9/C10：hub 快照 + 锁）
+
+board.css 的真源是 living-styleguide hub 的 `dist/board.css`（`dist/manifest.json` sha256 锁定）；本仓库存字节一致副本 + `hub.json` 快照锁，`check_board` S10 校验三方一致（hub.json == board.css == design.lock.json）。本 DESIGN.md 仍是视觉规范文档；改样式的合法路径：设计评审 → 更新 hub dist/manifest → ship-it 跑 `sync-hub.mjs` 同步 → design.lock.json 的 design_version +1。
