@@ -9,15 +9,15 @@
     "track": "feature",
     "mode": "2 中改（单干）",
     "issue": "记录并跟进",
-    "updated": "2026-12-05T14:32:21+08:00"
+    "updated": "2026-12-05T14:45:38+08:00"
   },
   "current": {
-    "step": 8,
-    "name": "发布正式系统",
-    "gate": "",
-    "gate_state": "PENDING",
-    "elapsed": "",
-    "next": "清理 + 记录"
+    "step": 9,
+    "name": "清理 + 记录",
+    "gate": "check_board --strict-style",
+    "gate_state": "PASS",
+    "elapsed": "20m",
+    "next": "交付完成"
   },
   "conflicts": [],
   "rings": [
@@ -80,18 +80,18 @@
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "active",
+      "state": "skip",
       "gate": "",
       "elapsed": "",
-      "note": "单系统无正式环境，合并后由用户触发，Step 8 跳过"
+      "note": "单系统无正式环境，Step 8 发布跳过（纯 skill 源码仓库）"
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "pending",
-      "gate": "",
-      "elapsed": "",
-      "note": "v5.5.0 新一轮复位：#40 修复前手工连发 pending（C1 落地后改用 new-round）"
+      "state": "done",
+      "gate": "check_board --strict-style",
+      "elapsed": "20m",
+      "note": "分支已删（本地+远程）、tmp 已清、10 issue 关闭、5 跟进 issue 已开（#51-#55）、backlog 回填"
     }
   ],
   "gates": [
@@ -642,6 +642,24 @@
       "exit": 0,
       "at": "2026-12-05T14:32:21+08:00",
       "log": "docs/reviews/2026-12-05-v550-gate-step7-board.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_board",
+      "stage": "step9",
+      "step": 9,
+      "exit": 1,
+      "at": "2026-12-05T14:45:08+08:00",
+      "log": "docs/reviews/2026-12-05-v550-gate-step9-board.log",
+      "result": "FAIL"
+    },
+    {
+      "name": "check_board",
+      "stage": "step9-final",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-05T14:45:38+08:00",
+      "log": "docs/reviews/2026-12-05-v550-gate-step9-board2.log",
       "result": "PASS"
     }
   ],
@@ -1287,56 +1305,6 @@
       "evidence": [
         "ship-it/docs/specs/2026-12-04-board-hub-tooling.md"
       ]
-    },
-    {
-      "id": "B-28",
-      "desc": "check_title_scope 选「范围清单」行取首个命中，遇无编号叙述行会静默跳过标题校验（与 C6 已修复的选行逻辑同源）；Step 9 开 issue 跟进",
-      "severity": "P2",
-      "source": "Step 3 编码发现",
-      "state": "open",
-      "evidence": [
-        "docs/reviews/2026-12-04-v550-r1-clarification.md"
-      ]
-    },
-    {
-      "id": "B-29",
-      "desc": "契约 P2 白名单未含 hub CHANGELOG.md 但 C9 后置要求写一行（实现从 C9），下轮统一措辞",
-      "severity": "P3",
-      "source": "独立审查 P3-1",
-      "state": "open",
-      "evidence": [
-        "docs/reviews/2026-12-05-independent-review-v550.md"
-      ]
-    },
-    {
-      "id": "B-30",
-      "desc": "sync-hub --check 网络失败退出码口径：C10 限定 sync 模式，§3 蓝图措辞可被读成覆盖 --check，下轮显式区分",
-      "severity": "P3",
-      "source": "独立审查 P3-2",
-      "state": "open",
-      "evidence": [
-        "docs/reviews/2026-12-05-independent-review-v550.md"
-      ]
-    },
-    {
-      "id": "B-31",
-      "desc": "看板/校验三处脆弱点：S10 文本 sha 依赖 LF/无 BOM、退化模式轮次分隔线编号偏移、退化后超 105% 只 WARN",
-      "severity": "P3",
-      "source": "独立审查 P3-7",
-      "state": "open",
-      "evidence": [
-        "docs/reviews/2026-12-05-independent-review-v550.md"
-      ]
-    },
-    {
-      "id": "B-32",
-      "desc": "analysis 假设 2 盘点口径（8 处 vs 4+3+2+短语集，漏列 test_reviewer_judge_contract.py），下轮按文件列全断言清单",
-      "severity": "P3",
-      "source": "独立审查 P3-4",
-      "state": "open",
-      "evidence": [
-        "docs/reviews/2026-12-05-independent-review-v550.md"
-      ]
     }
   ],
   "backlog_closed": [
@@ -1349,13 +1317,63 @@
       "evidence": [
         "docs/reviews/2026-12-04-v550-r1-clarification.md"
       ]
+    },
+    {
+      "id": "B-28",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "id": "B-29",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "id": "B-30",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "id": "B-31",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "id": "B-32",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
     }
   ],
   "stats": {
-    "events": 190,
-    "done": 7,
+    "events": 204,
+    "done": 9,
     "total": 9,
-    "gates": 61,
+    "gates": 63,
     "decisions": 28
   },
   "recent": [
@@ -3440,6 +3458,176 @@
       "step": 7,
       "exit": 0,
       "log": "docs/reviews/2026-12-05-v550-gate-step7-board.log"
+    },
+    {
+      "at": "2026-12-05T14:45:06+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-28",
+      "desc": "已回填 issue 并跟进（见 docs/backlog.md B-28）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/backlog.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:06+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-29",
+      "desc": "已回填 issue 并跟进（见 docs/backlog.md B-29）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/backlog.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:06+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-30",
+      "desc": "已回填 issue 并跟进（见 docs/backlog.md B-30）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/backlog.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:06+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-31",
+      "desc": "已回填 issue 并跟进（见 docs/backlog.md B-31）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/backlog.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:07+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-32",
+      "desc": "已回填 issue 并跟进（见 docs/backlog.md B-32）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/backlog.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:07+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 8,
+      "state": "skip",
+      "gate": "",
+      "elapsed": "",
+      "note": "单系统无正式环境，Step 8 发布跳过（纯 skill 源码仓库）"
+    },
+    {
+      "at": "2026-12-05T14:45:07+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 9,
+      "state": "done",
+      "gate": "check_board --strict-style",
+      "elapsed": "20m",
+      "note": "分支已删（本地+远程）、tmp 已清、10 issue 关闭、5 跟进 issue 已开（#51-#55）、backlog 回填"
+    },
+    {
+      "at": "2026-12-05T14:45:08+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_board",
+      "stage": "step9",
+      "step": 9,
+      "exit": 1,
+      "log": "docs/reviews/2026-12-05-v550-gate-step9-board.log"
+    },
+    {
+      "at": "2026-12-05T14:45:36+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-28",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:36+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-29",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:37+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-30",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:37+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-31",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:37+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-32",
+      "desc": "已回填 issue 并跟进（#51-#55，见 docs/backlog.md）",
+      "severity": "P3",
+      "source": "Step 9 收尾",
+      "state": "done",
+      "evidence": [
+        "docs/reviews/2026-12-05-v550-step9-record.md"
+      ]
+    },
+    {
+      "at": "2026-12-05T14:45:38+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_board",
+      "stage": "step9-final",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-05-v550-gate-step9-board2.log"
     }
   ]
 }

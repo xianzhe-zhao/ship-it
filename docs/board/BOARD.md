@@ -1,11 +1,11 @@
 # 看板 · Ship-it
 
-更新：2026-12-05T14:32:21+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-hub-tooling.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-05T14:45:38+08:00 ｜ spec：ship-it/docs/specs/2026-12-04-board-hub-tooling.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：清理 + 记录
+Step 9 清理 + 记录 ｜ 门禁：check_board --strict-style（PASS）｜ 已用：20m ｜ 下一步：交付完成
 
-进度：已完成 7/9 步（78%）· 当前第 8 步 发布正式系统 ｜ 事件 190 条 ｜ 决策 28 条 ｜ 门禁 61 次
+进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 事件 204 条 ｜ 决策 28 条 ｜ 门禁 63 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -17,8 +17,8 @@ Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步�
 | 5 | 契约核销 | 完成 | check_spec --stage verify | 40m | 核销 10/10；四闸门全绿；独立审查 CONCERNS 无 BLOCK，4 条跟进项入 B-29..B-32 |
 | 6 | 用户验收 | 完成 | check_spec --stage accept | 5m | 用户发「验收」，A1-A10 全勾，accept_commit=e01af31 |
 | 7 | 版本 + PR | 完成 | check_spec --stage accept | 3m | 版本 5.5.0 三处同步（e01af31）+ PR #50 已创建，等用户合并 |
-| 8 | 发布正式系统 | 进行中 |  |  | 单系统无正式环境，合并后由用户触发，Step 8 跳过 |
-| 9 | 清理 + 记录 | 未开始 |  |  | v5.5.0 新一轮复位：#40 修复前手工连发 pending（C1 落地后改用 new-round） |
+| 8 | 发布正式系统 | 跳过 |  |  | 单系统无正式环境，Step 8 发布跳过（纯 skill 源码仓库） |
+| 9 | 清理 + 记录 | 完成 | check_board --strict-style | 20m | 分支已删（本地+远程）、tmp 已清、10 issue 关闭、5 跟进 issue 已开（#51-#55）、backlog 回填 |
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |
@@ -116,6 +116,8 @@ Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步�
 | check_spec | accept | 6 | 0 | PASS | 2026-12-05T14:28:02+08:00 | docs/reviews/2026-12-05-v550-gate-step6-accept.log |
 | check_board | step6 | 6 | 0 | PASS | 2026-12-05T14:28:03+08:00 | docs/reviews/2026-12-05-v550-gate-step6-board.log |
 | check_board | step7 | 7 | 0 | PASS | 2026-12-05T14:32:21+08:00 | docs/reviews/2026-12-05-v550-gate-step7-board.log |
+| check_board | step9 | 9 | 1 | FAIL | 2026-12-05T14:45:08+08:00 | docs/reviews/2026-12-05-v550-gate-step9-board.log |
+| check_board | step9-final | 9 | 0 | PASS | 2026-12-05T14:45:38+08:00 | docs/reviews/2026-12-05-v550-gate-step9-board2.log |
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）
@@ -143,11 +145,11 @@ Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步�
 - [待办] B-24（P2）版本号单一事实源：check_docs 的 EXPECTED_VERSION 硬编码 5.2.1 已漂移两版，应改为读 SKILL.md
 - [待办] B-25（P2）.dsh-project-memory 被 git 跟踪（main 上已有），是否 git rm --cached + 加 .gitignore
 - [待办] B-27（P3）spec §1 五问含「本轮看板以 new-round 自举开轮」措辞，实际本轮开于 C1 实现前（手工复位）；A1 验收以演示 ledger 为准，下一轮实盘用 new-round 自举，验收时请用户复核此差异
-- [待办] B-28（P2）check_title_scope 选「范围清单」行取首个命中，遇无编号叙述行会静默跳过标题校验（与 C6 已修复的选行逻辑同源）；Step 9 开 issue 跟进
-- [待办] B-29（P3）契约 P2 白名单未含 hub CHANGELOG.md 但 C9 后置要求写一行（实现从 C9），下轮统一措辞
-- [待办] B-30（P3）sync-hub --check 网络失败退出码口径：C10 限定 sync 模式，§3 蓝图措辞可被读成覆盖 --check，下轮显式区分
-- [待办] B-31（P3）看板/校验三处脆弱点：S10 文本 sha 依赖 LF/无 BOM、退化模式轮次分隔线编号偏移、退化后超 105% 只 WARN
-- [待办] B-32（P3）analysis 假设 2 盘点口径（8 处 vs 4+3+2+短语集，漏列 test_reviewer_judge_contract.py），下轮按文件列全断言清单
 - [阻塞] K-1 推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187（自 2026-12-04T13:33:02+08:00，第 1 轮）
 - [阻塞] K-2 版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升（自 2026-12-04T13:33:02+08:00，第 1 轮）
 - [已完成] B-26 R2 四项技术方向待用户拍板：Q0 #44 方向 / Q1 #25 机制 / Q2 #40 形态 / Q3 #41 退化
+- [已完成] B-28 已回填 issue 并跟进（#51-#55，见 docs/backlog.md）
+- [已完成] B-29 已回填 issue 并跟进（#51-#55，见 docs/backlog.md）
+- [已完成] B-30 已回填 issue 并跟进（#51-#55，见 docs/backlog.md）
+- [已完成] B-31 已回填 issue 并跟进（#51-#55，见 docs/backlog.md）
+- [已完成] B-32 已回填 issue 并跟进（#51-#55，见 docs/backlog.md）

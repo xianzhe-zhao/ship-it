@@ -149,28 +149,35 @@ ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存�
 
 ## 2026-12-05 · 契约 P2 白名单与 C9 后置措辞自相矛盾（B-29）
 
-- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：待开（Step 9 回填）
+- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#52](https://github.com/xianzhe-zhao/ship-it/issues/52)
 - **现象**：spec §2 P2 白名单只列 `dist/**`、`projects/ship-it-board/**`，未含 hub `CHANGELOG.md`；而 C9 后置要求「hub 侧 CHANGELOG 记一行」。本轮实现从 C9（写了 CHANGELOG）。
 - **修法**：下轮统一措辞——P2 白名单补 `CHANGELOG.md`（或 C9 后置去掉该行），并同步写进 SKILL 的跨仓库边界规则。
 - **来源**：独立审查 P3-1（docs/reviews/2026-12-05-independent-review-v550.md）。
 
 ## 2026-12-05 · sync-hub --check 网络失败退出码口径有解释空间（B-30）
 
-- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：待开（Step 9 回填）
+- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#53](https://github.com/xianzhe-zhao/ship-it/issues/53)
 - **现象**：spec §3 蓝图「网络失败 → 退出码 1」可被读成覆盖 --check；C10 条款把失败行为限定在 sync 模式。实现：--check 网络失败时 WARN + 本地一致性 PASS + 退出码 0（本地锁已一致）。
 - **修法**：下轮在 §3/C10 措辞中显式区分「sync 模式网络失败退出码 1、零改动；--check 网络失败降级本地校验 WARN + 退出码 0」。
 - **来源**：独立审查 P3-2。
 
 ## 2026-12-05 · 看板/校验三处脆弱点（B-31）
 
-- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：待开（Step 9 回填）
+- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#54](https://github.com/xianzhe-zhao/ship-it/issues/54)
 - **现象**：①check_board S10 的文本 sha256 依赖 board.css 为 LF/无 BOM（Windows CRLF 会误报）；②退化模式下轮次分隔线编号在 recent 截断后可能偏移；③退化后产物仍超 105% 只 console.warn 不判红。
 - **修法**：下轮逐条评估——①sha 计算前归一换行；②分隔线编号改由 round 事件计数独立计算；③超 105% 改为可配置硬判红或明确声明为警告级。
 - **来源**：独立审查 P3-7。
 
 ## 2026-12-05 · analysis 产出物危险假设 2 的盘点口径（B-32）
 
-- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：待开（Step 9 回填）
+- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#55](https://github.com/xianzhe-zhao/ship-it/issues/55)
 - **现象**：docs/reviews/2026-12-04-v550-analysis.html 假设 2 写「8 处 SKILL 断言已盘点」，实际为 4+3+2+短语集口径，且漏列唯一实际迁移点所在文件 test_reviewer_judge_contract.py（已登记于测试报告 C5 行）。
 - **修法**：产出物归档后不回溯改写；下轮决策树盘点口径统一为「按文件列全断言清单 + 实际迁移点」，避免「N 处」泛称。
 - **来源**：独立审查 P3-4。
+
+## 2026-12-05 · check_title_scope 选行同源隐患（B-28）
+
+- **状态**：待开契约 ｜ **严重度**：P2 ｜ **Issue**：[#51](https://github.com/xianzhe-zhao/ship-it/issues/51)
+- **现象**：check_title_scope（ship-it/scripts/check_spec.py）取 §1 第一个含「范围清单」的行，若该行是无 #编号 的叙述行（如「优化后需求」提到「范围清单」），scope_ids 为空 → 静默 return，标题-范围一致性校验形同虚设。与 v5.5.0 C6 已修复的选行逻辑同源（C6 已改「同时含范围清单和 #编号」）。
+- **修法**：check_title_scope 同样改为选第一个同时含「范围清单」和 #编号 的行。
+- **来源**：v5.5.0 轮 Step 3 发现（看板 B-28）。
