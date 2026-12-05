@@ -1,0 +1,68 @@
+﻿ship-it 看板校验（check_board v3）
+------------------------------------------------------------
+root  : D:\Project\Ship-it
+ledger: D:\Project\Ship-it\docs\board\ledger.jsonl
+board : D:\Project\Ship-it\docs\board\board.json
+spec  : D:\Project\Ship-it\ship-it\docs\specs\2026-12-04-board-hub-tooling.md
+------------------------------------------------------------
+[PASS] A 事件格式：170 条全部有 type
+[PASS] A 时间单调：170 条事件按追加序递增
+[PASS] A 时区口径：170 条事件全部 +08:00（北京时间）
+[PASS] A 门禁来源：52 条 gate 全部 by=gate
+[PASS] A 完成有据：22 个完成环都能追到 exit=0 的门禁
+[PASS] A 决策依据：27 条全部可追且在允许目录
+[PASS] A 幂等：board.json 与重算结果一致
+[PASS] B 结构：meta / current / rings 齐全
+[PASS] B current.step = 5
+[PASS] B rings 步号连续：1..9
+[PASS] B 门禁留痕：52 条可追
+[PASS] B 决策台账：27 条合格
+[PASS] B 关闭留痕：1 条已关闭项都有依据
+[PASS] B 状态一致：signed ↔ Step 5
+[PASS] C 样式无裸颜色：颜色只在 token 定义行出现
+[PASS] C 间距全部在 4px 刻度上（Ant 组件内边距已白名单）
+[PASS] C 亮/暗变量成对（须成对 33 个）
+[PASS] C 字重只用 400 / 600
+[PASS] C Tabs 激活态无背景填充
+[PASS] C .path 用法正确：行内代码有底、单元格无底
+[PASS] C 内联样式只用变量或百分比（1 处）
+[PASS] C 可访问性基线齐：tab/tabpanel/aria-selected/scope
+[PASS] C 设计锁一致：board.css 未被意外改动（设计 v1）
+[PASS] C hub 锁一致：board.css 与 hub.json 指纹相同（xianzhe-zhao/living-styleguide@main）
+------------------------------------------------------------
+结果 : PASS（0 错误 / 0 警告）
+结论：看板与 ledger / spec 一致
+ship-it 看板校验（check_board v3）
+------------------------------------------------------------
+root  : D:\Project\Ship-it
+ledger: D:\Project\Ship-it\docs\board\ledger.jsonl
+board : D:\Project\Ship-it\docs\board\board.json
+spec  : D:\Project\Ship-it\ship-it\docs\specs\2026-12-04-board-hub-tooling.md
+------------------------------------------------------------
+[PASS] A 事件格式：171 条全部有 type
+[PASS] A 时间单调：171 条事件按追加序递增
+[PASS] A 时区口径：171 条事件全部 +08:00（北京时间）
+[PASS] A 门禁来源：53 条 gate 全部 by=gate
+[PASS] A 完成有据：22 个完成环都能追到 exit=0 的门禁
+[PASS] A 决策依据：27 条全部可追且在允许目录
+[PASS] A 幂等：board.json 与重算结果一致
+[PASS] B 结构：meta / current / rings 齐全
+[PASS] B current.step = 5
+[PASS] B rings 步号连续：1..9
+[PASS] B 门禁留痕：53 条可追
+[PASS] B 决策台账：27 条合格
+[PASS] B 关闭留痕：1 条已关闭项都有依据
+[PASS] B 状态一致：signed ↔ Step 5
+[PASS] C 样式无裸颜色：颜色只在 token 定义行出现
+[PASS] C 间距全部在 4px 刻度上（Ant 组件内边距已白名单）
+[PASS] C 亮/暗变量成对（须成对 33 个）
+[PASS] C 字重只用 400 / 600
+[PASS] C Tabs 激活态无背景填充
+[PASS] C .path 用法正确：行内代码有底、单元格无底
+[PASS] C 内联样式只用变量或百分比（1 处）
+[PASS] C 可访问性基线齐：tab/tabpanel/aria-selected/scope
+[PASS] C 设计锁一致：board.css 未被意外改动（设计 v1）
+[PASS] C hub 锁一致：board.css 与 hub.json 指纹相同（xianzhe-zhao/living-styleguide@main）
+------------------------------------------------------------
+结果 : PASS（0 错误 / 0 警告）
+结论：看板与 ledger / spec 一致
