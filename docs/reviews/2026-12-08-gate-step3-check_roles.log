@@ -1,0 +1,14 @@
+command: ship-it/scripts/check_roles.py --date 2026-12-08 --stage start
+exit: 0
+date   : 2026-12-08
+stage  : start
+reviews: D:\project\ship-it\docs\reviews
+spec   : D:\project\ship-it\docs\specs\2026-12-08-docs-architect-skill.md
+报告   : 2026-12-08-referee-start.md、2026-12-08-security-start.md、2026-12-08-auditor-start.md、2026-12-08-auditor-patrol.md
+  - 2026-12-08-referee-start.md        PASS 证据 0
+  - 2026-12-08-security-start.md       PASS 证据 0
+  - 2026-12-08-auditor-start.md        PASS 证据 0
+  - 2026-12-08-auditor-patrol.md       PASS 证据 0
+WARN   : first-write 标记：path=docs-architect/SKILL.md first_write_at=2026-12-08T12:00:56+08:00
+WARN   : 第一个实现提交：6d2757390aef（2026-12-08T13:03:43+08:00）
+结果   : PASS（0 错误 / 2 警告）

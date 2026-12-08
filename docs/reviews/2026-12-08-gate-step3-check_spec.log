@@ -1,0 +1,17 @@
+command: ship-it/scripts/check_spec.py docs/specs/2026-12-08-docs-architect-skill.md --stage spec
+exit: 0
+spec   : D:\project\ship-it\docs\specs\2026-12-08-docs-architect-skill.md
+stage  : spec
+mode   : new
+条款   : C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13
+验收   : A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14
+sign   : ca17108018b69344ecf94ff8be1e2df5016e2d3af3a3a4fa038738caed4bb29a
+scope  : sections_1_8_a_normalized
+WARN   : front matter 缺少键：accept_prompt（验收前补齐）
+WARN   : front matter 缺少键：accept_requested_at（验收前补齐）
+WARN   : front matter 缺少键：accepted_by（验收前补齐）
+WARN   : front matter 缺少键：accepted_at（验收前补齐）
+WARN   : front matter 缺少键：accept_quote（验收前补齐）
+WARN   : front matter 缺少键：accepted_items（验收前补齐）
+WARN   : front matter 缺少键：accept_commit（验收前补齐）
+结果   : PASS（0 错误 / 7 警告）
