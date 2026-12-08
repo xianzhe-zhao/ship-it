@@ -1,31 +1,35 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-08T15:04:24+08:00",
+  "generated_at": "2026-12-08T16:26:37+08:00",
   "docs": [
     {
       "id": "docs-archive",
       "path": "docs/ARCHIVE.md",
-      "bytes": 1050,
-      "lines": 26,
+      "bytes": 1306,
+      "lines": 31,
       "headings": [
         "归档与重定向（docs/ARCHIVE.md）",
         "归档策略",
         "重定向表",
-        "校验"
+        "校验",
+        "归档索引"
       ],
       "frontmatter": {},
-      "links": [],
+      "links": [
+        "reviews/2026-12-08-archive-index.md",
+        "reviews/2026-12-08-retrospective.md"
+      ],
       "inbound": 1,
       "orphan": false,
-      "sha256": "690cfaecf4d0cbed9d480ca33af3eb7a211374273ea3cd5031f19c0fad6b5fa9",
-      "mtime": "2026-12-08T04:06:02+00:00"
+      "sha256": "74f70f87ed71113ea701e7e0955d86d1b4357f4cd454149d4b3e89d01ef7b21f",
+      "mtime": "2026-12-08T08:25:28+00:00"
     },
     {
       "id": "docs-backlog",
       "path": "docs/backlog.md",
-      "bytes": 16109,
-      "lines": 196,
+      "bytes": 16989,
+      "lines": 205,
       "headings": [
         "Backlog（无关新项 / 暂缓项）",
         "2026-12-04 · 每轮流程开始先问清「轨道 / 形态 / issue 记录」（B-8）",
@@ -52,8 +56,8 @@
       "links": [],
       "inbound": 1,
       "orphan": false,
-      "sha256": "ba4fbdba4287b2c9732e5e3f0f79f20d0c0a5563c0de3f4e2b1e01e7aab1bdc3",
-      "mtime": "2026-12-08T05:37:27+00:00"
+      "sha256": "e6e5a20bc0cb9e2b24ff2622d08f1de9ddf8e12870d2b5ac03a30d9abbff73c4",
+      "mtime": "2026-12-08T08:25:28+00:00"
     },
     {
       "id": "docs-deploy-runbook",
@@ -87,7 +91,7 @@
       "inbound": 2,
       "orphan": false,
       "sha256": "5b121acb394e8f6df19aa5d50f3b7d37f6a973ce4ddb9d5a587ff565fb046cce",
-      "mtime": "2026-12-08T04:07:30+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-readme",
@@ -118,7 +122,7 @@
       "inbound": 1,
       "orphan": false,
       "sha256": "63f452ea61e6232e30510312b530577cd4ec78286eaec75d10be98c37d2ea2e0",
-      "mtime": "2026-12-08T06:27:07+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-11-18-process-violation-retrospective-and-gates",
@@ -1697,7 +1701,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "086a20650127b60484bbfd256edfd3983ca831cde91b3c360f78390264cf714b",
-      "mtime": "2026-11-26T00:28:01+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-11-26-auditor-patrol",
@@ -2938,6 +2942,30 @@
       "mtime": "2026-12-08T01:52:51+00:00"
     },
     {
+      "id": "docs-reviews-2026-12-08-archive-index",
+      "path": "docs/reviews/2026-12-08-archive-index.md",
+      "bytes": 4301,
+      "lines": 73,
+      "headings": [
+        "2026-12-08 归档索引（v6.0.0 轮全部记录，供下次查阅与删除决策）",
+        "一、先看这三个（了解这轮做了什么）",
+        "二、全部记录清单（按可删性分组）",
+        "A 交付物（建议长期保留）",
+        "B 本轮证据（**不建议删**，删了闸门会红）",
+        "C 看板数据（可重生成，建议保留追溯）",
+        "D 可删（下次可自行决定）",
+        "E 已清空（不在库里）",
+        "三、本轮结束时的状态",
+        "四、下次接手的三个入口"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 1,
+      "orphan": false,
+      "sha256": "60c17523575fb5316c05df47107bac2588c01569d6df10e33a3d4281e77c79ba",
+      "mtime": "2026-12-08T08:21:58+00:00"
+    },
+    {
       "id": "docs-reviews-2026-12-08-auditor-patrol",
       "path": "docs/reviews/2026-12-08-auditor-patrol.md",
       "bytes": 57724,
@@ -2969,7 +2997,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "9a6f41bcbbf3f2351bcd82b15b70657c82e2727e5b80d6c4c7718bbb5e4a9548",
-      "mtime": "2026-12-08T07:03:39+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-auditor-start",
@@ -2993,7 +3021,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "0d82f28d97f9a7775b4dd336829000402aa4285e5036396026954e88309a3083",
-      "mtime": "2026-12-08T04:02:05+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-auditor",
@@ -3012,7 +3040,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "1b3593b6f479631150e292299a9e8ef51013847d1fe46c2e3220df6dee301182",
-      "mtime": "2026-12-08T07:03:48+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-docs-ia-audit",
@@ -3033,7 +3061,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "7a7a9394c910c679a2f6ba2dd7dd005fa2f1d1a5b9fef4a63b364fca809087fc",
-      "mtime": "2026-12-08T04:09:50+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-failure-log",
@@ -3051,7 +3079,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "eaa7e49465a682eb633bcd77c3b5b34b9dc7f511f2d1b34d473f7905e5205fb1",
-      "mtime": "2026-12-08T05:08:59+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-path-migration-log",
@@ -3066,7 +3094,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "b56b81ec30d6a087f012810acb4e11d1c8cd457ca404ecbc51941996b766f5b6",
-      "mtime": "2026-12-08T05:30:01+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-referee-j1",
@@ -3095,7 +3123,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "435b6f8495cdced972f0aae3de89b71ca3c133950414da05f8335cb51f08c92e",
-      "mtime": "2026-12-08T03:32:36+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-referee-j3",
@@ -3118,35 +3146,31 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "55b6bda9719fbd69e7419e6417f391e827937763032ed9d14860939f786ebd92",
-      "mtime": "2026-12-08T06:12:35+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-referee-j4",
       "path": "docs/reviews/2026-12-08-referee-J4.md",
-      "bytes": 17192,
-      "lines": 132,
+      "bytes": 14599,
+      "lines": 114,
       "headings": [
-        "2026-12-08 J4 验收前契约审计报告（referee-j4，复审）",
-        "一、结论与阻断理由",
-        "P1-1（阻断）A2 孤儿判红用例被「清单多文件」混淆，不能证明孤儿判红",
-        "P2-A4（P2 级，建议同批修）A4「两处分别验证」未隔离",
-        "二、机器闸门（本次复审实跑，2026-12-08T14:41–14:44+08:00）",
+        "2026-12-08 J4 验收前契约审计报告（referee-j4，终审）",
+        "一、结论",
+        "二、机器闸门（本次终审实跑，2026-12-08T15:05–15:08+08:00）",
         "三、证据",
         "四、A1–A14 核对表",
         "五、C1–C13 核销核对",
-        "六、问题清单",
-        "P1（阻断验收）",
-        "P2（不阻断，建议验收前/下轮处理）",
+        "六、问题清单（残余 P2，不阻断）",
         "七、已核实为真",
-        "八、整改与放行建议",
+        "八、放行建议",
         "九、非最终裁定声明"
       ],
       "frontmatter": {},
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "7a3f484030b1b2b4eb93429f71e15ef483f6d42af14a3f19116e4828c49cf156",
-      "mtime": "2026-12-08T06:45:33+00:00"
+      "sha256": "599a4811f5804a4f36d178bb501bfb8a558ed957a7ddbf3f1c041e77c752b3b0",
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-referee-start",
@@ -3164,7 +3188,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "040c270901900b05acaebb5d4528170392c013a0f0a0bb1249deefea6dba6198",
-      "mtime": "2026-12-08T03:32:40+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-requirements-review",
@@ -3190,7 +3214,31 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "ad744a46133c07731d1494b465d3cd3dfe9d11510281b3a44f03149605e646b3",
-      "mtime": "2026-12-08T03:32:33+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
+    },
+    {
+      "id": "docs-reviews-2026-12-08-retrospective",
+      "path": "docs/reviews/2026-12-08-retrospective.md",
+      "bytes": 5872,
+      "lines": 66,
+      "headings": [
+        "2026-12-08 v6.0.0 docs-architect + 仓库集合化 + 文档重构 · 复盘（归档）",
+        "一、本轮踩到的问题（按性质分类）",
+        "A 流程类（已修 / 已记）",
+        "B 契约 / 校验类（已修）",
+        "C 工具 / 环境类（已降级，留痕）",
+        "D 交付 / 文档类（已披露 / 已登记）",
+        "二、清理结果（Step 9 实查）",
+        "三、本轮记录了什么（可回查清单）",
+        "四、下轮优先修",
+        "五、未解决项索引"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 1,
+      "orphan": false,
+      "sha256": "3ebdd91f8602ffc8bb3778fff81cd5f110896125160eff8f837cc9b22e5db574",
+      "mtime": "2026-12-08T08:21:44+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-security-start",
@@ -3211,7 +3259,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "f7e342b91b453bf94b9afc30e18cfcf2a1f01cdda18d70fdc10fe7f3136a7867",
-      "mtime": "2026-12-08T03:32:37+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-security",
@@ -3234,7 +3282,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "148ddf3bbd43db1bcfb5695eb44cf2b64929ae73b376ba4a789d8f5a7b50192c",
-      "mtime": "2026-12-08T05:43:44+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-reviews-2026-12-08-test-report",
@@ -3267,7 +3315,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "246b25e9bddc69d81b4741c4ed7ccb85faa52650775d37e3d7cdf41366eca75e",
-      "mtime": "2026-12-08T07:01:50+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-security-review-log",
@@ -3314,7 +3362,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "437fd9c150c3aee20903a624dd39fc926d3f215a652221c23411f0f124514b87",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-15-cicd-auto-release-adapt",
@@ -3346,7 +3394,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "a44e392bbee8a0de143b4841195452051fd12e2e63ebe0ce2f18648223d4e3a7",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-16-token-plan-model-registry",
@@ -3379,7 +3427,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "ba030904c4c9d3889d09153d24c75dcaf33d867a8a0f6f3f777c5482ff277c7f",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-17-goal-driven-orchestration",
@@ -3413,7 +3461,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "94c1e0d304503cba4a8e0579b41f75dfb85c936f6730eef3835a48d3ff899634",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-17-goal-orchestration-contract-gaps",
@@ -3443,7 +3491,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "6c2cc2fdc8daf39a131e48d875e14a1fa6bcfd3160669f6f0633d13da4d707e4",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-17-runtime-model-dispatch",
@@ -3477,7 +3525,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "e2c5655c8ece325857c877a521592625a152ffc3fd3248cc9d5971a9983d91f1",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-18-reviewer-judge-roles",
@@ -3511,7 +3559,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "eb71f7022ad0cc4677701c2d509cb722a9bdfc135b86ab700e7423bb37fb60f3",
-      "mtime": "2026-11-27T06:37:05+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-19-contract-gates-and-concision",
@@ -3564,7 +3612,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "accb07006573080d0a90efb243bf5d346a453351e15a4b239f89de8e44a16134",
-      "mtime": "2026-11-27T06:37:05+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-20-skill-concision",
@@ -3618,7 +3666,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "33c0e01baa0b4885b3feb9244e1c1baa20061890fb59bf7a3f7b09fb7c315001",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-21-v4-7-2-fixes",
@@ -3672,7 +3720,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "580b62fa8294d46621c5762452b84b5dd4169770bf44135e37e01d8df1ed3d9f",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-23-v5-0-0-role-clarity-consistency",
@@ -3726,7 +3774,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "7d5f3eb7551af095b805cfed18dddc6cdbcb7f3c48a7e58c0d43c21a820a8f2f",
-      "mtime": "2026-11-27T06:37:05+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-24-v5-1-0-skill-self-consistency",
@@ -3780,7 +3828,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "a741ffcf3705a27c8c7ea653cdfcd1270e46bc9e3a1b30839f8f42aa00dbae64",
-      "mtime": "2026-11-27T05:17:58+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-25-v5-2-0-tracks-roles-degradation",
@@ -3834,7 +3882,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "5b2af03c8d609534dbd6bf5bac53eaafc71b604520646addc19d00647916df3d",
-      "mtime": "2026-11-26T00:28:01+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-26-v5-2-1-reliability-fixes-redo",
@@ -3888,7 +3936,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "1d8763a951ee2dfd255854175e6585a3bb7eabf4fb5677fa70641c05708a6da1",
-      "mtime": "2026-11-27T06:37:05+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-26-v5-2-1-reliability-fixes",
@@ -3944,7 +3992,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "64272269874a74c1f2116e96aad23e460b1ec50cd93d3596f0a892f9cb77d9c4",
-      "mtime": "2026-11-26T08:43:28+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-27-test-server-branch-strategy",
@@ -4001,7 +4049,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "d97df34581d4712ca7b0968e91c93f7916540ff53e4888cda6629845bf52ea70",
-      "mtime": "2026-11-27T15:36:54+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-27-v5-2-1-test-fixes",
@@ -4058,7 +4106,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "05e738c988622e9ab745385c51aa3fcfd6c78877d02a918d97c7122c98c20273",
-      "mtime": "2026-11-27T15:36:54+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-28-rename-and-limit-bump",
@@ -4115,7 +4163,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "5134886eece6401404f5e3d36414a87dd257fe45494e76bb53a2dd798cfd6823",
-      "mtime": "2026-11-30T00:33:18+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-11-30-v5-4-0-backlog-fixes",
@@ -4172,7 +4220,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "3a6dcd88f468dcf03f792c7a52b87675b3ef9d056e659728ca49bf8fa9c2951b",
-      "mtime": "2026-11-30T01:31:12+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-12-04-beijing-timezone",
@@ -4226,7 +4274,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "354a351050216f8c892a94a7f1236ecb341ada9af0835370fbedcf47c105cae4",
-      "mtime": "2026-12-08T01:52:51+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-12-04-board-express-layer",
@@ -4283,7 +4331,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "e8eda0796ee739ac696f8e4b84c32103bed46ef5c87336488f202d8bc4b716f0",
-      "mtime": "2026-12-08T01:52:51+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-12-04-board-hub-tooling",
@@ -4340,13 +4388,13 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "b531e81c70749dfed7a86c210d8f3572908e151d2d4169c53a8dd3e769f4fc5f",
-      "mtime": "2026-12-08T01:52:51+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-specs-2026-12-08-docs-architect-skill",
       "path": "docs/specs/2026-12-08-docs-architect-skill.md",
-      "bytes": 34165,
-      "lines": 294,
+      "bytes": 34803,
+      "lines": 301,
       "headings": [
         "2026-12-08 v6.0.0 docs-architect skill + 集合化 + 文档重构与目录迁移（#23 / #56）— spec 契约",
         "1. 背景与目标（what & why）",
@@ -4376,7 +4424,7 @@
         "spec_revision": "6",
         "created_at": "2026-12-08T10:45:00+08:00",
         "created_by": "lead",
-        "status": "signed",
+        "status": "accepted",
         "sign_prompt": "刚才的说明可能造成误解：是否要签约？如果需要签约，请发送“签约”两个字才可以；不发送“签约”两个字，我不会开始编码。只发送这两个字，不要加标点、引号或其他内容。 spec：`ship-it/docs/specs/2026-12-08-docs-architect-skill.md`；请核对条款与决策。继续/同意/可以/确认/通过/按这个做/没问题/OK 均不算签约；“签约，按这个做”也不算。",
         "sign_requested_at": "2026-12-08T11:34:00+08:00",
         "signed_by": "lead",
@@ -4384,13 +4432,20 @@
         "sign_quote": "签约",
         "sign_hash": "ca17108018b69344ecf94ff8be1e2df5016e2d3af3a3a4fa038738caed4bb29a",
         "confirmed_clauses": "C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13",
+        "accept_prompt": "刚才的说明可能造成误解：是否需要验收？如果需要验收，请发送“验收”两个字才可以；不发送“验收”两个字，我不会进入 PR。只发送这两个字，不要加标点、引号或其他内容。 请按 A1–A14 验收。没问题/测试通过/提交 PR/发吧/可以/同意 均不算验收；“验收，可以发”也不算。",
+        "accept_requested_at": "2026-12-08T15:09:40+08:00",
+        "accepted_by": "lead",
+        "accepted_at": "2026-12-08T15:20:44+08:00",
+        "accept_quote": "验收",
+        "accept_commit": "10081d700a879cc34b6c0c79f21c9e6f621ccfaa",
+        "accepted_items": "A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A13,A14",
         "decisions": "轨道=feature; 形态=3 大改（团队）; issue=记录并跟进（#56 关联 #23）; 版本=ship-it 6.0.0 + docs-architect 1.0.0; 范围=新增 skill + 集合化 + 文档重构 + 目录迁移 + 自审（C1–C13/A1–A14）; 迁移=ship-it/docs/** → docs/**（specs 23 + reviews 1）; CLAUDE.md=删除引用与 stub，只保留 AGENTS.md（历史档案不改）; 签约方式=草稿复核问询后用户直接发送严格「签约」，正式提醒未另行发送（如实记录）; 分支=feature/v6.0.0-docs-architect"
       },
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "5bf082b178ce308a3d77b09d020ac54765979d70215846cb783f3017436559e8",
-      "mtime": "2026-12-08T06:47:23+00:00"
+      "sha256": "56417112281eec223a1512805e774335f7fc7973c5fd7ebfc73545d42f1764fd",
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "docs-templates-review-report",
@@ -4410,7 +4465,7 @@
       "inbound": 1,
       "orphan": false,
       "sha256": "6c3f1f85981dafdb46c08abefa948844fd4c111f4012e6bb4c59dbedc93c8407",
-      "mtime": "2026-12-08T04:06:03+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
       "id": "readme",
@@ -4453,7 +4508,7 @@
       "inbound": 1,
       "orphan": false,
       "sha256": "f7945bb6188c237195bcc9608da89a888735de0ded7fb2b46cf6043851c66410",
-      "mtime": "2026-12-08T04:36:16+00:00"
+      "mtime": "2026-12-08T07:45:16+00:00"
     }
   ],
   "duplicates": [],
