@@ -100,7 +100,7 @@ class C6AnalysisScopeTest(unittest.TestCase):
     正向 = 原样必须绿（自举）；负向 = 产出物多写/漏写编号必须红。
     """
 
-    SPEC_REL = "ship-it/docs/specs/2026-12-04-board-hub-tooling.md"
+    SPEC_REL = "docs/specs/2026-12-04-board-hub-tooling.md"
     ART_REL = "docs/reviews/2026-12-04-v550-analysis.html"
 
     def make_fixture(self, mutate_art=None, mutate_spec=None):
@@ -108,6 +108,7 @@ class C6AnalysisScopeTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
         (root / "ship-it" / "docs" / "specs").mkdir(parents=True)
+        (root / "docs" / "specs").mkdir(parents=True, exist_ok=True)
         (root / "docs" / "reviews").mkdir(parents=True)
         spec_text = (ROOT / self.SPEC_REL).read_text(encoding="utf-8").replace(
             "status: signed", "status: draft", 1)

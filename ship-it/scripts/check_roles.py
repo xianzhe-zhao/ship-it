@@ -682,7 +682,7 @@ def is_impl_path(path):
     item = path.replace("\\", "/")
     if item.startswith("docs/specs/") or item.startswith("docs/reviews/"):
         return False
-    if item.startswith("ship-it/docs/specs/") or item.startswith("ship-it/docs/reviews/"):
+    if item.startswith("ship-it/docs/specs/") or item.startswith("ship-it/docs/reviews/"):  # legacy-layout
         return False
     if item == "CHANGELOG.md":
         return False
@@ -724,8 +724,11 @@ def first_impl_commit(root, spec_rel):
 def resolve_spec(args, root, errors, required=False):
     if args.spec:
         return resolve_in_root(args.spec, root, "spec 路径", errors, must_exist=True)
-    pattern = "ship-it/docs/specs/%s-*.md" % args.date
-    candidates = sorted(Path(root).glob(pattern))
+    patterns = ["docs/specs/%s-*.md" % args.date, "ship-it/docs/specs/%s-*.md" % args.date]  # legacy-layout
+    pattern = patterns[0]
+    candidates = []
+    for item in patterns:
+        candidates.extend(sorted(Path(root).glob(item)))
     if len(candidates) == 1:
         return Path(os.path.realpath(str(candidates[0])))
     if not candidates:

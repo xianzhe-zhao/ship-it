@@ -1548,7 +1548,7 @@ def is_doc_path(path, spec_rel):
         return True
     if item.startswith("docs/specs/") or item.startswith("docs/reviews/"):
         return True
-    if item.startswith("ship-it/docs/specs/") or item.startswith("ship-it/docs/reviews/"):
+    if item.startswith("ship-it/docs/specs/") or item.startswith("ship-it/docs/reviews/"):  # legacy-layout
         return True
     if item == "CHANGELOG.md":
         return True

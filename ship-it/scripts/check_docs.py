@@ -46,6 +46,10 @@ SCAN_FILES = [
     "ship-it/CHANGELOG.md",
     "CHANGELOG.md",
     "docs/deploy-runbook.md",
+    "docs-architect/SKILL.md",
+    "docs-architect/CHANGELOG.md",
+    "docs/README.md",
+    "docs/ARCHIVE.md",
 ]
 DEFAULT_SPEC = "<SPEC>"  # 占位符；resolve_spec 动态选取文件名版本号最高者
 CHANGELOG_FILES = ("ship-it/CHANGELOG.md", "CHANGELOG.md")
@@ -262,13 +266,15 @@ def resolve_spec(root, spec_arg, errors, warnings):
     # 默认：扫 ship-it/docs/specs/*.md，取文件名版本号最高者（SemVer）；并列取文件名日期最新；
     # 无版本号降级取文件名日期最新（同一天取 mtime 最新）
     candidates = []
-    specs_dir = root / "ship-it" / "docs" / "specs"
+    specs_dir = root / "docs" / "specs"
+    if not specs_dir.is_dir():
+        specs_dir = root / "ship-it" / "docs" / "specs"
     if specs_dir.is_dir():
         for item in sorted(specs_dir.glob("*.md")):
             if re.match(r"^\d{4}-\d{2}-\d{2}-", item.name):
                 candidates.append(item)
     if not candidates:
-        warnings.append("ship-it/docs/specs 下没有日期命名的 spec，跳过条款/验收计数检查")
+        warnings.append("docs/specs 下没有日期命名的 spec，跳过条款/验收计数检查")
         return None
     # 优先按文件名版本号选；无版本号的 spec 不参与版本号比较
     with_version = [(parse_spec_version_from_name(c.name), c) for c in candidates]
@@ -736,6 +742,16 @@ def extract_version(rel, lines):
             match = SKILL_VERSION_RE.match(line.strip())
             if match:
                 return match.group(1)
+    elif rel == "docs-architect/SKILL.md":
+        for line in lines[:20]:
+            match = SKILL_VERSION_RE.match(line.strip())
+            if match:
+                return match.group(1)
+    elif rel == "docs-architect/CHANGELOG.md":
+        for line in lines:
+            match = SECTION_VERSION_RE.match(line)
+            if match:
+                return match.group(1)
     elif rel == "ship-it/CHANGELOG.md":
         for line in lines:
             match = SECTION_VERSION_RE.match(line)
@@ -743,11 +759,11 @@ def extract_version(rel, lines):
                 return match.group(1)
     elif rel == "CHANGELOG.md":
         for line in lines:
-            match = ROW_VERSION_RE.match(line)
+            match = SECTION_VERSION_RE.match(line)
             if match:
                 return match.group(1)
         for line in lines:
-            match = SECTION_VERSION_RE.match(line)
+            match = ROW_VERSION_RE.match(line)
             if match:
                 return match.group(1)
     return None
@@ -759,24 +775,35 @@ def check_versions(documents, contradictions, warnings):
         value = extract_version(doc["rel"], doc["lines"])
         if value:
             versions[doc["rel"]] = value
-    if len(versions) >= 2:
-        if len(set(versions.values())) > 1:
+    ship_group = {k: v for k, v in versions.items()
+                  if k in ("ship-it/SKILL.md", "ship-it/CHANGELOG.md", "CHANGELOG.md")}
+    da_group = {k: v for k, v in versions.items() if k.startswith("docs-architect/")}
+    if len(ship_group) >= 2:
+        if len(set(ship_group.values())) > 1:
             contradictions.append({
                 "concept": "version",
-                "values": versions,
-                "message": "版本三处不一致：%s" % "、".join("%s=%s" % (rel, value) for rel, value in sorted(versions.items())),
+                "values": ship_group,
+                "message": "ship-it 版本三处不一致：%s" % "、".join("%s=%s" % (rel, value) for rel, value in sorted(ship_group.items())),
             })
-        elif any(value != EXPECTED_VERSION for value in versions.values()):
+        elif any(value != EXPECTED_VERSION for value in ship_group.values()):
             contradictions.append({
                 "concept": "version",
-                "values": versions,
+                "values": ship_group,
                 "message": "版本三处必须均为 v%s（C12），实际：%s" % (
-                    EXPECTED_VERSION, "、".join(sorted(set(versions.values())))),
+                    EXPECTED_VERSION, "、".join(sorted(set(ship_group.values())))),
             })
-    elif len(versions) == 1:
-        warnings.append("版本三处未找齐（仅 %s），跳过版本一致性检查" % list(versions)[0])
+    elif len(ship_group) == 1:
+        warnings.append("版本三处未找齐（仅 %s），跳过版本一致性检查" % list(ship_group)[0])
     else:
         warnings.append("版本三处未找齐（SKILL/ship-it CHANGELOG/根 CHANGELOG 均缺失），跳过版本一致性检查")
+    if len(da_group) == 2 and len(set(da_group.values())) > 1:
+        contradictions.append({
+            "concept": "version",
+            "values": da_group,
+            "message": "docs-architect 版本不一致：%s" % "、".join("%s=%s" % (rel, value) for rel, value in sorted(da_group.items())),
+        })
+    elif len(da_group) == 1:
+        warnings.append("docs-architect 版本对未找齐（仅 %s），跳过该对校验" % list(da_group)[0])
 
 
 def changelog_47_block(rel, lines):

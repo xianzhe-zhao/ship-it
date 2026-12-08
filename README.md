@@ -4,6 +4,15 @@
 
 支持 DSH / Claude Code / Codex 等 Agent Skills 目录约定的工具。
 
+## Skills 清单
+
+| skill | 版本 | 用途 | 触发 |
+|---|---|---|---|
+| [ship-it](ship-it/SKILL.md) | 6.0.0 | 代码变更 → 测试 → 发布（9 步契约流程） | 改代码、修 bug、加功能、发布、PR |
+| [docs-architect](docs-architect/SKILL.md) | 1.0.0 | 文档体系审计与结构性重构（信息架构 / agent 友好 / token 效率） | 文档体系、信息架构、目录重构、迁移清单 |
+
+文档入口与地图见 [`docs/README.md`](docs/README.md)；机器索引见 [`docs/manifest.yaml`](docs/manifest.yaml)。
+
 ## 9 步流程
 
 | 步骤 | 做什么 | 闸门 |
@@ -54,32 +63,34 @@
 ## 文件结构
 
 ```
-ship-it/
-├── SKILL.md                      # 铁律 + 9 步流程 + 关键原则 + 常见坑 + 反偷懒/反越权红线
-├── scripts/
-│   ├── check_spec.py             # spec 机器校验（--stage draft|spec|verify|accept）
-│   ├── check_roles.py            # 审查报告/开工/暂停闸门（--stage start|pause|sign|verify|accept）
-│   ├── check_docs.py             # 全文一致性与去废话（--root .）
-│   ├── check_text.py             # 文本质量（行数/禁词/重复/矛盾/互引）
-│   ├── spec_hash.py              # hash_scope（full_body/sections_1_8/a_normalized）
-│   ├── pre_commit_check.py       # C10 pre-commit 闸门（check/install-hooks）
-│   ├── install-hooks.py          # 安装 pre-commit hook
-│   └── guard_large_write.py      # >50KB 文本写保护（prepare|check|restore）
-├── board/                        # 看板与决策台账（纯新增，不改 9 步流程）
-│   ├── ledger.py                 # emit / derive / status / config（唯一写入口）
-│   ├── gen-board.mjs             # 生成 BOARD.html + BOARD.md（4 视图）
-│   ├── check_board.py            # A/B/C 三层机器校验
-│   ├── board.css                 # 唯一样式源（Ant Design tokens）
-│   ├── DESIGN.md                 # 视觉规范 + 样式检查项 + 设计锁
-│   └── example/                  # 活样例（spec + 门禁日志 + ledger）
-└── references/
-    ├── rule-style.md             # 文本铁律 + 硬禁用词（C11 判定源）
-    ├── spec-template.md          # spec 模板（front matter 签约/验收块 + 入口清单 + P 规则 + 5 列核销）
-    ├── team-mode.md              # 团队模式角色卡 + 最小可行独立审查 + 报告阶段表 + 裁判单 C5 + 派发协议 + 目标驱动编排
-    ├── security-review.md        # 周期安全审查 playbook
-    ├── security-kb.md            # 代码安全员安全审查库：数据源 + 工具矩阵 + 报告模板
-    ├── self-check.md             # 编码自检：坐标断言 + 六项复查
-    └── project-adaptation.md     # 首次接入项目：两层落地 + 核心功能清单
+/
+├── ship-it/                  # 入口 skill：9 步流程与闸门（6.0.0）
+│   ├── SKILL.md
+│   ├── scripts/              # check_spec / check_roles / check_docs / check_text / ...
+│   ├── board/                # 看板工具（ledger / gen-board / check_board）
+│   ├── references/           # rule-style / spec-template / team-mode / security-review / security-kb.md / self-check / project-adaptation
+│   └── CHANGELOG.md
+├── docs-architect/           # 手艺 skill：文档信息架构审计（1.0.0）
+│   ├── SKILL.md
+│   ├── scripts/scan_docs.py  # inventory / check
+│   ├── references/
+│   ├── templates/
+│   └── CHANGELOG.md
+├── docs/                     # 仓库级文档唯一真源
+│   ├── README.md             # 文档地图（读者/权威性/生命周期）
+│   ├── manifest.yaml         # 机器可读索引（脚本生成，不手改）
+│   ├── ARCHIVE.md            # 归档与重定向
+│   ├── specs/                # 契约（已签约，只读）
+│   ├── reviews/              # 证据与报告
+│   ├── board/                # 看板（生成物）
+│   ├── templates/
+│   └── backlog.md / deploy-runbook.md / security-review-log.md
+├── tests/
+├── .github/workflows/
+├── install.ps1 / install.sh
+├── update.ps1 / update.sh
+├── build.ps1 / build.sh
+└── README.md / CHANGELOG.md
 ```
 
 ## 安装
@@ -96,7 +107,7 @@ cd ship-it
 ./install.sh             # macOS / Linux；已存在时跳过，--force 覆盖
 ```
 
-`install` 脚本给 `ship-it/` 在 `~/.agents/skills/` 建 **junction / symlink**——真源留在仓库，改完即生效，不会产生第二份副本。
+`install` 脚本给 `ship-it/` 与 `docs-architect/` 各建一个 **junction / symlink**——真源留在仓库，改完即生效，不会产生第二份副本。
 
 > 已存在的**真实目录**不会被删（脚本报错让你先移走），避免误删用户数据。
 > DSH / Codex 会实时重扫 `~/.agents/skills`，**无需重启**。
@@ -104,7 +115,7 @@ cd ship-it
 
 ### 方式二：下载 .skill 文件（不想碰 git）
 
-从 [Releases](https://github.com/xianzhe-zhao/ship-it/releases) 下载 `ship-it.skill`，解压到 `~/.agents/skills/ship-it/` 即可。这种方式**无法一键更新**，每次升级需重新下载。
+从 [Releases](https://github.com/xianzhe-zhao/ship-it/releases) 下载 `ship-it.skill` 与 `docs-architect.skill`，分别解压到 `~/.agents/skills/<name>/` 即可。这种方式**无法一键更新**，每次升级需重新下载。
 
 ## 更新
 
@@ -119,7 +130,7 @@ cd ship-it
 ./update.sh
 ```
 
-脚本执行 `git pull`，拉取最新版本。DSH / Codex 会自动重扫 `~/.agents/skills`，无需重启。
+脚本执行 `git pull` 并打印两个 skill 的版本。DSH / Codex 会自动重扫 `~/.agents/skills`，无需重启。
 
 ### 手动
 
@@ -142,9 +153,11 @@ git pull
 ```sh
 # 真源
 ~/.agents/skills/ship-it/          # 目录本体（或指向你仓库的 symlink）
+~/.agents/skills/docs-architect/   # 第二个 skill
 
 # 只有 Claude Code 需要这一步
 ln -s ~/.agents/skills/ship-it ~/.claude/skills/ship-it
+ln -s ~/.agents/skills/docs-architect ~/.claude/skills/docs-architect
 ```
 
 ```powershell
@@ -170,7 +183,7 @@ New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\ship-it" `
 **默认两层，不要给项目再造一份流程 skill**（完整理由与检查清单见 `ship-it/references/project-adaptation.md`）：
 
 1. 装好全局 skill 后，直接提需求即自动启用；
-2. 项目 `CLAUDE.md` / `AGENTS.md` 写约定与红线：声明"执行 ship-it Step 1–9"、PR 必带内容、版本号来源、禁止事项；
+2. 项目 `AGENTS.md` 写约定与红线：声明"执行 ship-it Step 1–9"、PR 必带内容、版本号来源、禁止事项；
 3. 新建 `docs/deploy-runbook.md` 存项目具体值：环境与端口、部署脚本与手动回退、部署后验证、只读回归、回滚卡、服务红线；
 4. 把 `ship-it/references/spec-template.md` 复制到 `docs/specs/_TEMPLATE.md`，标注来源，模板级改动回灌；
 5. 契约核销阶段跑 `python scripts/check_spec.py docs/specs/<文件> --stage verify`（非零退出 = 核销不合格）。
@@ -203,17 +216,17 @@ Get-Content "$env:USERPROFILE\.agents\skills\ship-it\SKILL.md" -TotalCount 5 | S
 `.skill` 文件是构建产物，不入库。从源码构建：
 
 ```powershell
-.\build.ps1        # Windows，输出到 dist\
+.\build.ps1        # Windows，输出两个 .skill 到 dist\
 ```
 ```sh
-./build.sh         # macOS / Linux，输出到 dist/
+./build.sh         # macOS / Linux，输出两个 .skill 到 dist/
 ```
 
 `.skill` 是 zip 格式，解压即得 skill 目录，可直接发给同事安装。
 
 ## 更新记录
 
-见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md)。
+见 [`CHANGELOG.md`](CHANGELOG.md)、[`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md) 与 [`docs-architect/CHANGELOG.md`](docs-architect/CHANGELOG.md)。
 
 ## 作者与商用说明
 
@@ -226,4 +239,3 @@ Get-Content "$env:USERPROFILE\.agents\skills\ship-it\SKILL.md" -TotalCount 5 | S
 ## 许可证
 
 MIT（© xianzhe.zhao），见 [LICENSE](LICENSE)。
-

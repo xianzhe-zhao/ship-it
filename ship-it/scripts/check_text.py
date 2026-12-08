@@ -48,7 +48,9 @@ def resolve_inside(raw, root):
     real = Path(os.path.realpath(str(path)))
     return real if is_inside(real, root) else None
 DEFAULT_RETRO = "docs/reviews/2026-11-19-retrospective.md"
-LIMITS = {"ship-it/SKILL.md": 400, "gitpush/SKILL.md": 60, "retrospective": 150}
+LIMITS = {"ship-it/SKILL.md": 400, "gitpush/SKILL.md": 60, "retrospective": 150,
+          "docs-architect/SKILL.md": 320}
+BOUNDARY_DOCS_ARCH = ("只读诊断", "不改代码", "不写 spec", "不碰看板", "凭据不入文档")
 FALLBACK_BANNED = ["尽量", "适当", "必要时", "原则上", "一般来说", "视情况", "酌情", "看情况", "最好"]
 BOUNDARY_SHIP = ["上传工具", "PR 仅在验收后", "合并仅用户"]
 BOUNDARY_GIT_PUSH = ["不由此 skill 决定"]
@@ -271,6 +273,14 @@ def main(argv=None):
     if "retrospective" in texts:
         check_file("docs/reviews/2026-11-19-retrospective.md", retro, texts["retrospective"],
                    LIMITS["retrospective"], banned, errors, warnings)
+    docs_arch = root / "docs-architect" / "SKILL.md"
+    if docs_arch.is_file():
+        texts["docs-architect/SKILL.md"] = read_text(docs_arch)
+        check_file("docs-architect/SKILL.md", docs_arch, texts["docs-architect/SKILL.md"],
+                   LIMITS["docs-architect/SKILL.md"], banned, errors, warnings)
+        for phrase in BOUNDARY_DOCS_ARCH:
+            if phrase not in texts["docs-architect/SKILL.md"]:
+                errors.append("docs-architect/SKILL.md 缺少边界语：%s" % phrase)
 
     ship_text = texts.get("ship-it/SKILL.md", "")
     git_text = texts.get("gitpush/SKILL.md", "")

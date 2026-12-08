@@ -19,7 +19,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = ROOT / "ship-it" / "docs" / "specs" / "2026-11-18-reviewer-judge-roles.md"
+SPEC = ROOT / "docs" / "specs" / "2026-11-18-reviewer-judge-roles.md"
 
 
 def read(rel: str) -> str:
@@ -417,7 +417,7 @@ class ReviewerJudgeContractTest(unittest.TestCase):
     def test_core_check_spec_spec_stage(self) -> None:
         result = run_check_spec(SPEC, "spec")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        historical = ROOT / "ship-it" / "docs" / "specs" / "2026-11-17-runtime-model-dispatch.md"
+        historical = ROOT / "docs" / "specs" / "2026-11-17-runtime-model-dispatch.md"
         result2 = run_check_spec(historical, "spec")
         self.assertEqual(result2.returncode, 0, result2.stdout + result2.stderr)
 

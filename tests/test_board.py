@@ -389,14 +389,14 @@ class ProcessRuleTest(unittest.TestCase):
 
     def test_c5_file_card_delivery(self) -> None:
         skill = self.read("ship-it/SKILL.md")
-        spec = self.read("ship-it/docs/specs/2026-12-04-board-express-layer.md")
+        spec = self.read("docs/specs/2026-12-04-board-express-layer.md")
         self.assertIn("可点击文件卡片", skill, "C5：SKILL.md 必须写明汇报用文件卡片")
         self.assertIn("禁止用截图代替", skill, "C5：必须禁止用截图代替")
         self.assertIn("可点击文件卡片", spec, "C5：契约里必须有该条款")
 
     def test_c7_dor_is_defined_and_recorded(self) -> None:
         skill = self.read("ship-it/SKILL.md")
-        spec = self.read("ship-it/docs/specs/2026-12-04-board-express-layer.md")
+        spec = self.read("docs/specs/2026-12-04-board-express-layer.md")
         record = self.read("docs/reviews/2026-12-04-r1-clarification.md")
         for token in ("五问", "范围锁定", "草稿复核"):
             self.assertIn(token, skill, "C7：SKILL.md 缺 %s" % token)
@@ -407,7 +407,7 @@ class ProcessRuleTest(unittest.TestCase):
 
     def test_c8_reminder_once_rule(self) -> None:
         skill = self.read("ship-it/SKILL.md")
-        spec = self.read("ship-it/docs/specs/2026-12-04-board-express-layer.md")
+        spec = self.read("docs/specs/2026-12-04-board-express-layer.md")
         self.assertIn("签约提醒的时机与次数", skill, "C8：SKILL.md 必须写明提醒时机与次数")
         self.assertIn("只出现一次", spec, "C8：契约必须写明只提醒一次")
 

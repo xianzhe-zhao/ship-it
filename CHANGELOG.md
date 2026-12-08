@@ -2,6 +2,10 @@
 
 > 本仓库的分发记录。skill 自身的版本变更见 [`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md)。
 
+## 6.0.0（2026-12-08）
+
+ship-it v6.0.0（major，集合化分发）：仓库从单 skill 变为 skill 集合——新增 `docs-architect` 1.0.0（文档信息架构审计与重构）；`build`/`update`/`install` 支持多 skill；契约与证据从 `ship-it/docs/` 迁到仓库级 `docs/`（23 份契约 + 1 份证据，内容不变）；新增文档地图/机器索引/归档重定向/评审模板；只保留 AGENTS.md；`check_text`/`check_docs`/测试/CI 覆盖新 skill。详见 `ship-it/CHANGELOG.md` 与 `docs-architect/CHANGELOG.md`。
+
 ## 5.5.0（2026-12-05）
 
 ship-it v5.5.0：看板工具链与设计规范 hub（minor）——C1 new-round 一键开新一轮；C2 体积阈值退化；C3 记忆库归档 knowledge-base 后解除跟踪；C4 版本单一事实源收尾；C5 SKILL.md 拆分下沉（398→355 行）；C6 产出物一致性校验；C7 证据事前保护；C8 emit --args-file；C9/C10 设计规范 hub 快照+锁消费。关闭 issue #25/#40/#41/#42/#43/#44/#45/#46/#47/#48。详见 [`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md)。
@@ -34,6 +38,7 @@ ship-it v5.2.0：开发流程增强，17 条优化（5 轨道/性能工程师/�
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| v6.0.0 | 2026-12-08 | 集合化分发（major）：新增 docs-architect skill、目录迁移到 docs/、文档重构、只保留 AGENTS.md。spec：docs/specs/2026-12-08-docs-architect-skill.md。major。 |
 | v5.5.0 | 2026-12-05 | 看板工具链与设计规范 hub（minor）：C1 new-round 一键开新一轮；C2 体积阈值退化；C3 记忆库归档后解除跟踪；C4 版本单一事实源收尾；C5 SKILL.md 拆分下沉（398→355）；C6 产出物一致性校验；C7 证据事前保护；C8 emit --args-file；C9/C10 设计规范 hub 快照+锁消费。spec：ship-it/docs/specs/2026-12-04-board-hub-tooling.md。minor。 |
 | v5.4.2 | 2026-12-04 | 看板表达层 + 流程规则（patch）：C1 时间线正序；C2 环事件详细化 + 长备注截断悬停；C3 待办与阻塞可关闭且需依据；C4 时间线全量 + 默认折叠 20 条；C5 汇报改可点文件卡片；C6 决策包三项进契约与看板；C7 需求定稿=五问+范围锁定+草稿复核；C8 签约提醒定稿后只发一次；C9 追问分轮 + 选择器 + R 轮记录；C10 进度卡显示已完成 N/9 与当前第 M 步；新增 check_spec 校验「标题 issue 与范围清单一致」。spec：ship-it/docs/specs/2026-12-04-board-express-layer.md。patch。 |
 | v5.4.1 | 2026-11-30 | 遗留项修复（patch）：C1 修本机 gitpush skill 合规（裁≤60行+补边界语+补push-via-api.js）；C2 §2.12 笔误勘误（新 spec 记录）；C3 🔒 check_roles.py 轮间隔豁免（事件触发降级声明豁免分支）；C4 版本号三处同步。spec：ship-it/docs/specs/2026-11-30-v5.4.0-backlog-fixes.md。patch。 |

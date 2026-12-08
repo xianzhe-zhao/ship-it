@@ -1,5 +1,15 @@
 # Changelog — ship-it
 
+## 6.0.0（2026-12-08）
+
+**集合化分发（major）**：
+
+- 多 skill 分发：`install` 链接全部 skill；`build` 遍历含 SKILL.md 的目录；`update` 打印各 skill 版本；README 增加 Skills 矩阵。
+- 目录迁移：契约与证据从 `ship-it/docs/` 迁到 `docs/`（23 份契约 + 1 份证据，正文不变）；迁移提交 docs-only；ledger 只重写 evidence/spec 字段。
+- 文档重构：`docs/README.md` 地图、`docs/manifest.yaml` 索引、`docs/ARCHIVE.md` 重定向、`docs/templates/review-report.md`。
+- 门禁：`check_text` 覆盖 docs-architect；`check_docs` 每 skill 版本自校验；CI 增加 `scan_docs.py check`。
+- 规则：只保留 AGENTS.md，活文档与脚本中的 CLAUDE.md 引用清零；历史档案不改。
+
 ## 5.5.0（2026-12-05）
 
 **看板工具链与设计规范 hub（minor）**：

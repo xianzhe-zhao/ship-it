@@ -38,7 +38,7 @@ jobs:
           set -o pipefail
           mkdir -p ci-logs
           BASE="${{ steps.base.outputs.sha }}"
-          mapfile -t CHANGED < <(git diff --name-only "$BASE"...HEAD -- 'ship-it/docs/specs/*.md' || true)
+          mapfile -t CHANGED < <(git diff --name-only "$BASE"...HEAD -- 'docs/specs/*.md' 'ship-it/docs/specs/*.md' || true)  # legacy-layout
           if [ "${#CHANGED[@]}" -eq 0 ]; then
             echo "no changed spec; skip check_spec" | tee ci-logs/check_spec.log
             exit 0
@@ -76,6 +76,13 @@ jobs:
           set -o pipefail
           mkdir -p ci-logs
           python ship-it/scripts/check_docs.py --root . 2>&1 | tee ci-logs/check_docs.log
+
+      - name: scan_docs check
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          python docs-architect/scripts/scan_docs.py check --root . --manifest docs/manifest.yaml 2>&1 | tee ci-logs/scan_docs.log
 
       - name: tests
         shell: bash

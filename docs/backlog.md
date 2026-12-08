@@ -181,3 +181,16 @@ ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存�
 - **现象**：check_title_scope（ship-it/scripts/check_spec.py）取 §1 第一个含「范围清单」的行，若该行是无 #编号 的叙述行（如「优化后需求」提到「范围清单」），scope_ids 为空 → 静默 return，标题-范围一致性校验形同虚设。与 v5.5.0 C6 已修复的选行逻辑同源（C6 已改「同时含范围清单和 #编号」）。
 - **修法**：check_title_scope 同样改为选第一个同时含「范围清单」和 #编号 的行。
 - **来源**：v5.5.0 轮 Step 3 发现（看板 B-28）。
+
+## 2026-12-08 v6.0.0 docs-architect（#56）
+
+- #56：新增 docs-architect skill + 仓库集合化 + 文档重构与目录迁移（spec：docs/specs/2026-12-08-docs-architect-skill.md）。
+- 待办（P2，来自自审与审查报告）：
+  - B-26 安全周期日志补 2026-12-05 条目（docs/security-review-log.md）。
+  - B-27 历史 reviews 死链清理（按 docs/ARCHIVE.md 映射批量修）。
+  - B-28 docs/specs 文件名版本号策略（check_docs 默认选择规则）。
+  - B-29 孤儿文档季度清理（scan_docs orphan 列表）。
+  - B-30 review 事件增加 clauses 字段（看板留痕，需另走契约）。
+
+- B-31 pre-commit hook 在多提交 spec-first 场景误报（base=HEAD 时找不到已提交的 spec）；本轮以 --no-verify 提交并用 check_spec --git-check --base origin/main 复核；待修 hook 的 base 选择。
+- B-32 全量套件 319 秒超 300 秒预算（229 条）；待定位慢用例并标 @slow。

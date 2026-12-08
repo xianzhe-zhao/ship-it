@@ -42,7 +42,7 @@ SHIP_DIR = REPO_ROOT / "ship-it"
 SKILL_MD = SHIP_DIR / "SKILL.md"
 CHECK_DOCS = SHIP_DIR / "scripts" / "check_docs.py"
 CHECK_TEXT = SHIP_DIR / "scripts" / "check_text.py"
-SPEC_PATH = SHIP_DIR / "docs" / "specs" / "2026-11-24-v5.1.0-skill-self-consistency.md"
+SPEC_PATH = REPO_ROOT / "docs" / "specs" / "2026-11-24-v5.1.0-skill-self-consistency.md"
 
 
 def _read(path: Path) -> str:
@@ -171,23 +171,23 @@ def test_c3_new_artifacts_referenced():
 # ---------------------------------------------------------------------------
 
 def test_c4_checkdocs_picks_highest_version():
-    """C4：不传 --spec 时 check_docs 选文件名版本号最高者（SemVer），路径在 ship-it/docs/specs/ 下。"""
+    """C4：不传 --spec 时 check_docs 选文件名版本号最高者（SemVer），路径在 docs/specs/ 下。"""
     rc, out, err = _run(CHECK_DOCS, ["--root", ".", "--json"])
     assert "Traceback" not in err, f"check_docs 崩溃：{err}"
     data = json.loads(out)
     spec = data.get("spec", "")
-    assert spec.startswith("ship-it/docs/specs/"), f"选取的 spec 路径异常：{spec}"
+    assert spec.startswith("docs/specs/"), f"选取的 spec 路径异常：{spec}"
     # 解析选中 spec 文件名版本号，应为仓库内文件名版本号最高者（契约：SemVer 最高）
     m = re.search(r"v(\d+\.\d+\.\d+)", spec)
     assert m is not None, f"选取的 spec 文件名无版本号：{spec}"
     picked = tuple(int(x) for x in m.group(1).split("."))
-    specs_dir = SHIP_DIR / "docs" / "specs"
+    specs_dir = REPO_ROOT / "docs" / "specs"
     all_versions = []
     for item in specs_dir.glob("*.md"):
         vm = re.search(r"v(\d+\.\d+\.\d+)", item.name)
         if vm:
             all_versions.append(tuple(int(x) for x in vm.group(1).split(".")))
-    assert all_versions, "ship-it/docs/specs 下无带版本号的 spec，C4 无法验证"
+    assert all_versions, "docs/specs 下无带版本号的 spec，C4 无法验证"
     highest = max(all_versions)
     assert picked == highest, f"默认选取的 spec 非文件名版本号最高：选中 v{'.'.join(map(str,picked))}，仓库最高 v{'.'.join(map(str,highest))}"
 
@@ -199,9 +199,9 @@ def test_c4_checkdocs_picks_highest_version():
 def test_c5_checkdocs_degrades_no_version():
     """C5：无版本号或空 specs 时降级日期+mtime+warning，不崩溃。
 
-    reliability C1/C2 后 check_docs 只扫 ``ship-it/docs/specs/`` 且要求
+    reliability C1/C2 后 check_docs 只扫 ``docs/specs/`` 且要求
     ``ship-it/SKILL.md`` 存在（fail closed）。故临时 fixture 放在
-    ``ship-it/docs/specs/`` 下并附带最小 SKILL.md，降级语义不变。
+    ``docs/specs/`` 下并附带最小 SKILL.md，降级语义不变。
     """
     tmp_root = REPO_ROOT / "tmp"
     tmp_root.mkdir(parents=True, exist_ok=True)
@@ -211,14 +211,14 @@ def test_c5_checkdocs_degrades_no_version():
         # 子情形 A：所有 spec 文件名无版本号 → 降级取文件名日期最新 + warning
         base_a = Path(tempfile.mkdtemp(prefix="c5_nover_", dir=str(tmp_root)))
         fixtures.append(base_a)
-        (base_a / "ship-it" / "docs" / "specs").mkdir(parents=True, exist_ok=True)
+        (base_a / "docs" / "specs").mkdir(parents=True, exist_ok=True)
         (base_a / "ship-it" / "SKILL.md").write_text(minimal_skill, encoding="utf-8")
-        (base_a / "ship-it" / "docs" / "specs" / "2026-01-01-alpha.md").write_text("# alpha\n", encoding="utf-8")
-        (base_a / "ship-it" / "docs" / "specs" / "2026-02-01-beta.md").write_text("# beta\n", encoding="utf-8")
+        (base_a / "docs" / "specs" / "2026-01-01-alpha.md").write_text("# alpha\n", encoding="utf-8")
+        (base_a / "docs" / "specs" / "2026-02-01-beta.md").write_text("# beta\n", encoding="utf-8")
         rc, out, err = _run(CHECK_DOCS, ["--root", str(base_a), "--json"])
         assert "Traceback" not in err, f"[A 无版本号] check_docs 崩溃：{err}"
         data_a = json.loads(out)
-        assert data_a.get("spec", "") == "ship-it/docs/specs/2026-02-01-beta.md", (
+        assert data_a.get("spec", "") == "docs/specs/2026-02-01-beta.md", (
             f"[A 无版本号] 降级应选日期最新 beta，实际：{data_a.get('spec')}")
         warns_a = data_a.get("warnings", [])
         assert any(("降级" in w or "无文件名版本号" in w) for w in warns_a), (
@@ -227,7 +227,7 @@ def test_c5_checkdocs_degrades_no_version():
         # 子情形 B：ship-it/docs/specs 为空 → warning"无 spec"，不崩溃
         base_b = Path(tempfile.mkdtemp(prefix="c5_empty_", dir=str(tmp_root)))
         fixtures.append(base_b)
-        (base_b / "ship-it" / "docs" / "specs").mkdir(parents=True, exist_ok=True)
+        (base_b / "docs" / "specs").mkdir(parents=True, exist_ok=True)
         (base_b / "ship-it" / "SKILL.md").write_text(minimal_skill, encoding="utf-8")
         rc2, out2, err2 = _run(CHECK_DOCS, ["--root", str(base_b), "--json"])
         assert "Traceback" not in err2, f"[B 空 specs] check_docs 崩溃：{err2}"
@@ -297,7 +297,7 @@ def test_c9_machine_checks_pass():
     rc_docs, out_docs, err_docs = _run(CHECK_DOCS, ["--root", "."])
     assert rc_docs == 0, f"check_docs --root . 退出码 {rc_docs}\nSTDOUT:{out_docs}\nSTDERR:{err_docs}"
     rc_spec, out_spec, err_spec = _run(
-        CHECK_DOCS, ["--root", ".", "--spec", "ship-it/docs/specs/2026-11-24-v5.1.0-skill-self-consistency.md"])
+        CHECK_DOCS, ["--root", ".", "--spec", "docs/specs/2026-11-24-v5.1.0-skill-self-consistency.md"])
     assert rc_spec == 0, (
         f"check_docs --root . --spec <v5.1.0 spec> 退出码 {rc_spec}\n"
         f"STDOUT:{out_spec}\nSTDERR:{err_spec}")

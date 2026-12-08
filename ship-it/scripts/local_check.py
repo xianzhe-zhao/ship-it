@@ -56,7 +56,7 @@ def resolve_base(root, base_flag, pr_base_flag):
 
 def changed_specs(root, base):
     """git diff --name-only base..HEAD -- ship-it/docs/specs/*.md，返回改动 spec 列表。"""
-    code, out, _err = run_git(["diff", "--name-only", "%s..HEAD" % base, "--", "ship-it/docs/specs/*.md"], root)
+    code, out, _err = run_git(["diff", "--name-only", "%s..HEAD" % base, "--", "docs/specs/*.md", "ship-it/docs/specs/*.md"], root)  # legacy-layout
     if code != 0:
         return []
     return [line.strip() for line in out.splitlines() if line.strip()]

@@ -45,7 +45,7 @@ ALLOWLIST_FILES = [
     "CHANGELOG.md",
 ]
 ALLOWLIST_GLOBS = [
-    "ship-it/docs/specs/*.md",
+    "ship-it/docs/specs/*.md",  # legacy-layout
     "docs/specs/*.md",
 ]
 SEP_RE = re.compile(r"^:?-+:?$")
