@@ -7,7 +7,7 @@
 | 层 | 放哪 | 写什么 | 谁维护 |
 |---|---|---|---|
 | **流程**（通用） | 全局 skill：`~/.agents/skills/ship-it`（junction 到源仓库） | 9 步的顺序、spec + 核销表 + 回滚卡、条款写法、验收与发布纪律 | 源仓库（`ship-it`） |
-| **约定/红线**（项目） | 项目 `CLAUDE.md` / `AGENTS.md` | "本项目执行 ship-it 的 Step 1–9"、PR 必带内容、版本号来源、禁止事项 | 项目仓库 |
+| **约定/红线**（项目） | 项目 `AGENTS.md` | "本项目执行 ship-it 的 Step 1–9"、PR 必带内容、版本号来源、禁止事项 | 项目仓库 |
 | **操作细节**（项目） | `docs/deploy-runbook.md` | 环境值、部署脚本与手动回退、部署后验证、只读回归、回滚卡、服务操作红线、常用命令 | 项目仓库 |
 | **契约模板**（项目） | `docs/specs/_TEMPLATE.md` | 从 skill 的 `references/spec-template.md` 复制，按项目补"回归范围"等具体项 | 项目仓库（改动需回灌） |
 

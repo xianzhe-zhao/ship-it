@@ -65,7 +65,7 @@ PATROL_REL = "docs/reviews/" + DATE + "-auditor-patrol.md"
 PAUSE_REL = "docs/reviews/" + DATE + "-pause.md"
 FAILURE_REL = "docs/reviews/" + DATE + "-failure-log.md"
 START_ROLES = (("referee", "referee-j1"), ("security", "security-1"), ("auditor", "auditor-1"))
-LEGACY_SPEC_REL = "ship-it/docs/specs/2026-11-17-runtime-model-dispatch.md"
+LEGACY_SPEC_REL = "docs/specs/2026-11-17-runtime-model-dispatch.md"
 TICK = chr(96)
 
 
@@ -1749,7 +1749,7 @@ class ProcessGatesContractTest(unittest.TestCase):
             self.assert_fail(result, "prepare .. 越界应 FAIL")
 
     def test_c8_entry_inventory(self) -> None:
-        spec_text = read_text(ROOT / "ship-it" / "docs" / "specs" / "2026-11-19-contract-gates-and-concision.md")
+        spec_text = read_text(ROOT / "docs" / "specs" / "2026-11-19-contract-gates-and-concision.md")
         self.assertIn("入口清单：无 UI 变更", spec_text, "本 spec 第 2 节必须写 入口清单：无 UI 变更")
         template = read_text(ROOT / "ship-it" / "references" / "spec-template.md")
         self.assertIn("入口清单", template, "模板必须包含入口清单")
@@ -1766,7 +1766,7 @@ class ProcessGatesContractTest(unittest.TestCase):
             self.assert_fail(run_spec(root, "spec"), "UI 变更无入口清单应 FAIL")
 
     def test_c9_p_c_number_isolation(self) -> None:
-        spec_text = read_text(ROOT / "ship-it" / "docs" / "specs" / "2026-11-19-contract-gates-and-concision.md")
+        spec_text = read_text(ROOT / "docs" / "specs" / "2026-11-19-contract-gates-and-concision.md")
         section2 = extract_section(spec_text, 2)
         self.assertNotRegex(section2, r"^- \*\*C\d+", "本 spec 第 2 节不得出现 C 编号标签")
 
@@ -1790,7 +1790,7 @@ class ProcessGatesContractTest(unittest.TestCase):
         words = parse_hard_words(rule_text)
         self.assertTrue(words, "rule-style.md 的硬禁用词节没有可解析的词")
         for rel in ("ship-it/SKILL.md", "README.md", "ship-it/references/spec-template.md",
-                    "ship-it/docs/specs/2026-11-19-contract-gates-and-concision.md"):
+                    "docs/specs/2026-11-19-contract-gates-and-concision.md"):
             text = read_text(ROOT / rel)
             for word in words:
                 with self.subTest(file=rel, word=word):
@@ -2447,7 +2447,7 @@ class ProcessGatesContractTest(unittest.TestCase):
             self.assert_pass(run_spec(root, "spec", "--git-check", "--base", shas[0], "--head", "HEAD"),
                              "C8：--head HEAD 与默认一致应 PASS")
 
-        spec_rel = "ship-it/docs/specs/2026-11-19-contract-gates-and-concision.md"
+        spec_rel = "docs/specs/2026-11-19-contract-gates-and-concision.md"
         if os.environ.get("CI"):
             self.skipTest("CI 环境历史 base commit 不可达（重建分支历史与 origin/main 不同），跳过历史 base 校验")
         # Check if historical commits exist (shallow clone may not have them)
@@ -3007,7 +3007,7 @@ class ProcessGatesContractTest(unittest.TestCase):
         self.assertRegex(docs, r"不重复发送相同状态|不重复.*进度", "C14：不得重复发送相同状态")
 
     def test_a19_sign_hash_scope(self) -> None:
-        real_spec = ROOT / "ship-it" / "docs" / "specs" / "2026-11-19-contract-gates-and-concision.md"
+        real_spec = ROOT / "docs" / "specs" / "2026-11-19-contract-gates-and-concision.md"
         real_text = read_text(real_spec)
         expected = parse_frontmatter(real_text).get("sign_hash", "").strip().lower()
         self.assertRegex(expected, r"^[0-9a-f]{64}$", "A19：真实 spec 必须已签约并含 64 位 sign_hash")

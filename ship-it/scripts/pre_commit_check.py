@@ -127,7 +127,7 @@ def _spec_status(path: Path):
 
 
 def active_specs(root: Path):
-    code, out, _err = run_git(root, ["ls-files", "ship-it/docs/specs/*.md"])
+    code, out, _err = run_git(root, ["ls-files", "docs/specs/*.md", "ship-it/docs/specs/*.md"])  # legacy-layout
     if code != 0:
         return []
     result = []
@@ -194,7 +194,7 @@ def check(root: Path, base_override=None, as_json=False):
     code, out, _err = run_git(root, ["diff", "--name-only", base, head])
     if code == 0:
         changed_specs = [item.strip() for item in out.splitlines()
-                         if (item.strip().startswith("ship-it/docs/specs/") or item.strip().startswith("docs/specs/"))
+                         if (item.strip().startswith("ship-it/docs/specs/") or item.strip().startswith("docs/specs/"))  # legacy-layout
                          and item.strip().endswith(".md")
                          and spec_date(item.strip()) is not None
                          and spec_date(item.strip()) >= NEW_RULES_FROM]

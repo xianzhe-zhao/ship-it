@@ -208,7 +208,7 @@ python -m py_compile ship-it\scripts\check_spec.py ship-it\scripts\check_roles.p
 > 裁判员按优先级读取；不存在则记录「未找到」，不得编造。
 
 1. 用户本轮明确指令 / spec §1「用户约束」与「冲突与裁定」。
-2. 项目规则：本仓库根**无** `AGENTS.md` / `CLAUDE.md`；`.agents/` 无规则文件；以本 runbook 的「系统形态与部署通道」「核心功能清单」「服务红线」为准。
+2. 项目规则：本仓库根**无** `AGENTS.md`；`.agents/` 无规则文件；以本 runbook 的「系统形态与部署通道」「核心功能清单」「服务红线」为准。
 3. 全局：`~/.dsh/AGENTS.md`。
 4. skill 正文：`ship-it/SKILL.md`、`ship-it/references/team-mode.md`。
 5. spec 契约：`docs/specs/<本次>.md`（C 条款 / A 验收 / §7 边界 / §9 核销）。

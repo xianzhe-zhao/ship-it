@@ -31,27 +31,25 @@ def run_py(script: Path, args, cwd=None, timeout=30):
 
 
 class C1SpecDirUnified(unittest.TestCase):
-    """C1：spec 目录统一到 ship-it/docs/specs/。"""
+    """C1：spec 目录统一到仓库级 docs/specs/（v6.0.0 目录迁移后，原断言随契约废止）。"""
 
-    def test_c1_toplevel_docs_specs_deleted(self):
-        """toplevel docs/specs/ 已删除。"""
-        self.assertFalse((ROOT / "docs" / "specs").exists(),
-                         "C1：toplevel docs/specs/ 应已删除")
+    def test_c1_docs_specs_present(self):
+        """docs/specs/ 存在，ship-it/docs/ 已删除。"""
+        self.assertTrue((ROOT / "docs" / "specs").is_dir(), "C1：docs/specs/ 应存在")
+        self.assertFalse((ROOT / "ship-it" / "docs").exists(), "C1：ship-it/docs/ 应已删除")
 
-    def test_c1_ship_it_docs_specs_has_specs(self):
-        """ship-it/docs/specs/ 含 ≥14 个 spec（13 迁入 + v5.2.0 + v5.2.1）。"""
-        specs = list((ROOT / "ship-it" / "docs" / "specs").glob("*.md"))
+    def test_c1_docs_specs_has_specs(self):
+        """docs/specs/ 含 >=14 个 spec。"""
+        specs = list((ROOT / "docs" / "specs").glob("*.md"))
         self.assertGreaterEqual(len(specs), 14,
-                                "C1：ship-it/docs/specs/ 应含 ≥14 个 spec，实际 %d" % len(specs))
+                                "C1：docs/specs/ 应含 >=14 个 spec，实际 %d" % len(specs))
 
     def test_c1_ci_prefix_aligned(self):
-        """CI ship-it-gates.yml 用 ship-it/docs/specs/ 前缀。"""
+        """CI 使用 docs/specs/ 前缀，并保留 ship-it/docs/specs 兼容。"""
         ci = ROOT / ".github" / "workflows" / "ship-it-gates.yml"
         text = ci.read_text(encoding="utf-8")
-        self.assertIn("ship-it/docs/specs/*.md", text,
-                      "C1：CI 应用 ship-it/docs/specs/ 前缀")
-        self.assertNotIn("'docs/specs/*.md'", text,
-                         "C1：CI 不应再用裸 docs/specs/ 前缀")
+        self.assertIn("docs/specs/*.md", text, "C1：CI 应用 docs/specs/ 前缀")
+        self.assertIn("ship-it/docs/specs/*.md", text, "C1：CI 应保留 legacy 前缀兼容")
 
 
 class C2ExpectedVersionDynamic(unittest.TestCase):
@@ -285,7 +283,7 @@ class C8AbandonedContractFlow(unittest.TestCase):
 
     def test_c8_signed_to_paused_recognized(self):
         """check_spec 识别 signed→paused 转换：旧 spec（paused）不报 status 错误。"""
-        spec = ROOT / "ship-it" / "docs" / "specs" / "2026-11-26-v5.2.1-reliability-fixes.md"
+        spec = ROOT / "docs" / "specs" / "2026-11-26-v5.2.1-reliability-fixes.md"
         proc = run_py(SCRIPTS / "check_spec.py",
                       [str(spec), "--stage", "spec"], cwd=ROOT)
         self.assertEqual(proc.returncode, 0,
@@ -302,7 +300,7 @@ class C8AbandonedContractFlow(unittest.TestCase):
 
     def test_c8_old_spec_not_revived(self):
         """旧 spec 维持 paused 不复活（status 仍为 paused）。"""
-        spec = ROOT / "ship-it" / "docs" / "specs" / "2026-11-26-v5.2.1-reliability-fixes.md"
+        spec = ROOT / "docs" / "specs" / "2026-11-26-v5.2.1-reliability-fixes.md"
         text = spec.read_text(encoding="utf-8")
         # 提取 front matter status
         for line in text.splitlines():

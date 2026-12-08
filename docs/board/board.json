@@ -1,23 +1,24 @@
 {
   "schema": 2,
   "meta": {
-    "project": "Ship-it",
-    "spec": "ship-it/docs/specs/2026-12-04-board-hub-tooling.md",
+    "project": "ship-it",
+    "spec": "docs/specs/2026-12-08-docs-architect-skill.md",
     "revision": "",
-    "sign_hash": "37d3285c6207bc5a5525a0cebdc06df085634c8108ef338f34ed343d7bd2fc7d",
+    "sign_hash": "ca17108018b69344ecf94ff8be1e2df5016e2d3af3a3a4fa038738caed4bb29a",
     "status": "accepted",
     "track": "feature",
-    "mode": "2 中改（单干）",
+    "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-05T14:45:38+08:00"
+    "updated": "2026-12-08T15:25:15+08:00",
+    "rounds": 2
   },
   "current": {
-    "step": 9,
-    "name": "清理 + 记录",
-    "gate": "check_board --strict-style",
-    "gate_state": "PASS",
-    "elapsed": "20m",
-    "next": "交付完成"
+    "step": 7,
+    "name": "版本 + PR",
+    "gate": "",
+    "gate_state": "PENDING",
+    "elapsed": "",
+    "next": "发布正式系统"
   },
   "conflicts": [],
   "rings": [
@@ -25,73 +26,73 @@
       "id": 1,
       "name": "需求澄清",
       "state": "done",
-      "gate": "check_spec draft",
-      "elapsed": "45m",
-      "note": "澄清记录+决策树产出物+五问+范围锁定；R1 已答，R2 待答（B-26）"
+      "gate": "requirements-review",
+      "elapsed": "",
+      "note": "需求澄清完成：R1–R6 六轮、5 问、决策包三项；需求分析师终审 PASS"
     },
     {
       "id": 2,
       "name": "spec 契约 + 签约",
       "state": "done",
-      "gate": "check_spec spec",
-      "elapsed": "25m",
-      "note": "用户发「签约」，sign_hash=37d3285c，confirmed C1-C10"
+      "gate": "check_spec --stage spec",
+      "elapsed": "",
+      "note": "spec 签约，check_spec --stage spec 0 错误（gate 事件在前）"
     },
     {
       "id": 3,
       "name": "编码 + 自检",
       "state": "done",
-      "gate": "check_board --strict-style",
-      "elapsed": "80m",
-      "note": "C1-C10 实现+用例全绿（213 条）；跨仓库 C3/C9 已执行（API 通道）"
+      "gate": "check_spec + check_roles + check_docs + check_text + scan_docs",
+      "elapsed": "",
+      "note": "编码完成：docs-architect 13 文件、迁移点 5 处、文档重构、测试 229 条 0 失败；实现提交 6d27573"
     },
     {
       "id": 4,
       "name": "测试两支柱",
       "state": "done",
-      "gate": "tests.run_suite 215/0/0/4 + protect-evidence",
-      "elapsed": "6m",
-      "note": "测试报告落盘（哈希窗口 13:39:48-13:40:17）；两支柱全绿"
+      "gate": "test-suite",
+      "elapsed": "",
+      "note": "测试完成：17 条新增全过；全量 232/0/0/1（SKIP 放行）"
     },
     {
       "id": 5,
       "name": "契约核销",
       "state": "done",
-      "gate": "check_spec --stage verify",
-      "elapsed": "40m",
-      "note": "核销 10/10；四闸门全绿；独立审查 CONCERNS 无 BLOCK，4 条跟进项入 B-29..B-32"
+      "gate": "check_spec + check_roles + check_docs + check_text + scan_docs",
+      "elapsed": "",
+      "note": "核销完成：13/13 条款，测试报告与四份审查齐"
     },
     {
       "id": 6,
       "name": "用户验收",
       "state": "done",
-      "gate": "check_spec --stage accept",
-      "elapsed": "5m",
-      "note": "用户发「验收」，A1-A10 全勾，accept_commit=e01af31"
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "用户验收通过：A1–A14 全勾"
     },
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "done",
-      "gate": "check_spec --stage accept",
-      "elapsed": "3m",
-      "note": "版本 5.5.0 三处同步（e01af31）+ PR #50 已创建，等用户合并"
+      "state": "pending",
+      "gate": "",
+      "elapsed": "",
+      "note": ""
     },
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "skip",
+      "state": "pending",
       "gate": "",
       "elapsed": "",
-      "note": "单系统无正式环境，Step 8 发布跳过（纯 skill 源码仓库）"
+      "note": ""
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "done",
-      "gate": "check_board --strict-style",
-      "elapsed": "20m",
-      "note": "分支已删（本地+远程）、tmp 已清、10 issue 关闭、5 跟进 issue 已开（#51-#55）、backlog 回填"
+      "state": "pending",
+      "gate": "",
+      "elapsed": "",
+      "note": ""
     }
   ],
   "gates": [
@@ -661,6 +662,132 @@
       "at": "2026-12-05T14:45:38+08:00",
       "log": "docs/reviews/2026-12-05-v550-gate-step9-board2.log",
       "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "spec",
+      "step": 2,
+      "exit": 0,
+      "at": "2026-12-08T11:56:49+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step2-spec.log",
+      "result": "PASS"
+    },
+    {
+      "name": "requirements-review",
+      "stage": "step1",
+      "step": 1,
+      "exit": 0,
+      "at": "2026-12-08T12:01:32+08:00",
+      "log": "docs/reviews/2026-12-08-requirements-review.md",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step3-spec",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-08T13:04:31+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step3-check_spec.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step3-start",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-08T13:04:40+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step3-check_roles.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_docs",
+      "stage": "step3",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-08T13:04:43+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step3-check_docs.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_text",
+      "stage": "step3",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-08T13:04:46+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step3-check_text.log",
+      "result": "PASS"
+    },
+    {
+      "name": "scan_docs",
+      "stage": "step3",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-08T13:04:48+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step3-scan_docs.log",
+      "result": "PASS"
+    },
+    {
+      "name": "test-suite",
+      "stage": "step4",
+      "step": 4,
+      "exit": 0,
+      "at": "2026-12-08T14:14:27+08:00",
+      "log": "docs/reviews/2026-12-08-test-report.md",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-08T14:14:29+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step5-spec.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-08T14:14:29+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step5-roles.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_docs",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-08T14:14:30+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step5-docs.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_text",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-08T14:14:31+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step5-text.log",
+      "result": "PASS"
+    },
+    {
+      "name": "scan_docs",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-08T14:14:32+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step5-scan.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step6-accept",
+      "step": 6,
+      "exit": 0,
+      "at": "2026-12-08T15:25:14+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step6-accept.log",
+      "result": "PASS"
     }
   ],
   "decisions": [
@@ -786,7 +913,7 @@
       "decided_by": "user",
       "rationale": "用户消息严格等于「验收」；accept_commit=621b2de",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-beijing-timezone.md"
+        "docs/specs/2026-12-04-beijing-timezone.md"
       ],
       "reversible": true
     },
@@ -954,7 +1081,7 @@
       "decided_by": "user",
       "rationale": "用户消息严格等于「验收」；accept_commit=97023b8",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-board-express-layer.md"
+        "docs/specs/2026-12-04-board-express-layer.md"
       ],
       "reversible": true
     },
@@ -1039,7 +1166,7 @@
       "decided_by": "user",
       "rationale": "草稿复核问询后用户直接签约；正式提醒未另行发送，sign_prompt 存模板原文并在 decisions 如实记录",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-board-hub-tooling.md",
+        "docs/specs/2026-12-04-board-hub-tooling.md",
         "docs/reviews/2026-12-04-v550-r1-clarification.md"
       ],
       "reversible": true
@@ -1074,16 +1201,333 @@
       "decided_by": "user",
       "rationale": "验收汇报 5 项+披露齐备；A1-A10 全勾；accept_commit=e01af31；独立审查 CONCERNS 无 BLOCK",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-board-hub-tooling.md",
+        "docs/specs/2026-12-04-board-hub-tooling.md",
         "docs/reviews/2026-12-05-test-report-v550.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-030",
+      "at": "2026-12-08T10:39:54+08:00",
+      "step": 1,
+      "question": "本仓库文档重构边界（R3）",
+      "options": [
+        "只新增地图/索引/归档/模板",
+        "允许移动未签约文件",
+        "只出方案不动仓库"
+      ],
+      "chosen": "重构另立契约，本轮不重构仓库文档",
+      "decided_by": "agent",
+      "rationale": "用户要求用单独契约把重构流程做好；先用新 skill 审计再签约",
+      "evidence": [
+        "docs/reviews/2026-12-08-docs-architect-analysis.html"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-031",
+      "at": "2026-12-08T10:39:54+08:00",
+      "step": 1,
+      "question": "docs-architect 默认产出物（R3）",
+      "options": [
+        "报告 + 机器清单",
+        "报告 + 清单 + 迁移脚本",
+        "只出 md 报告"
+      ],
+      "chosen": "审计报告 + 机器清单（inventory JSON）",
+      "decided_by": "agent",
+      "rationale": "机器可复核；迁移脚本留待重构契约",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-032",
+      "at": "2026-12-08T10:39:54+08:00",
+      "step": 1,
+      "question": "团队模式角色范围（R3）",
+      "options": [
+        "全角色",
+        "精简：只读审查 + 测试"
+      ],
+      "chosen": "全角色：监察员/裁判员/代码安全员/测试员",
+      "decided_by": "agent",
+      "rationale": "多文件 + 新脚本 + 工具链改动，按规则走全角色",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-033",
+      "at": "2026-12-08T10:39:55+08:00",
+      "step": 1,
+      "question": "Step 6 验收方式（R3）",
+      "options": [
+        "A1–A8 逐条人工核对",
+        "机器校验为主 + 人工抽检"
+      ],
+      "chosen": "A1–A8 逐条人工核对",
+      "decided_by": "agent",
+      "rationale": "用户选择逐条核对；机器校验为并列必要条件",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-029",
+      "at": "2026-12-08T10:40:14+08:00",
+      "step": 1,
+      "question": "交付物展示方式（R3）",
+      "options": [
+        "看板 BOARD.html",
+        "分析页 HTML",
+        "spec 契约",
+        "测试报告 + 核销表",
+        "PR 四块说明"
+      ],
+      "chosen": "看板 + 分析页 + spec + 测试报告与核销表",
+      "decided_by": "agent",
+      "rationale": "用户多选四项；PR 四块仍按 Step 7 规范写",
+      "evidence": [
+        "docs/reviews/2026-12-08-docs-architect-analysis.html"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-034",
+      "at": "2026-12-08T10:44:54+08:00",
+      "step": 1,
+      "question": "文档重构是否并入本轮（R4）",
+      "options": [
+        "本轮一并做",
+        "另立契约下一轮"
+      ],
+      "chosen": "本轮一并做：skill + 工具链 + 文档重构 + 自审一次性完成",
+      "decided_by": "agent",
+      "rationale": "用户要求一次性做好，都一起做好",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-035",
+      "at": "2026-12-08T10:50:58+08:00",
+      "step": 1,
+      "question": "目录迁移范围（R5）",
+      "options": [
+        "全迁：specs 与 reviews 到 docs/",
+        "只迁 specs",
+        "不迁目录"
+      ],
+      "chosen": "全迁：ship-it/docs/specs 与 ship-it/docs/reviews 迁到仓库级 docs/",
+      "decided_by": "agent",
+      "rationale": "用户要求目录也一起迁移；skill 包不带仓库契约与证据",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-036",
+      "at": "2026-12-08T11:13:07+08:00",
+      "step": 1,
+      "question": "D-030「重构另立契约」是否被推翻（R4）",
+      "options": [
+        "推翻，本轮一并做",
+        "维持另立契约"
+      ],
+      "chosen": "推翻：本轮一并做（见 D-034）",
+      "decided_by": "agent",
+      "rationale": "R4 用户要求一次性做好，都一起做好",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-037",
+      "at": "2026-12-08T11:13:08+08:00",
+      "step": 1,
+      "question": "CLAUDE.md 去留（R6）",
+      "options": [
+        "删除 CLAUDE.md 与 stub，只保留 AGENTS.md",
+        "保留 stub",
+        "保留 CLAUDE.md"
+      ],
+      "chosen": "删除 CLAUDE.md 与 stub，只保留 AGENTS.md",
+      "decided_by": "agent",
+      "rationale": "R6 用户明确不留 stub；活文件 9 处引用清零，历史档案不改",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-038",
+      "at": "2026-12-08T11:18:49+08:00",
+      "step": 1,
+      "question": "验收项编号以哪份为准（D-033 写 A1–A8）",
+      "options": [
+        "以本轮 spec 为准 A1–A14",
+        "维持 A1–A8"
+      ],
+      "chosen": "以本轮 spec 为准：A1–A14（D-033 的 A1–A8 作废）",
+      "decided_by": "agent",
+      "rationale": "spec 扩到 C1–C13/A1–A14；D-033 为早期记录",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-039",
+      "at": "2026-12-08T11:56:31+08:00",
+      "step": 2,
+      "question": "v6.0.0 契约签约（C1–C13 / A1–A14）",
+      "options": [
+        "签约",
+        "打回修改"
+      ],
+      "chosen": "签约（2026-12-08T11:55:33，strip 后严格等于「签约」）",
+      "decided_by": "agent",
+      "rationale": "草稿复核问询后用户直接发送严格「签约」；正式提醒未另行发送（如实记录）；J1 PASS 51 证据",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-040",
+      "at": "2026-12-08T15:25:14+08:00",
+      "step": 6,
+      "question": "v6.0.0 验收（A1–A14）",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-08T15:20:44，strip 后严格等于「验收」）",
+      "decided_by": "agent",
+      "rationale": "A1–A14 汇报后用户直接发送严格「验收」；J4 PASS、18 用例、233/0/0/1",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
       ],
       "reversible": true
     }
   ],
   "patrol": [],
   "pauses": [],
-  "reviews": [],
-  "tests": [],
+  "reviews": [
+    {
+      "at": "2026-12-08T11:33:01+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J1",
+      "verdict": "PASS",
+      "report": "docs/reviews/2026-12-08-referee-J1.md",
+      "_line": 226
+    },
+    {
+      "at": "2026-12-08T15:09:10+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J4",
+      "verdict": "PASS",
+      "report": "docs/reviews/2026-12-08-referee-J4.md",
+      "_line": 254
+    }
+  ],
+  "tests": [
+    {
+      "at": "2026-12-08T13:22:49+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 14,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 14,
+      "_line": 240
+    },
+    {
+      "at": "2026-12-08T13:57:10+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 16,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 16,
+      "_line": 241
+    },
+    {
+      "at": "2026-12-08T14:06:34+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 17,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 17,
+      "_line": 242
+    },
+    {
+      "at": "2026-12-08T14:37:40+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 18,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 18,
+      "_line": 251
+    },
+    {
+      "at": "2026-12-08T14:54:35+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 18,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 18,
+      "_line": 252
+    },
+    {
+      "at": "2026-12-08T15:02:08+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 18,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 18,
+      "_line": 253
+    }
+  ],
   "blocks": [
     {
       "id": "K-1",
@@ -1303,7 +1747,7 @@
       "source": "Step 3 编码自查",
       "state": "open",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-board-hub-tooling.md"
+        "docs/specs/2026-12-04-board-hub-tooling.md"
       ]
     }
   ],
@@ -1367,14 +1811,64 @@
       "evidence": [
         "docs/reviews/2026-12-05-v550-step9-record.md"
       ]
+    },
+    {
+      "id": "B-33",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "id": "B-34",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "id": "B-35",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "id": "B-36",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "id": "B-37",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
     }
   ],
   "stats": {
-    "events": 204,
-    "done": 9,
+    "events": 258,
+    "done": 6,
     "total": 9,
-    "gates": 63,
-    "decisions": 28
+    "gates": 77,
+    "decisions": 40
   },
   "recent": [
     {
@@ -1829,7 +2323,7 @@
       "chosen": "A1-A3 全勾，验收通过",
       "rationale": "用户消息严格等于「验收」；accept_commit=621b2de",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-beijing-timezone.md"
+        "docs/specs/2026-12-04-beijing-timezone.md"
       ],
       "reversible": true
     },
@@ -2630,7 +3124,7 @@
       "chosen": "A1-A10 全勾，验收通过",
       "rationale": "用户消息严格等于「验收」；accept_commit=97023b8",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-board-express-layer.md"
+        "docs/specs/2026-12-04-board-express-layer.md"
       ],
       "reversible": true
     },
@@ -3049,7 +3543,7 @@
       "chosen": "签约（2026-12-05 00:09:09，strip 后严格两字）",
       "rationale": "草稿复核问询后用户直接签约；正式提醒未另行发送，sign_prompt 存模板原文并在 decisions 如实记录",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-board-hub-tooling.md",
+        "docs/specs/2026-12-04-board-hub-tooling.md",
         "docs/reviews/2026-12-04-v550-r1-clarification.md"
       ],
       "reversible": true
@@ -3094,7 +3588,7 @@
       "source": "Step 3 编码自查",
       "state": "open",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-board-hub-tooling.md"
+        "docs/specs/2026-12-04-board-hub-tooling.md"
       ]
     },
     {
@@ -3394,7 +3888,7 @@
       "chosen": "验收（2026-12-05 14:25:42，strip 后严格两字）",
       "rationale": "验收汇报 5 项+披露齐备；A1-A10 全勾；accept_commit=e01af31；独立审查 CONCERNS 无 BLOCK",
       "evidence": [
-        "ship-it/docs/specs/2026-12-04-board-hub-tooling.md",
+        "docs/specs/2026-12-04-board-hub-tooling.md",
         "docs/reviews/2026-12-05-test-report-v550.md"
       ],
       "reversible": true
@@ -3628,6 +4122,682 @@
       "step": 9,
       "exit": 0,
       "log": "docs/reviews/2026-12-05-v550-gate-step9-board2.log"
+    },
+    {
+      "at": "2026-12-08T10:31:56+08:00",
+      "type": "round",
+      "by": "lead",
+      "spec": "docs/specs/2026-12-08-docs-architect-skill.md",
+      "note": "docs-architect skill + 仓库 skill 集合化第一步（issue #23 / #56）"
+    },
+    {
+      "at": "2026-12-08T10:32:12+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-33",
+      "desc": "交付物展示方式：每一步要看哪些产出物（看板 BOARD.html / 分析页 / spec / 测试报告 / 核销表 / PR 四块）",
+      "severity": "P1",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T10:32:12+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-34",
+      "desc": "文档重构边界：只新增地图/索引/归档/模板，还是允许移动现有文件与目录",
+      "severity": "P1",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T10:32:13+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-35",
+      "desc": "新 skill 产出物形态：审计报告 + 机器清单，是否附带可执行迁移脚本",
+      "severity": "P2",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T10:32:13+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-36",
+      "desc": "团队模式角色范围：全角色（监察员/裁判员/代码安全员/测试员）还是精简为只读审查 + 测试",
+      "severity": "P1",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T10:32:14+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-37",
+      "desc": "验收方式：A1–A10 逐条人工核对，还是机器校验为主 + 人工抽检",
+      "severity": "P2",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T10:39:54+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-030",
+      "step": 1,
+      "question": "本仓库文档重构边界（R3）",
+      "options": [
+        "只新增地图/索引/归档/模板",
+        "允许移动未签约文件",
+        "只出方案不动仓库"
+      ],
+      "chosen": "重构另立契约，本轮不重构仓库文档",
+      "rationale": "用户要求用单独契约把重构流程做好；先用新 skill 审计再签约",
+      "evidence": [
+        "docs/reviews/2026-12-08-docs-architect-analysis.html"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T10:39:54+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-031",
+      "step": 1,
+      "question": "docs-architect 默认产出物（R3）",
+      "options": [
+        "报告 + 机器清单",
+        "报告 + 清单 + 迁移脚本",
+        "只出 md 报告"
+      ],
+      "chosen": "审计报告 + 机器清单（inventory JSON）",
+      "rationale": "机器可复核；迁移脚本留待重构契约",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T10:39:54+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-032",
+      "step": 1,
+      "question": "团队模式角色范围（R3）",
+      "options": [
+        "全角色",
+        "精简：只读审查 + 测试"
+      ],
+      "chosen": "全角色：监察员/裁判员/代码安全员/测试员",
+      "rationale": "多文件 + 新脚本 + 工具链改动，按规则走全角色",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T10:39:55+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-033",
+      "step": 1,
+      "question": "Step 6 验收方式（R3）",
+      "options": [
+        "A1–A8 逐条人工核对",
+        "机器校验为主 + 人工抽检"
+      ],
+      "chosen": "A1–A8 逐条人工核对",
+      "rationale": "用户选择逐条核对；机器校验为并列必要条件",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T10:40:11+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-33",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "at": "2026-12-08T10:40:12+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-34",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "at": "2026-12-08T10:40:12+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-35",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "at": "2026-12-08T10:40:13+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-36",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "at": "2026-12-08T10:40:13+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-37",
+      "desc": null,
+      "severity": "P2",
+      "source": "",
+      "state": "done",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ]
+    },
+    {
+      "at": "2026-12-08T10:40:14+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-029",
+      "step": 1,
+      "question": "交付物展示方式（R3）",
+      "options": [
+        "看板 BOARD.html",
+        "分析页 HTML",
+        "spec 契约",
+        "测试报告 + 核销表",
+        "PR 四块说明"
+      ],
+      "chosen": "看板 + 分析页 + spec + 测试报告与核销表",
+      "rationale": "用户多选四项；PR 四块仍按 Step 7 规范写",
+      "evidence": [
+        "docs/reviews/2026-12-08-docs-architect-analysis.html"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T10:44:54+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-034",
+      "step": 1,
+      "question": "文档重构是否并入本轮（R4）",
+      "options": [
+        "本轮一并做",
+        "另立契约下一轮"
+      ],
+      "chosen": "本轮一并做：skill + 工具链 + 文档重构 + 自审一次性完成",
+      "rationale": "用户要求一次性做好，都一起做好",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T10:50:58+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-035",
+      "step": 1,
+      "question": "目录迁移范围（R5）",
+      "options": [
+        "全迁：specs 与 reviews 到 docs/",
+        "只迁 specs",
+        "不迁目录"
+      ],
+      "chosen": "全迁：ship-it/docs/specs 与 ship-it/docs/reviews 迁到仓库级 docs/",
+      "rationale": "用户要求目录也一起迁移；skill 包不带仓库契约与证据",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T11:13:07+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-036",
+      "step": 1,
+      "question": "D-030「重构另立契约」是否被推翻（R4）",
+      "options": [
+        "推翻，本轮一并做",
+        "维持另立契约"
+      ],
+      "chosen": "推翻：本轮一并做（见 D-034）",
+      "rationale": "R4 用户要求一次性做好，都一起做好",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T11:13:08+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-037",
+      "step": 1,
+      "question": "CLAUDE.md 去留（R6）",
+      "options": [
+        "删除 CLAUDE.md 与 stub，只保留 AGENTS.md",
+        "保留 stub",
+        "保留 CLAUDE.md"
+      ],
+      "chosen": "删除 CLAUDE.md 与 stub，只保留 AGENTS.md",
+      "rationale": "R6 用户明确不留 stub；活文件 9 处引用清零，历史档案不改",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T11:18:49+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-038",
+      "step": 1,
+      "question": "验收项编号以哪份为准（D-033 写 A1–A8）",
+      "options": [
+        "以本轮 spec 为准 A1–A14",
+        "维持 A1–A8"
+      ],
+      "chosen": "以本轮 spec 为准：A1–A14（D-033 的 A1–A8 作废）",
+      "rationale": "spec 扩到 C1–C13/A1–A14；D-033 为早期记录",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T11:33:01+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J1",
+      "verdict": "PASS",
+      "report": "docs/reviews/2026-12-08-referee-J1.md"
+    },
+    {
+      "at": "2026-12-08T11:56:31+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-039",
+      "step": 2,
+      "question": "v6.0.0 契约签约（C1–C13 / A1–A14）",
+      "options": [
+        "签约",
+        "打回修改"
+      ],
+      "chosen": "签约（2026-12-08T11:55:33，strip 后严格等于「签约」）",
+      "rationale": "草稿复核问询后用户直接发送严格「签约」；正式提醒未另行发送（如实记录）；J1 PASS 51 证据",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T11:56:49+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "spec",
+      "step": 2,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step2-spec.log"
+    },
+    {
+      "at": "2026-12-08T11:57:05+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 2,
+      "state": "done",
+      "gate": "check_spec --stage spec",
+      "elapsed": "",
+      "note": "spec 签约，check_spec --stage spec 0 错误（gate 事件在前）"
+    },
+    {
+      "at": "2026-12-08T12:01:32+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "requirements-review",
+      "stage": "step1",
+      "step": 1,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-requirements-review.md"
+    },
+    {
+      "at": "2026-12-08T12:01:32+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 1,
+      "state": "done",
+      "gate": "requirements-review",
+      "elapsed": "",
+      "note": "需求澄清完成：R1–R6 六轮、5 问、决策包三项；需求分析师终审 PASS"
+    },
+    {
+      "at": "2026-12-08T12:57:59+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "active",
+      "gate": "",
+      "elapsed": "",
+      "note": "Step 3 编码：docs-architect skill + 迁移点 + 文档重构已落盘，全量套件运行中"
+    },
+    {
+      "at": "2026-12-08T13:04:31+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step3-spec",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step3-check_spec.log"
+    },
+    {
+      "at": "2026-12-08T13:04:40+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step3-start",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step3-check_roles.log"
+    },
+    {
+      "at": "2026-12-08T13:04:43+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_docs",
+      "stage": "step3",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step3-check_docs.log"
+    },
+    {
+      "at": "2026-12-08T13:04:46+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_text",
+      "stage": "step3",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step3-check_text.log"
+    },
+    {
+      "at": "2026-12-08T13:04:48+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "scan_docs",
+      "stage": "step3",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step3-scan_docs.log"
+    },
+    {
+      "at": "2026-12-08T13:04:49+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "done",
+      "gate": "check_spec + check_roles + check_docs + check_text + scan_docs",
+      "elapsed": "",
+      "note": "编码完成：docs-architect 13 文件、迁移点 5 处、文档重构、测试 229 条 0 失败；实现提交 6d27573"
+    },
+    {
+      "at": "2026-12-08T13:06:28+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 4,
+      "state": "active",
+      "gate": "",
+      "elapsed": "",
+      "note": "Step 4 测试：测试员独立跑全量套件；安全员/裁判员/监察员出 Step 5 证据"
+    },
+    {
+      "at": "2026-12-08T13:22:49+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 14,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 14
+    },
+    {
+      "at": "2026-12-08T13:57:10+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 16,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 16
+    },
+    {
+      "at": "2026-12-08T14:06:34+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 17,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 17
+    },
+    {
+      "at": "2026-12-08T14:14:27+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "test-suite",
+      "stage": "step4",
+      "step": 4,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-test-report.md"
+    },
+    {
+      "at": "2026-12-08T14:14:28+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 4,
+      "state": "done",
+      "gate": "test-suite",
+      "elapsed": "",
+      "note": "测试完成：17 条新增全过；全量 232/0/0/1（SKIP 放行）"
+    },
+    {
+      "at": "2026-12-08T14:14:29+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step5-spec.log"
+    },
+    {
+      "at": "2026-12-08T14:14:29+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step5-roles.log"
+    },
+    {
+      "at": "2026-12-08T14:14:30+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_docs",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step5-docs.log"
+    },
+    {
+      "at": "2026-12-08T14:14:31+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_text",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step5-text.log"
+    },
+    {
+      "at": "2026-12-08T14:14:32+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "scan_docs",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step5-scan.log"
+    },
+    {
+      "at": "2026-12-08T14:14:32+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 5,
+      "state": "done",
+      "gate": "check_spec + check_roles + check_docs + check_text + scan_docs",
+      "elapsed": "",
+      "note": "核销完成：13/13 条款，测试报告与四份审查齐"
+    },
+    {
+      "at": "2026-12-08T14:37:40+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 18,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 18
+    },
+    {
+      "at": "2026-12-08T14:54:35+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 18,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 18
+    },
+    {
+      "at": "2026-12-08T15:02:08+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C13"
+      ],
+      "cases": 18,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-08-test-report.md",
+      "pass": 18
+    },
+    {
+      "at": "2026-12-08T15:09:10+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J4",
+      "verdict": "PASS",
+      "report": "docs/reviews/2026-12-08-referee-J4.md"
+    },
+    {
+      "at": "2026-12-08T15:09:40+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "active",
+      "gate": "",
+      "elapsed": "",
+      "note": "Step 6 用户验收：A1–A14 待用户逐条打勾"
+    },
+    {
+      "at": "2026-12-08T15:25:14+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step6-accept",
+      "step": 6,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step6-accept.log"
+    },
+    {
+      "at": "2026-12-08T15:25:14+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-040",
+      "step": 6,
+      "question": "v6.0.0 验收（A1–A14）",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-08T15:20:44，strip 后严格等于「验收」）",
+      "rationale": "A1–A14 汇报后用户直接发送严格「验收」；J4 PASS、18 用例、233/0/0/1",
+      "evidence": [
+        "docs/specs/2026-12-08-docs-architect-skill.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-08T15:25:15+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "done",
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "用户验收通过：A1–A14 全勾"
     }
   ]
 }
