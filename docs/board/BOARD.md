@@ -1,11 +1,11 @@
 # 看板 · ship-it
 
-更新：2026-12-08T15:25:15+08:00 ｜ spec：docs/specs/2026-12-08-docs-architect-skill.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-08T15:46:17+08:00 ｜ spec：docs/specs/2026-12-08-docs-architect-skill.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 7 版本 + PR ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：发布正式系统
+Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步：交付完成
 
-进度：已完成 6/9 步（67%）· 当前第 7 步 版本 + PR ｜ 第 2 轮 ｜ 事件 258 条 ｜ 决策 40 条 ｜ 门禁 77 次
+进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 2 轮 ｜ 事件 264 条 ｜ 决策 40 条 ｜ 门禁 80 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -16,9 +16,9 @@ Step 7 版本 + PR ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：发�
 | 4 | 测试两支柱 | 完成 | test-suite |  | 测试完成：17 条新增全过；全量 232/0/0/1（SKIP 放行） |
 | 5 | 契约核销 | 完成 | check_spec + check_roles + check_docs + check_text + scan_docs |  | 核销完成：13/13 条款，测试报告与四份审查齐 |
 | 6 | 用户验收 | 完成 | check_spec accept |  | 用户验收通过：A1–A14 全勾 |
-| 7 | 版本 + PR | 未开始 |  |  |  |
-| 8 | 发布正式系统 | 未开始 |  |  |  |
-| 9 | 清理 + 记录 | 未开始 |  |  |  |
+| 7 | 版本 + PR | 完成 | check_roles accept |  | PR #57 已创建（Git Data API 推送，未合并） |
+| 8 | 发布正式系统 | 完成 | main-ci |  | 合并后 main CI success；本仓库无生产部署，发布环节=main 验证 |
+| 9 | 清理 + 记录 | 完成 | cleanup |  | 清理完成：tmp/dist/__pycache__ 删除；远端与本地分支删除；看板收尾 |
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |
@@ -144,6 +144,9 @@ Step 7 版本 + PR ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：发�
 | check_text | step5 | 5 | 0 | PASS | 2026-12-08T14:14:31+08:00 | docs/reviews/2026-12-08-gate-step5-text.log |
 | scan_docs | step5 | 5 | 0 | PASS | 2026-12-08T14:14:32+08:00 | docs/reviews/2026-12-08-gate-step5-scan.log |
 | check_spec | step6-accept | 6 | 0 | PASS | 2026-12-08T15:25:14+08:00 | docs/reviews/2026-12-08-gate-step6-accept.log |
+| check_roles | step7-accept | 7 | 0 | PASS | 2026-12-08T15:34:47+08:00 | docs/reviews/2026-12-08-gate-step6-accept.log |
+| main-ci | step8 | 8 | 0 | PASS | 2026-12-08T15:45:42+08:00 | docs/reviews/2026-12-08-gate-step8-main-ci.log |
+| cleanup | step9 | 9 | 0 | PASS | 2026-12-08T15:46:15+08:00 | docs/reviews/2026-12-08-gate-step9-cleanup.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0

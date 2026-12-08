@@ -1,0 +1,2 @@
+command: gh run list --branch main --limit 1
+completed	success	Merge pull request #57 from xianzhe-zhao/feature/v6.0.0-docs-architect	ship-it gates	main	push	48013062266	21s	2026-12-08T07:43:16Z

@@ -1,0 +1,12 @@
+command: git status --short
+ M docs/board/BOARD.html
+ M docs/board/BOARD.md
+ M docs/board/board.json
+ M docs/board/ledger.jsonl
+?? docs/board/2026-12-08-gate-step6-accept.log
+?? docs/reviews/2026-12-08-gate-step8-main-ci.log
+?? tmp-ring9.json
+
+protect-evidence: PASS
+tmp/dist/__pycache__: removed
+branches: feature/v6.0.0-docs-architect deleted (local+remote)

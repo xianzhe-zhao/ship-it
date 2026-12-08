@@ -9,16 +9,16 @@
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-08T15:25:15+08:00",
+    "updated": "2026-12-08T15:46:17+08:00",
     "rounds": 2
   },
   "current": {
-    "step": 7,
-    "name": "版本 + PR",
-    "gate": "",
-    "gate_state": "PENDING",
+    "step": 9,
+    "name": "清理 + 记录",
+    "gate": "cleanup",
+    "gate_state": "PASS",
     "elapsed": "",
-    "next": "发布正式系统"
+    "next": "交付完成"
   },
   "conflicts": [],
   "rings": [
@@ -73,26 +73,26 @@
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "check_roles accept",
       "elapsed": "",
-      "note": ""
+      "note": "PR #57 已创建（Git Data API 推送，未合并）"
     },
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "main-ci",
       "elapsed": "",
-      "note": ""
+      "note": "合并后 main CI success；本仓库无生产部署，发布环节=main 验证"
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "cleanup",
       "elapsed": "",
-      "note": ""
+      "note": "清理完成：tmp/dist/__pycache__ 删除；远端与本地分支删除；看板收尾"
     }
   ],
   "gates": [
@@ -787,6 +787,33 @@
       "exit": 0,
       "at": "2026-12-08T15:25:14+08:00",
       "log": "docs/reviews/2026-12-08-gate-step6-accept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step7-accept",
+      "step": 7,
+      "exit": 0,
+      "at": "2026-12-08T15:34:47+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step6-accept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "at": "2026-12-08T15:45:42+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step8-main-ci.log",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-08T15:46:15+08:00",
+      "log": "docs/reviews/2026-12-08-gate-step9-cleanup.log",
       "result": "PASS"
     }
   ],
@@ -1864,10 +1891,10 @@
     }
   ],
   "stats": {
-    "events": 258,
-    "done": 6,
+    "events": 264,
+    "done": 9,
     "total": 9,
-    "gates": 77,
+    "gates": 80,
     "decisions": 40
   },
   "recent": [
@@ -4798,6 +4825,66 @@
       "gate": "check_spec accept",
       "elapsed": "",
       "note": "用户验收通过：A1–A14 全勾"
+    },
+    {
+      "at": "2026-12-08T15:34:47+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step7-accept",
+      "step": 7,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step6-accept.log"
+    },
+    {
+      "at": "2026-12-08T15:34:48+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "done",
+      "gate": "check_roles accept",
+      "elapsed": "",
+      "note": "PR #57 已创建（Git Data API 推送，未合并）"
+    },
+    {
+      "at": "2026-12-08T15:45:42+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step8-main-ci.log"
+    },
+    {
+      "at": "2026-12-08T15:45:43+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 8,
+      "state": "done",
+      "gate": "main-ci",
+      "elapsed": "",
+      "note": "合并后 main CI success；本仓库无生产部署，发布环节=main 验证"
+    },
+    {
+      "at": "2026-12-08T15:46:15+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-08-gate-step9-cleanup.log"
+    },
+    {
+      "at": "2026-12-08T15:46:17+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 9,
+      "state": "done",
+      "gate": "cleanup",
+      "elapsed": "",
+      "note": "清理完成：tmp/dist/__pycache__ 删除；远端与本地分支删除；看板收尾"
     }
   ]
 }
