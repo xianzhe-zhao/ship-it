@@ -24,3 +24,8 @@ python ship-it/board/check_board.py --root . --protect-evidence
 ```
 
 两条退出码均为 0 才算归档一致。
+
+## 归档索引
+
+- [2026-12-08 v6.0.0 归档索引](reviews/2026-12-08-archive-index.md)：记录清单 + 可删性分组 + 下次入口。
+- [2026-12-08 v6.0.0 复盘](reviews/2026-12-08-retrospective.md)：问题分类、清理实查、未解决项。

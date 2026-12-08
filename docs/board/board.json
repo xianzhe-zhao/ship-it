@@ -9,7 +9,7 @@
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-08T15:46:17+08:00",
+    "updated": "2026-12-08T16:22:11+08:00",
     "rounds": 2
   },
   "current": {
@@ -1443,6 +1443,24 @@
         "docs/specs/2026-12-08-docs-architect-skill.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-041",
+      "at": "2026-12-08T16:22:11+08:00",
+      "step": 9,
+      "question": "v6.0.0 归档口径",
+      "options": [
+        "保留证据/看板，复盘与索引可删",
+        "全部保留",
+        "全部清理"
+      ],
+      "chosen": "保留证据与看板数据；复盘/索引可删；tmp/分支已清",
+      "decided_by": "agent",
+      "rationale": "归档索引已列可删性分组，证据被 ledger 引用不可删",
+      "evidence": [
+        "docs/reviews/2026-12-08-archive-index.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -1891,11 +1909,11 @@
     }
   ],
   "stats": {
-    "events": 264,
+    "events": 265,
     "done": 9,
     "total": 9,
     "gates": 80,
-    "decisions": 40
+    "decisions": 41
   },
   "recent": [
     {
@@ -4885,6 +4903,25 @@
       "gate": "cleanup",
       "elapsed": "",
       "note": "清理完成：tmp/dist/__pycache__ 删除；远端与本地分支删除；看板收尾"
+    },
+    {
+      "at": "2026-12-08T16:22:11+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-041",
+      "step": 9,
+      "question": "v6.0.0 归档口径",
+      "options": [
+        "保留证据/看板，复盘与索引可删",
+        "全部保留",
+        "全部清理"
+      ],
+      "chosen": "保留证据与看板数据；复盘/索引可删；tmp/分支已清",
+      "rationale": "归档索引已列可删性分组，证据被 ledger 引用不可删",
+      "evidence": [
+        "docs/reviews/2026-12-08-archive-index.md"
+      ],
+      "reversible": true
     }
   ]
 }

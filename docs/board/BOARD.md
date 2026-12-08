@@ -1,11 +1,11 @@
 # 看板 · ship-it
 
-更新：2026-12-08T15:46:17+08:00 ｜ spec：docs/specs/2026-12-08-docs-architect-skill.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-08T16:22:11+08:00 ｜ spec：docs/specs/2026-12-08-docs-architect-skill.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
 Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步：交付完成
 
-进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 2 轮 ｜ 事件 264 条 ｜ 决策 40 条 ｜ 门禁 80 次
+进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 2 轮 ｜ 事件 265 条 ｜ 决策 41 条 ｜ 门禁 80 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -63,6 +63,7 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步
 | D-038 | 1 | 验收项编号以哪份为准（D-033 写 A1–A8） | 以本轮 spec 为准：A1–A14（D-033 的 A1–A8 作废） | agent 自主 | docs/specs/2026-12-08-docs-architect-skill.md |
 | D-039 | 2 | v6.0.0 契约签约（C1–C13 / A1–A14） | 签约（2026-12-08T11:55:33，strip 后严格等于「签约」） | agent 自主 | docs/specs/2026-12-08-docs-architect-skill.md |
 | D-040 | 6 | v6.0.0 验收（A1–A14） | 验收（2026-12-08T15:20:44，strip 后严格等于「验收」） | agent 自主 | docs/specs/2026-12-08-docs-architect-skill.md |
+| D-041 | 9 | v6.0.0 归档口径 | 保留证据与看板数据；复盘/索引可删；tmp/分支已清 | agent 自主 | docs/reviews/2026-12-08-archive-index.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |

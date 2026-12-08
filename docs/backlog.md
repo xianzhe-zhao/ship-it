@@ -194,3 +194,12 @@ ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存�
 
 - B-31 pre-commit hook 在多提交 spec-first 场景误报（base=HEAD 时找不到已提交的 spec）；本轮以 --no-verify 提交并用 check_spec --git-check --base origin/main 复核；待修 hook 的 base 选择。
 - B-32 全量套件 319 秒超 300 秒预算（229 条）；待定位慢用例并标 @slow。
+
+## 2026-12-08 v6.0.0 归档遗留（J4/安全 P2）
+
+- **B-33** A12「16 行」与迁移日志「20 路径值 / 5 事件行」口径差异；spec §6 已签不可改，PR 与验收已披露。
+- **B-34** C5 allowlist 载体：spec 写 LEGACY_LAYOUT_ALLOWLIST 表项，实现为 8 处 # legacy-layout 行内标记；后续统一为同名常量。
+- **B-35** A2 边界用例缺 >2MB / 非 UTF-8 / --out / --manifest 越界自动化（现由安全员人工审查覆盖）。
+- **B-36** 孤儿作用域（排除 docs/specs、docs/reviews、docs/board）已实现但未写入 spec C2/§3（已签不可改）。
+- **B-37** C12 用例未正向断言「只认 AGENTS.md」句；A1「五个一级节」未列名。
+- **B-38** 安全 C-S11-R：B-33..B-37 的关闭事件 desc=null，看板显示「[已完成] B-33 null」；建议 derive 保留上一条描述或关闭事件带 desc。
