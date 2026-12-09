@@ -5,20 +5,20 @@
     "spec": "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md",
     "revision": "2",
     "sign_hash": "91426df8aa1818884b43c974cec6c0074eb7adc618715fd5f0239ff7c23633a2",
-    "status": "signed",
+    "status": "accepted",
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-09T14:49:33+08:00",
+    "updated": "2026-12-09T15:15:28+08:00",
     "rounds": 4
   },
   "current": {
-    "step": 6,
-    "name": "用户验收",
+    "step": 7,
+    "name": "版本 + PR",
     "gate": "",
-    "gate_state": "PENDING",
+    "gate_state": "PASS",
     "elapsed": "",
-    "next": "版本 + PR"
+    "next": "发布正式系统"
   },
   "conflicts": [],
   "rings": [
@@ -65,10 +65,10 @@
     {
       "id": 6,
       "name": "用户验收",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "check_spec accept",
       "elapsed": "",
-      "note": ""
+      "note": "用户验收通过：A1–A14 全勾"
     },
     {
       "id": 7,
@@ -1094,6 +1094,24 @@
       "at": "2026-12-09T14:43:02+08:00",
       "log": "docs/reviews/2026-12-10-gate-step5-board.log",
       "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step6-accept",
+      "step": 6,
+      "exit": 0,
+      "at": "2026-12-09T15:15:21+08:00",
+      "log": "docs/reviews/2026-12-10-gate-step6-accept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step7-accept",
+      "step": 7,
+      "exit": 0,
+      "at": "2026-12-09T15:15:28+08:00",
+      "log": "docs/reviews/2026-12-10-gate-step7-accept.log",
+      "result": "PASS"
     }
   ],
   "decisions": [
@@ -1828,6 +1846,23 @@
         "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-047",
+      "at": "2026-12-09T15:15:22+08:00",
+      "step": 6,
+      "question": "v6.1.0 验收（A1–A14）",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-09T15:14:24，strip 后严格等于「验收」）",
+      "decided_by": "user",
+      "rationale": "A1–A14 逐条汇报后用户发送严格「验收」；J4 PASS、15 用例、263/0/0/1",
+      "evidence": [
+        "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -2388,11 +2423,11 @@
     }
   ],
   "stats": {
-    "events": 329,
-    "done": 5,
+    "events": 333,
+    "done": 6,
     "total": 9,
-    "gates": 111,
-    "decisions": 46
+    "gates": 113,
+    "decisions": 47
   },
   "recent": [
     {
@@ -6111,6 +6146,54 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-10-v6.1.0-test-report.md",
       "pass": 15
+    },
+    {
+      "at": "2026-12-09T15:15:21+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step6-accept",
+      "step": 6,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-10-gate-step6-accept.log"
+    },
+    {
+      "at": "2026-12-09T15:15:22+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-047",
+      "step": 6,
+      "question": "v6.1.0 验收（A1–A14）",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-09T15:14:24，strip 后严格等于「验收」）",
+      "rationale": "A1–A14 逐条汇报后用户发送严格「验收」；J4 PASS、15 用例、263/0/0/1",
+      "evidence": [
+        "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-09T15:15:23+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "done",
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "用户验收通过：A1–A14 全勾"
+    },
+    {
+      "at": "2026-12-09T15:15:28+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step7-accept",
+      "step": 7,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-10-gate-step7-accept.log"
     }
   ]
 }

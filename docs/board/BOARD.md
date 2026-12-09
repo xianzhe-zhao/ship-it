@@ -1,11 +1,13 @@
 # 看板 · ship-it
 
-更新：2026-12-09T14:49:33+08:00 ｜ spec：docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md ｜ 状态：signed ｜ 修订：2
+更新：2026-12-09T15:15:28+08:00 ｜ spec：docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md ｜ 状态：accepted ｜ 修订：2
 
 ## 现在在哪
-Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版本 + PR
+Step 7 版本 + PR ｜ 门禁：（PASS）｜ 已用： ｜ 下一步：发布正式系统
 
-进度：已完成 5/9 步（56%）· 当前第 6 步 用户验收 ｜ 第 4 轮 ｜ 事件 329 条 ｜ 决策 46 条 ｜ 门禁 111 次
+进度：已完成 6/9 步（67%）· 当前第 7 步 版本 + PR ｜ 第 4 轮 ｜ 事件 333 条 ｜ 决策 47 条 ｜ 门禁 113 次
+
+> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 133 条未嵌入；全量见 docs/board/board.json。
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -15,7 +17,7 @@ Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版�
 | 3 | 编码 + 自检 | 完成 | check_docs + check_text + scan_docs + check_board |  | C1–C9 实现完成；15 条新用例 |
 | 4 | 测试两支柱 | 完成 | test-report |  | 全量 263/0/0/1；15 条新用例 |
 | 5 | 契约核销 | 完成 | check_spec verify + check_roles verify |  | 核销 9/9；审查报告 9 份 PASS |
-| 6 | 用户验收 | 未开始 |  |  |  |
+| 6 | 用户验收 | 完成 | check_spec accept |  | 用户验收通过：A1–A14 全勾 |
 | 7 | 版本 + PR | 未开始 |  |  |  |
 | 8 | 发布正式系统 | 未开始 |  |  |  |
 | 9 | 清理 + 记录 | 未开始 |  |  |  |
@@ -26,7 +28,7 @@ Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版�
 - 编码 + 自检 · 权重 1 · 100% · 完成（二级：check_docs + check_text + scan_docs + check_board）
 - 测试两支柱 · 权重 1 · 100% · 完成（二级：test-report）
 - 契约核销 · 权重 1 · 100% · 完成（二级：check_spec verify + check_roles verify）
-- 用户验收 · 权重 1 · 0% · 未开始
+- 用户验收 · 权重 1 · 100% · 完成（二级：check_spec accept）
 - 版本 + PR · 权重 1 · 0% · 未开始
 - 发布正式系统 · 权重 1 · 0% · 未开始
 - 清理 + 记录 · 权重 1 · 0% · 未开始
@@ -34,10 +36,10 @@ Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版�
 ## 定时摘要
 | 窗口 | 门禁 | 决策 | 最近 3 条 |
 |---|---|---|---|
-| 最近 15m | 6 | 0 | check_text · scan_docs · check_board |
-| 最近 1h | 13 | 1 | scan_docs · check_board · v6.1.0 扩张后是否重签（C1–C9 / A1–A14） |
+| 最近 15m | 2 | 1 | check_spec · check_roles · v6.1.0 验收（A1–A14） |
+| 最近 1h | 14 | 1 | check_spec · check_roles · v6.1.0 验收（A1–A14） |
 
-分段进度：完成 5 / 进行 0 / 待开始 4 / 阻塞 0
+分段进度：完成 6 / 进行 0 / 待开始 3 / 阻塞 0
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 讨论 | 依据 |
@@ -88,6 +90,7 @@ Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版�
 | D-044 | 1 | v6.0.2 本轮范围/形态/issue 记录 | A：#59+#60+文档收口；团队模式；记录并跟进 issue | 我拍的板 | — | docs/reviews/2026-12-10-v602-analysis.html |
 | D-045 | 2 | v6.0.2 是否签约（C1–C7） | 签约（2026-12-09T13:18:20，strip 后严格等于「签约」） | 我拍的板 | — | docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md |
 | D-046 | 2 | v6.1.0 扩张后是否重签（C1–C9 / A1–A14） | 签约（2026-12-09T14:10:54，strip 后严格等于「签约」） | 我拍的板 | — | docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md |
+| D-047 | 6 | v6.1.0 验收（A1–A14） | 验收（2026-12-09T15:14:24，strip 后严格等于「验收」） | 我拍的板 | — | docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -203,6 +206,8 @@ Step 6 用户验收 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：版�
 | check_text | step5 | 5 | 0 | PASS | 2026-12-09T14:42:58+08:00 | docs/reviews/2026-12-10-gate-step5-text.log |
 | scan_docs | step5 | 5 | 0 | PASS | 2026-12-09T14:43:00+08:00 | docs/reviews/2026-12-10-gate-step5-scan.log |
 | check_board | step5 | 5 | 0 | PASS | 2026-12-09T14:43:02+08:00 | docs/reviews/2026-12-10-gate-step5-board.log |
+| check_spec | step6-accept | 6 | 0 | PASS | 2026-12-09T15:15:21+08:00 | docs/reviews/2026-12-10-gate-step6-accept.log |
+| check_roles | step7-accept | 7 | 0 | PASS | 2026-12-09T15:15:28+08:00 | docs/reviews/2026-12-10-gate-step7-accept.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0

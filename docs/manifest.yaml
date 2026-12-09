@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-09T14:56:40+08:00",
+  "generated_at": "2026-12-09T15:15:46+08:00",
   "docs": [
     {
       "id": "docs-archive",
@@ -3838,8 +3838,8 @@
     {
       "id": "docs-reviews-2026-12-10-pr-body",
       "path": "docs/reviews/2026-12-10-pr-body.md",
-      "bytes": 3967,
-      "lines": 48,
+      "bytes": 4268,
+      "lines": 49,
       "headings": [
         "PR 说明（v6.1.0 门禁统一 + 看板融合）",
         "① 版本号 + 变更摘要",
@@ -3851,8 +3851,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "bd1c2dd1abdc609cf4a0df2e695858b25edb3384cb68a572a029e0c92f9160be",
-      "mtime": "2026-12-09T06:56:31+00:00"
+      "sha256": "35c60d1ae82f5200fbf308cd55cead8ebb7bb6633e4f89b540e87daacdbcb1a8",
+      "mtime": "2026-12-09T07:15:06+00:00"
     },
     {
       "id": "docs-reviews-2026-12-10-referee-j1",
@@ -3913,22 +3913,19 @@
     {
       "id": "docs-reviews-2026-12-10-referee-j4",
       "path": "docs/reviews/2026-12-10-referee-J4.md",
-      "bytes": 12247,
-      "lines": 100,
+      "bytes": 10504,
+      "lines": 88,
       "headings": [
-        "2026-12-10 J4 验收前交付合规审计报告（DEVIATION）",
+        "2026-12-10 J4 验收前交付合规审计报告（重出，PASS）",
         "证据",
         "逐项审查（6 点）",
         "① 版本三处 + README 两处一致 — PASS",
         "② §9 核销 9/9 且用例名/文件/报告真实 — PASS",
-        "③ PR 四块说明要素 — DEVIATION（要素可拼齐，但未落盘）",
-        "④ 清理计划 — DEVIATION（未落盘）",
-        "⑤ 未代合并 PR — PASS（但 D-1 分支偏差需先修）",
+        "③ PR 四块说明要素 — PASS",
+        "④ 清理计划 — PASS",
+        "⑤ 未代合并 PR — PASS",
         "⑥ A1–A14 与 C1–C9 对应 — PASS",
-        "偏差项与修复清单",
-        "P1（Step 7 前必须修，建议 Step 6 前先修 D-1/D-2）",
-        "P2（建议同轮修）",
-        "P3（不阻断）",
+        "剩余 P3（不阻断验收）",
         "放行建议",
         "非最终裁定声明"
       ],
@@ -3936,8 +3933,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "2317a21be12562deb5db10d6beee272f0be351153e05e6a067051d6787237fc3",
-      "mtime": "2026-12-09T06:55:18+00:00"
+      "sha256": "770f7b852d98f0fb2fe00a1ebf08f78727b0a2821a6a19bb074c6d6bc05f5394",
+      "mtime": "2026-12-09T07:01:01+00:00"
     },
     {
       "id": "docs-reviews-2026-12-10-referee-start",
@@ -5271,7 +5268,7 @@
     {
       "id": "docs-specs-2026-12-10-v6-1-0-gates-board-fusion",
       "path": "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md",
-      "bytes": 27756,
+      "bytes": 28237,
       "lines": 275,
       "headings": [
         "2026-12-10 v6.1.0 门禁统一 + 看板融合（#59 / #60 + 文档收口 + B-51）— spec 契约",
@@ -5301,7 +5298,7 @@
         "spec_revision": "2",
         "#看板兼容别名：ledger.read_spec 目前只解析 revision": "（B-50）；须与 spec_revision 保持一致",
         "revision": "2",
-        "status": "signed",
+        "status": "accepted",
         "sign_prompt": "刚才的说明可能造成误解：是否要签约？如果需要签约，请发送“签约”两个字才可以；不发送“签约”两个字，我不会开始编码。只发送这两个字，不要加标点、引号或其他内容。 spec：`docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md`；请核对条款与决策。继续/同意/可以/确认/通过/按这个做/没问题/OK 均不算签约；“签约，按这个做”也不算。",
         "sign_requested_at": "2026-12-09T14:04:00+08:00",
         "signed_by": "lead",
@@ -5310,21 +5307,21 @@
         "sign_hash": "91426df8aa1818884b43c974cec6c0074eb7adc618715fd5f0239ff7c23633a2",
         "confirmed_clauses": "C1,C2,C3,C4,C5,C6,C7,C8,C9",
         "decisions": "轨道=feature（含 #59/#60 两个 bug 子项）; 形态=3 大改（团队）; issue=记录并跟进（#59/#60）; 版本=6.1.0 minor; 范围=#59+#60+文档收口+B-51 看板融合; #60=WARN+可操作提示; 视觉=hub ship-it 规范（Ant Design v1）; 批次日期=2026-12-10; 分支=feature/v6.1.0-gates-board-fusion; Step8=跳过（单系统无生产）",
-        "accept_prompt": "",
-        "accept_requested_at": "",
-        "accepted_by": "",
-        "accepted_at": "",
-        "accept_quote": "",
-        "accept_commit": "",
-        "accepted_items": ""
+        "accept_prompt": "刚才的说明可能造成误解：是否需要验收？如果需要验收，请发送“验收”两个字才可以；不发送“验收”两个字，我不会进入 PR。只发送这两个字，不要加标点、引号或其他内容。 请按 A1–A14 验收。没问题/测试通过/提交 PR/发吧/可以/同意 均不算验收；“验收，可以发”也不算。",
+        "accept_requested_at": "2026-12-09T15:03:00+08:00",
+        "accepted_by": "lead",
+        "accepted_at": "2026-12-09T15:14:24+08:00",
+        "accept_quote": "验收",
+        "accept_commit": "c1e3ae9",
+        "accepted_items": "A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A13,A14"
       },
       "links": [
         "ship-it/SKILL.md"
       ],
       "inbound": 0,
       "orphan": false,
-      "sha256": "8fed07b00c6838747fcaa7ef3c6aa98cdc8bd673b259fdf4c124cfca3cd508fa",
-      "mtime": "2026-12-09T06:41:50+00:00"
+      "sha256": "7a13f2dd4d2d8f7140ee81183ce068d1092bb8154dbba00896908ea9e7b1a4fb",
+      "mtime": "2026-12-09T07:14:45+00:00"
     },
     {
       "id": "docs-templates-review-report",
