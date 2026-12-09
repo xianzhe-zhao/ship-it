@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -169,9 +170,9 @@ class DocsArchitectTest(unittest.TestCase):
 
     def test_c4_versions(self):
         ship_skill = (ROOT / "ship-it" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("version: 6.0.0", ship_skill)
-        self.assertIn("## 6.0.0", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
-        self.assertIn("## 6.0.0", (ROOT / "ship-it" / "CHANGELOG.md").read_text(encoding="utf-8"))
+        version = re.search(r"^version:\s*(\d+\.\d+\.\d+)", ship_skill, re.M).group(1)
+        self.assertIn("## " + version, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+        self.assertIn("## " + version, (ROOT / "ship-it" / "CHANGELOG.md").read_text(encoding="utf-8"))
         self.assertIn("version: 1.0.0", SKILL.read_text(encoding="utf-8"))
         self.assertIn("## 1.0.0", (ROOT / "docs-architect" / "CHANGELOG.md").read_text(encoding="utf-8"))
         proc = subprocess.run([sys.executable, str(ROOT / "ship-it" / "scripts" / "check_docs.py"), "--root", "."],
