@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v6.1.0 看板融合 · 静态演示（Ant Design token）</title>
+<style>
+  :root{
+    --color-primary:#1677ff; --color-success:#52c41a; --color-warning:#faad14; --color-error:#ff4d4f;
+    --bg-layout:#f5f5f5; --bg-container:#ffffff; --text:#1f1f1f; --text-2:#595959; --text-3:#8c8c8c;
+    --border:#d9d9d9; --border-2:#f0f0f0; --radius:6px; --radius-lg:8px;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:var(--sp-5);background:var(--bg-layout);color:var(--text);
+       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:24px;font-weight:600;margin:0 0 var(--sp-2)}
+  .muted{color:var(--text-2)}
+  .card{background:var(--bg-container);border:1px solid var(--border-2);border-radius:var(--radius-lg);
+        padding:var(--sp-4);margin-bottom:var(--sp-4)}
+  .tabs{display:flex;gap:var(--sp-5);border-bottom:1px solid var(--border-2);margin:var(--sp-4) 0}
+  .tabs button{background:none;border:0;padding:var(--sp-2) 0;font:14px/1.6 inherit;color:var(--text-2);cursor:pointer}
+  .tabs button.is-active{color:var(--color-primary);box-shadow:inset 0 -2px 0 var(--color-primary);font-weight:600}
+  .bar{display:flex;height:12px;border-radius:9999px;overflow:hidden;background:var(--border-2)}
+  .bar i{display:block;height:100%}
+  .seg-done{background:var(--color-success)} .seg-active{background:var(--color-primary)}
+  .seg-pending{background:var(--border)} .seg-blocked{background:var(--color-error)}
+  .legend{display:flex;gap:var(--sp-4);margin-top:var(--sp-2);font-size:13px;color:var(--text-2)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:9999px;margin-right:var(--sp-1)}
+  .tree{list-style:none;margin:0;padding:0}
+  .tree li{border-left:2px solid var(--border-2);padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);margin-left:var(--sp-2)}
+  .tree li.done{border-left-color:var(--color-success)}
+  .tree li.active{border-left-color:var(--color-primary)}
+  .tree .row{display:flex;align-items:center;gap:var(--sp-2)}
+  .tag{display:inline-block;padding:0 var(--sp-2);border-radius:4px;font-size:12px;line-height:20px;
+       background:#e6f4ff;color:#0958d9}
+  .tag.done{background:#f6ffed;color:#389e0d} .tag.pending{background:#fafafa;color:var(--text-3)}
+  .tag.blocked{background:#fff1f0;color:#cf1322}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:var(--sp-2);border-bottom:1px solid var(--border-2)}
+  th{color:var(--text-2);font-weight:600}
+  .kpi{display:flex;gap:var(--sp-5);flex-wrap:wrap}
+  .kpi div{background:var(--bg-container);border:1px solid var(--border-2);border-radius:var(--radius);
+           padding:var(--sp-3) var(--sp-4);min-width:160px}
+  .kpi b{display:block;font-size:20px;font-weight:600}
+  .note{font-size:13px;color:var(--text-3);margin-top:var(--sp-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>看板融合 · 静态演示</h1>
+  <div class="muted">spec 附件（v6.1.0 C8）：任务树 / 四段进度 / 定时摘要 / 决策讨论列。视觉沿用 hub ship-it 规范（Ant Design v1），只用既有 token。</div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="is-active" role="tab">概览</button>
+    <button type="button" role="tab">任务树</button>
+    <button type="button" role="tab">契约</button>
+    <button type="button" role="tab">测试</button>
+    <button type="button" role="tab">监督</button>
+  </div>
+
+  <div class="card">
+    <div class="kpi">
+      <div><span class="muted">进度</span><b>2 / 9 步</b></div>
+      <div><span class="muted">事件</span><b>309</b></div>
+      <div><span class="muted">门禁</span><b>98</b></div>
+      <div><span class="muted">决策</span><b>45</b></div>
+    </div>
+    <div style="margin-top:var(--sp-4)">
+      <div class="bar" aria-label="分段进度条">
+        <i class="seg-done" style="width:22%"></i>
+        <i class="seg-active" style="width:11%"></i>
+        <i class="seg-pending" style="width:67%"></i>
+        <i class="seg-blocked" style="width:0%"></i>
+      </div>
+      <div class="legend">
+        <span><i class="dot seg-done"></i>完成 2</span>
+        <span><i class="dot seg-active"></i>进行 1</span>
+        <span><i class="dot seg-pending"></i>待开始 6</span>
+        <span><i class="dot seg-blocked"></i>阻塞 0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:17px;font-weight:600;margin:0 0 var(--sp-3)">任务树（9 环 · 权重 1）</h2>
+    <ul class="tree">
+      <li class="done"><div class="row"><span class="tag done">完成</span><b>1 需求澄清</b><span class="muted">权重 1 · 100%</span></div></li>
+      <li class="done"><div class="row"><span class="tag done">完成</span><b>2 spec 契约 + 签约</b><span class="muted">权重 1 · 100%</span></div></li>
+      <li class="active"><div class="row"><span class="tag">进行中</span><b>3 编码 + 自检</b><span class="muted">权重 1 · 40%</span></div></li>
+      <li><div class="row"><span class="tag pending">待开始</span><b>4 测试两支柱</b><span class="muted">权重 1 · 0%</span></div></li>
+      <li><div class="row"><span class="tag pending">待开始</span><b>5 契约核销</b><span class="muted">权重 1 · 0%</span></div></li>
+      <li><div class="row"><span class="tag pending">待开始</span><b>6 用户验收</b><span class="muted">权重 1 · 0%</span></div></li>
+      <li><div class="row"><span class="tag pending">待开始</span><b>7 版本 + PR</b><span class="muted">权重 1 · 0%</span></div></li>
+      <li><div class="row"><span class="tag pending">待开始</span><b>8 发布正式系统</b><span class="muted">权重 1 · 0%</span></div></li>
+      <li><div class="row"><span class="tag pending">待开始</span><b>9 清理 + 记录</b><span class="muted">权重 1 · 0%</span></div></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:17px;font-weight:600;margin:0 0 var(--sp-3)">定时摘要</h2>
+    <table>
+      <tr><th>窗口</th><th>门禁</th><th>决策</th><th>最近 3 条</th></tr>
+      <tr><td>最近 15m</td><td>2</td><td>1</td><td>check_roles start · D-045 签约</td></tr>
+      <tr><td>最近 1h</td><td>5</td><td>2</td><td>check_spec draft · check_spec spec · D-044 范围</td></tr>
+    </table>
+    <div class="note">无数据的窗口显示「无」，不抛异常。</div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:17px;font-weight:600;margin:0 0 var(--sp-3)">决策台账（新增「讨论」列）</h2>
+    <table>
+      <tr><th>编号</th><th>问题</th><th>选择</th><th>由谁</th><th>讨论</th><th>依据</th></tr>
+      <tr><td>D-044</td><td>本轮范围/形态/issue</td><td>A：#59+#60+文档收口</td><td>我拍的板</td><td class="muted">—</td><td><a href="../reviews/2026-12-10-v602-analysis.html">分析页</a></td></tr>
+      <tr><td>D-045</td><td>是否签约</td><td>签约</td><td>我拍的板</td><td class="muted">J1 PASS 后重签</td><td><a href="2026-12-10-v6.1.0-gates-board-fusion.md">契约</a></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:17px;font-weight:600;margin:0 0 var(--sp-3)">交付物导航（点击跳转）</h2>
+    <table>
+      <tr><th>产物</th><th>链接</th><th>状态</th></tr>
+      <tr><td>契约 spec</td><td><a href="2026-12-10-v6.1.0-gates-board-fusion.md">2026-12-10-v6.1.0-gates-board-fusion.md</a></td><td><span class="tag done">存在</span></td></tr>
+      <tr><td>方案分析</td><td><a href="../reviews/2026-12-10-v602-analysis.html">2026-12-10-v602-analysis.html</a></td><td><span class="tag done">存在</span></td></tr>
+      <tr><td>前端演示</td><td><a href="2026-12-10-v6.1.0-preview.html">2026-12-10-v6.1.0-preview.html</a></td><td><span class="tag done">存在</span></td></tr>
+      <tr><td>文档审计</td><td><a href="../reviews/2026-12-10-docs-ia-audit.md">2026-12-10-docs-ia-audit.md</a></td><td><span class="tag done">存在</span></td></tr>
+      <tr><td>测试报告</td><td class="muted">待生成</td><td><span class="tag pending">缺失</span></td></tr>
+      <tr><td>闸门日志</td><td><a href="../reviews/2026-12-10-gate-step3-start.log">2026-12-10-gate-step3-start.log</a></td><td><span class="tag done">存在</span></td></tr>
+    </table>
+    <div class="note">缺失目标显示「缺失」且不生成链接，避免 404。</div>
+  </div>
+</div>
+</body>
+</html>

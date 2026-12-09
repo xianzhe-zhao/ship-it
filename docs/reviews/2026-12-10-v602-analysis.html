@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-12-10 v6.0.2 门禁统一与看板同步 · 方案分析</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --card: #ffffff; --text: #1f2329; --muted: #646a73;
+    --line: #e5e6eb; --accent: #3370ff; --ok: #2ea121; --warn: #de7802; --bad: #d83931;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px 64px; background: var(--bg); color: var(--text);
+         font: 15px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  p, li { color: var(--text); }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; margin-right: 6px; }
+  .tag.rec { background: #e8f3ff; color: var(--accent); }
+  .tag.alt { background: #f2f3f5; color: var(--muted); }
+  .tag.risk { background: #fff1e8; color: var(--warn); }
+  .rec-card { border-left: 4px solid var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #fafbfc; font-weight: 600; }
+  code { background: #f2f3f5; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .tree { font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.9;
+          background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  ul { margin: 6px 0 6px 20px; padding: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>v6.0.2 门禁统一与看板同步 · 方案分析</h1>
+  <p class="sub">批次日期：2026-12-10（同日第二轮顺延） ｜ 范围：issue 59、issue 60 + 文档收口 ｜ 轨道：bug（patch） ｜ 形态：团队模式</p>
+
+  <h2>一、需求清单（范围清单，一条不漏）</h2>
+  <table>
+    <tr><th>编号</th><th>需求</th><th>现状证据</th></tr>
+    <tr>
+      <td>#59</td>
+      <td>PR 前统一门禁：把 <code>--git-check</code> / <code>scan_docs check</code> / <code>check_board</code> 纳入本地检查</td>
+      <td><code>ship-it/SKILL.md:275</code> 只列四个脚本；<code>ship-it/scripts/local_check.py</code> 缺 scan_docs 步；PR 58 在 CI 连红 4 次</td>
+    </tr>
+    <tr>
+      <td>#60</td>
+      <td>看板状态与 spec status/sign_hash 自动同步（本轮口径：WARN + 可操作提示）</td>
+      <td><code>ship-it/board/check_board.py:268-271</code> 只报“签名不一致”，不给修复命令；未比较 meta.status</td>
+    </tr>
+    <tr>
+      <td>文档收口</td>
+      <td>README 版本漂移、backlog 损坏/重复/过期、local_check 注释漂移</td>
+      <td>详见 <code>docs/reviews/2026-12-10-docs-ia-audit.md</code></td>
+    </tr>
+  </table>
+
+  <h2>二、决策树</h2>
+  <div class="tree">
+D1 本轮范围
+├─ 选项 A：#59 + #60 + 文档收口  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：只做 #59 + #60
+├─ 选项 C：只做 #59
+└─ 选项 D：#59 + #60 + 文档 + 架构级（issue 23 / issue 35）
+   理由：A 与 B/C 成本接近，但能一次清掉“本地绿 CI 红”的两条根因与文档噪声；D 会改流程口径，需独立大 spec。
+
+D2 #60 实现深度
+├─ 选项 A：WARN + 可操作提示（不改状态）  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：默认 WARN + --fix 显式修复
+└─ 选项 C：自动重派生
+   理由：A 风险最低、可解释；C 会掩盖“忘了 derive”的真实问题，且 board.json 是派生真源，自动改写需额外授权。
+
+D3 门禁落点
+├─ 选项 A：扩展 local_check（复用现有脚本）  <span class="ok">← 推荐</span>
+├─ 选项 B：只改 SKILL 文档清单
+└─ 选项 C：新建 pr_check.py
+   理由：A 与 CI 同一命令集，改一处即生效；B 不可执行；C 与 local_check 功能重复，违反“默认复用”。
+
+D4 文档收口范围
+├─ 选项 A：README + backlog + local_check 注释  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：只改 README
+└─ 选项 C：连历史证据（archive-index / retrospective）一起回改
+   理由：A 修活文档；C 违反“证据只读”约定，且历史计数属 B-44 已知问题。
+
+D5 issue 记录
+├─ 选项 A：记录并跟进（PR 引用，合并后关闭）  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：只记录
+└─ 选项 C：不记录
+   理由：A 与本仓库既有做法一致（PR 58 关闭 5 条 issue），可追溯。
+
+D6 看板融合时间线（2026-12-09 追加）
+├─ 选项 A：并入本轮（重签契约）  <span class="ok">← 用户已选</span>
+├─ 选项 B：拆两轮（先 v6.0.2，再 v6.1.0）
+└─ 选项 C：只做融合不改视觉
+   理由：A 避免两轮之间看板/时间线继续双源漂移；B 风险更小但周期更长；C 与「沿用 hub ship-it 规范」冲突。
+  </div>
+
+  <h2>三、推荐方案</h2>
+  <div class="card rec-card">
+    <p><span class="tag rec">推荐</span>扩展 <code>local_check.py</code> 为“六步七跑”，与 CI 逐条对齐；<code>check_board.py</code> 增加 status/sign_hash 同步检查并输出修复命令；<code>check_spec</code> / <code>check_roles</code> 的 accept 阶段追加 derive + check_board 提示；文档收口只改活文档。</p>
+    <ul>
+      <li><strong>理由一</strong>：PR 58 的 4 次红全部能在本地复现，扩展后本地与 CI 命令集一致。</li>
+      <li><strong>理由二</strong>：不新增脚本、不改看板数据格式，影响面收敛在 3 个脚本 + 3 份文档。</li>
+      <li><strong>理由三</strong>：WARN 口径保留人工确认，不掩盖“忘了 derive”。</li>
+    </ul>
+  </div>
+
+  <h2>四、危险假设与核验</h2>
+  <div class="card">
+    <h3>假设 H1：给 local_check 加 scan_docs 就能与 CI 对齐</h3>
+    <p><span class="tag risk">需核验</span>CI 的命令是 <code>scan_docs.py check --root . --manifest docs/manifest.yaml</code>，带 manifest 参数；若本地只写 <code>--root .</code>，会因清单缺失而假绿。结论：本地必须逐字复刻参数。</p>
+
+    <h3>假设 H2：check_board 已能发现所有不同步</h3>
+    <p><span class="tag risk">需核验</span>现有实现只比较 <code>meta.sign_hash</code> 与 spec hash，未比较 <code>meta.status</code>；且报错不含修复命令。结论：需新增 status 比较 + 可操作提示。</p>
+
+    <h3>假设 H3：改 SKILL 的 PR 门禁清单不影响机器校验</h3>
+    <p><span class="tag risk">需核验</span>SKILL 是文档，CI 不读；但 <code>check_docs.py</code> 会扫 SKILL 与 CHANGELOG 的版本一致性，改版本号必须三处同步。结论：版本 6.0.2 需同步 SKILL frontmatter、ship-it/CHANGELOG、根 CHANGELOG 与 README 版本表。</p>
+  </div>
+
+  <h2>五、影响面与成本</h2>
+  <table>
+    <tr><th>项</th><th>内容</th></tr>
+    <tr><td>脚本</td><td><code>ship-it/scripts/local_check.py</code>、<code>ship-it/scripts/check_spec.py</code>、<code>ship-it/scripts/check_roles.py</code>、<code>ship-it/board/check_board.py</code></td></tr>
+    <tr><td>文档</td><td><code>ship-it/SKILL.md</code>、<code>ship-it/board/README.md</code>、<code>README.md</code>、<code>docs/backlog.md</code>、<code>docs/manifest.yaml</code></td></tr>
+    <tr><td>测试</td><td>新增 <code>tests/test_v6_0_2_gates.py</code>；更新 <code>tests/test_v5_2_1_reliability.py</code> 的 C4 步数断言</td></tr>
+    <tr><td>依赖</td><td>无新增依赖、无新增网络面（纯标准库 + Node 内置）</td></tr>
+    <tr><td>成本</td><td>无 LLM/付费 API；全量套件约 315 秒（预算 360 秒）</td></tr>
+  </table>
+
+  <h2>六、结论</h2>
+  <p>推荐按 D1-A / D2-A / D3-A / D4-A / D5-A 执行：<strong>一次 PR 清掉 #59、#60 与文档噪声，版本 6.0.2（patch），团队模式，记录并跟进 issue</strong>。</p>
+
+  <h2>七、追加需求：看板融合时间线（2026-12-09）</h2>
+  <div class="card">
+    <p><span class="tag rec">已并入</span>用户要求把 DSH 时间线的任务树、分段进度、定时摘要、讨论与暂停继续融合进看板，视觉沿用 hub `living-styleguide` 的 ship-it 规范（Ant Design v1）。</p>
+    <ul>
+      <li><strong>范围变化</strong>：版本从 6.0.2 patch 升为 6.1.0 minor；轨道从 bug 改为 feature（含 #59、#60 两个 bug 子项）；新增 C8 / A9–A12。</li>
+      <li><strong>设计基准</strong>：`living-styleguide/projects/ship-it-board/DESIGN.md` + `dist/board.css` 快照；不改 `board.css`、`design.lock.json`、`hub.json`，保持三方锁。</li>
+      <li><strong>降级</strong>：无 Playwright，UI 断言用 DOM 结构 + token 检查，视觉由用户在 Step 6 核对。</li>
+      <li><strong>流程</strong>：已按 C16 暂停原契约（`docs/reviews/2026-12-10-pause.md`），改 spec 后重新签约。</li>
+    </ul>
+  </div>
+
+  <h2>八、结论（更新）</h2>
+  <p>执行 D1-A / D2-A / D3-A / D4-A / D5-A / D6-A：<strong>一次 PR 清掉 #59、#60 与文档噪声，并融合看板任务树/分段进度/定时摘要；版本 6.1.0（minor），团队模式，记录并跟进 issue</strong>。</p>
+</main>
+</body>
+</html>
