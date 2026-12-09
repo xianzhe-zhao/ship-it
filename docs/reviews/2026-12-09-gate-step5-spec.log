@@ -1,0 +1,18 @@
+command: python ship-it/scripts/check_spec.py docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md --stage verify
+exit: 0
+spec   : D:\project\ship-it\docs\specs\2026-12-09-v6.0.1-batch-a-tooling.md
+stage  : verify
+mode   : new
+条款   : C1, C2, C3, C4, C5, C6, C7, C8, C9
+验收   : A1, A2, A3, A4, A5, A6, A7, A8, A9
+sign   : d3f24c086ef558e1b1c86a461d047f4bd5c03f838aaf5dff85a599a4a3ac8d68
+scope  : sections_1_8_a_normalized
+WARN   : front matter 缺少键：accept_prompt（验收前补齐）
+WARN   : front matter 缺少键：accept_requested_at（验收前补齐）
+WARN   : front matter 缺少键：accepted_by（验收前补齐）
+WARN   : front matter 缺少键：accepted_at（验收前补齐）
+WARN   : front matter 缺少键：accept_quote（验收前补齐）
+WARN   : front matter 缺少键：accepted_items（验收前补齐）
+WARN   : front matter 缺少键：accept_commit（验收前补齐）
+WARN   : C7 条款正文 612 字符，超过 600 建议上限
+结果   : PASS（0 错误 / 8 警告）

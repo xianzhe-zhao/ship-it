@@ -85,6 +85,10 @@ python ship-it/board/ledger.py emit --args-file event.json
 # 9 设计资产同步 / 校验（v5.5.0 C10：hub 快照+锁）
 node ship-it/board/sync-hub.mjs --check   # 只校验：hub.json == 本地 board.css（联网可达时再对 manifest）
 node ship-it/board/sync-hub.mjs           # 同步：拉 hub dist 资产，sha256 校验通过后原子替换
+
+退出码口径（v6.0.1 C3）：同步模式网络失败 → 退出码 1（零文件改动）；`--check` 网络失败 → WARN + 本地一致性 PASS + 退出码 0。注意：`--check` 的本地 PASS ≠ 远程一致。
+
+测试预算（v6.0.1 C8）：全量套件 `DEFAULT_MAX_SECONDS=360` 秒；超预算退出码 1（硬失败）。
 ```
 
 **为什么要锁 spec**：不锁时 `derive` 取 `docs/specs/` 里文件名最新的一个；项目新加一份 spec，

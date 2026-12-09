@@ -1,0 +1,8 @@
+command: python ship-it/scripts/check_text.py --root . --allow-missing-git-push
+exit: 0
+OK   : ship-it/SKILL.md 359 行
+OK   : retrospective 141 行
+OK   : gitpush/SKILL.md 42 行
+OK   : docs-architect/SKILL.md 90 行
+WARN : retrospective 含废话词'差不多'：伤；三处都有书面证据，不能算“差不多”。 3. 契约改了 5 版、hash 定义
+结果 : PASS（0 错误 / 1 警告）

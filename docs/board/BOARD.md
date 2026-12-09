@@ -1,24 +1,24 @@
 # 看板 · ship-it
 
-更新：2026-12-08T16:22:11+08:00 ｜ spec：docs/specs/2026-12-08-docs-architect-skill.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-09T09:51:43+08:00 ｜ spec：docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步：交付完成
+Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：清理 + 记录
 
-进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 2 轮 ｜ 事件 265 条 ｜ 决策 41 条 ｜ 门禁 80 次
+进度：已完成 7/9 步（78%）· 当前第 8 步 发布正式系统 ｜ 第 3 轮 ｜ 事件 295 条 ｜ 决策 42 条 ｜ 门禁 93 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
 |---|---|---|---|---|---|
-| 1 | 需求澄清 | 完成 | requirements-review |  | 需求澄清完成：R1–R6 六轮、5 问、决策包三项；需求分析师终审 PASS |
-| 2 | spec 契约 + 签约 | 完成 | check_spec --stage spec |  | spec 签约，check_spec --stage spec 0 错误（gate 事件在前） |
-| 3 | 编码 + 自检 | 完成 | check_spec + check_roles + check_docs + check_text + scan_docs |  | 编码完成：docs-architect 13 文件、迁移点 5 处、文档重构、测试 229 条 0 失败；实现提交 6d27573 |
-| 4 | 测试两支柱 | 完成 | test-suite |  | 测试完成：17 条新增全过；全量 232/0/0/1（SKIP 放行） |
-| 5 | 契约核销 | 完成 | check_spec + check_roles + check_docs + check_text + scan_docs |  | 核销完成：13/13 条款，测试报告与四份审查齐 |
-| 6 | 用户验收 | 完成 | check_spec accept |  | 用户验收通过：A1–A14 全勾 |
-| 7 | 版本 + PR | 完成 | check_roles accept |  | PR #57 已创建（Git Data API 推送，未合并） |
-| 8 | 发布正式系统 | 完成 | main-ci |  | 合并后 main CI success；本仓库无生产部署，发布环节=main 验证 |
-| 9 | 清理 + 记录 | 完成 | cleanup |  | 清理完成：tmp/dist/__pycache__ 删除；远端与本地分支删除；看板收尾 |
+| 1 | 需求澄清 | 完成 | check_roles sign / check_spec spec |  | Step 1 完成 |
+| 2 | spec 契约 + 签约 | 完成 | check_roles sign / check_spec spec |  | Step 2 完成 |
+| 3 | 编码 + 自检 | 完成 | check_roles start |  | 编码完成：8 项修复 + 12 条新用例；全量 245/0/0/1（231.3s） |
+| 4 | 测试两支柱 | 完成 | test-suite |  | Step 4 完成：15 条用例 + 全量 248/0/0/1 |
+| 5 | 契约核销 | 完成 | check_spec + check_roles + check_docs + check_text + scan_docs + check_board |  | Step 5 核销 9/9 |
+| 6 | 用户验收 | 完成 | check_spec accept |  | 用户验收通过：A1–A9 全勾 |
+| 7 | 版本 + PR | 完成 | check_roles accept |  | PR #58 已创建（未合并） |
+| 8 | 发布正式系统 | 未开始 |  |  |  |
+| 9 | 清理 + 记录 | 未开始 |  |  |  |
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |
@@ -64,6 +64,7 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步
 | D-039 | 2 | v6.0.0 契约签约（C1–C13 / A1–A14） | 签约（2026-12-08T11:55:33，strip 后严格等于「签约」） | agent 自主 | docs/specs/2026-12-08-docs-architect-skill.md |
 | D-040 | 6 | v6.0.0 验收（A1–A14） | 验收（2026-12-08T15:20:44，strip 后严格等于「验收」） | agent 自主 | docs/specs/2026-12-08-docs-architect-skill.md |
 | D-041 | 9 | v6.0.0 归档口径 | 保留证据与看板数据；复盘/索引可删；tmp/分支已清 | agent 自主 | docs/reviews/2026-12-08-archive-index.md |
+| D-042 | 6 | v6.0.1 验收（A1–A9） | 验收（2026-12-09T09:39:54，strip 后严格等于「验收」） | agent 自主 | docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -148,6 +149,19 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步
 | check_roles | step7-accept | 7 | 0 | PASS | 2026-12-08T15:34:47+08:00 | docs/reviews/2026-12-08-gate-step6-accept.log |
 | main-ci | step8 | 8 | 0 | PASS | 2026-12-08T15:45:42+08:00 | docs/reviews/2026-12-08-gate-step8-main-ci.log |
 | cleanup | step9 | 9 | 0 | PASS | 2026-12-08T15:46:15+08:00 | docs/reviews/2026-12-08-gate-step9-cleanup.log |
+| check_roles | step1-sign | 1 | 0 | PASS | 2026-12-08T17:08:25+08:00 | docs/reviews/2026-12-09-gate-step1-sign.log |
+| check_spec | step2-spec | 2 | 0 | PASS | 2026-12-09T08:04:52+08:00 | docs/reviews/2026-12-09-gate-step2-spec.log |
+| check_roles | step3-start | 3 | 0 | PASS | 2026-12-09T08:32:04+08:00 | docs/reviews/2026-12-09-gate-step3-start.log |
+| check_spec | step5-verify | 5 | 0 | PASS | 2026-12-09T09:18:44+08:00 | docs/reviews/2026-12-09-gate-step5-spec.log |
+| check_docs | step5 | 5 | 0 | PASS | 2026-12-09T09:18:46+08:00 | docs/reviews/2026-12-09-gate-step5-docs.log |
+| check_text | step5 | 5 | 0 | PASS | 2026-12-09T09:18:48+08:00 | docs/reviews/2026-12-09-gate-step5-text.log |
+| scan_docs | step5 | 5 | 0 | PASS | 2026-12-09T09:18:50+08:00 | docs/reviews/2026-12-09-gate-step5-scan.log |
+| check_board | step5 | 5 | 0 | PASS | 2026-12-09T09:18:52+08:00 | docs/reviews/2026-12-09-gate-step5-board.log |
+| check_board | step5-final | 5 | 0 | PASS | 2026-12-09T09:23:14+08:00 | docs/reviews/2026-12-09-gate-step5-board-final.log |
+| test-suite | step4 | 4 | 0 | PASS | 2026-12-09T09:28:09+08:00 | docs/reviews/2026-12-09-test-report.md |
+| check_roles | step5-verify | 5 | 0 | PASS | 2026-12-09T09:28:10+08:00 | docs/reviews/2026-12-09-gate-step5-roles-verify.log |
+| check_spec | step6-accept | 6 | 0 | PASS | 2026-12-09T09:51:09+08:00 | docs/reviews/2026-12-09-gate-step6-accept.log |
+| check_roles | step7-accept | 7 | 0 | PASS | 2026-12-09T09:51:13+08:00 | docs/reviews/2026-12-09-gate-step7-accept.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0
@@ -156,6 +170,8 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步
 - 2026-12-08T14:37:40+08:00 条款 C1-C13：用例 18，通过 18，失败 0，跳过 0
 - 2026-12-08T14:54:35+08:00 条款 C1-C13：用例 18，通过 18，失败 0，跳过 0
 - 2026-12-08T15:02:08+08:00 条款 C1-C13：用例 18，通过 18，失败 0，跳过 0
+- 2026-12-09T09:07:32+08:00 条款 C1-C9：用例 14，通过 14，失败 0，跳过 0
+- 2026-12-09T09:17:22+08:00 条款 C1-C9：用例 15，通过 15，失败 0，跳过 0
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）
@@ -183,6 +199,11 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步
 - [待办] B-24（P2）版本号单一事实源：check_docs 的 EXPECTED_VERSION 硬编码 5.2.1 已漂移两版，应改为读 SKILL.md
 - [待办] B-25（P2）.dsh-project-memory 被 git 跟踪（main 上已有），是否 git rm --cached + 加 .gitignore
 - [待办] B-27（P3）spec §1 五问含「本轮看板以 new-round 自举开轮」措辞，实际本轮开于 C1 实现前（手工复位）；A1 验收以演示 ledger 为准，下一轮实盘用 new-round 自举，验收时请用户复核此差异
+- [待办] B-39（P2）轨道与版本：bug 修复为主，版本 6.0.1 patch？
+- [待办] B-40（P1）执行形态：团队模式 vs 单干 + 1 名只读审查
+- [待办] B-41（P1）范围：5 issue 全做 + B-26/B-31/B-32 是否全做
+- [待办] B-42（P2）B-32 测试预算：标 @slow + --fast / 提高预算 / 拆套件
+- [待办] B-43（P2）#52/#53 历史契约措辞：改 SKILL/references 口径 / 只登记 / 新 spec 重述
 - [阻塞] K-1 推送被网络阻断：github.com:443 不通（DNS 解析到 57.155.223.240，无代理），远端分支仍停在 8c46187（自 2026-12-04T13:33:02+08:00，第 1 轮）
 - [阻塞] K-2 版本号未升（保持 5.4.1）：这批变更不在 CHANGELOG，按 Step 7 走完流程再升（自 2026-12-04T13:33:02+08:00，第 1 轮）
 - [已完成] B-26 R2 四项技术方向待用户拍板：Q0 #44 方向 / Q1 #25 机制 / Q2 #40 形态 / Q3 #41 退化
