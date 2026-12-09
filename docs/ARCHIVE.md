@@ -32,3 +32,5 @@ python ship-it/board/check_board.py --root . --protect-evidence
 - [2026-12-08 v6.0.0 复盘](reviews/2026-12-08-retrospective.md)：问题分类、清理实查、未解决项。
 - [2026-12-09 v6.0.1 归档索引](reviews/2026-12-09-archive-index.md)：记录清单 + 可删性分组 + 下次入口。
 - [2026-12-09 v6.0.1 复盘](reviews/2026-12-09-retrospective.md)：问题分类、清理实查、未解决项。
+- [2026-12-10 v6.1.0 归档索引](reviews/2026-12-10-archive-index.md)：记录清单 + 可删性分组 + 下次入口。
+- [2026-12-10 v6.1.0 复盘](reviews/2026-12-10-retrospective.md)：暂停/重签、CI 修复、清理实查、未解决项。

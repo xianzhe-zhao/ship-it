@@ -337,3 +337,8 @@
 {"at": "2026-12-09T16:17:05+08:00", "type": "decision", "by": "user", "id": "D-049", "step": 6, "question": "v6.1.0 重新验收（A1–A14，CI 修复后）", "options": ["验收", "打回"], "chosen": "验收（2026-12-09T16:15:15，strip 后严格等于「验收」）", "rationale": "CI 首跑修复测试用例后重跑 263/0/0/1；A1–A14 行为未变，用户重验", "evidence": ["docs/reviews/2026-12-10-v6.1.0-test-report.md"], "reversible": true}
 {"at": "2026-12-09T16:17:06+08:00", "type": "ring", "by": "lead", "id": 6, "state": "done", "gate": "check_spec accept", "elapsed": "", "note": "用户重新验收通过：A1–A14 全勾"}
 {"at": "2026-12-09T16:17:10+08:00", "type": "gate", "by": "gate", "name": "check_roles", "stage": "step7-reaccept", "step": 7, "exit": 0, "log": "docs/reviews/2026-12-10-gate-step7-reaccept.log"}
+{"at": "2026-12-09T16:25:30+08:00", "type": "ring", "by": "lead", "id": 7, "state": "done", "gate": "check_roles accept", "elapsed": "", "note": "PR #69 已创建并由用户合并（merge 45330fa）"}
+{"at": "2026-12-09T16:25:31+08:00", "type": "gate", "by": "gate", "name": "main-ci", "stage": "step8", "step": 8, "exit": 0, "log": "docs/reviews/2026-12-10-gate-step8-main-ci.log"}
+{"at": "2026-12-09T16:25:31+08:00", "type": "ring", "by": "lead", "id": 8, "state": "done", "gate": "main-ci", "elapsed": "", "note": "main CI success；本仓库无生产部署"}
+{"at": "2026-12-09T16:25:32+08:00", "type": "gate", "by": "gate", "name": "cleanup", "stage": "step9", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-10-gate-step9-cleanup.log"}
+{"at": "2026-12-09T16:25:32+08:00", "type": "ring", "by": "lead", "id": 9, "state": "done", "gate": "cleanup", "elapsed": "", "note": "清理完成：tmp 27->0、分支删除、issue #59/#60 关闭"}

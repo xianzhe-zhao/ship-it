@@ -1,0 +1,7 @@
+v6.1.0 Step 9 清理实查
+- tmp/ 文件：27 -> 0（已全部删除）
+- 本地/远端分支 feature/v6.1.0-gates-board-fusion：已删除
+- issue #59/#60：已关闭并回填 PR #69/#70 与测试报告
+- git status：干净（main == origin/main 9b2944c）
+- 看板 check_board --strict-style：退出码 0
+- main CI：#69 merge success、#70 merge success

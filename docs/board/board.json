@@ -9,16 +9,16 @@
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-09T16:17:10+08:00",
+    "updated": "2026-12-09T16:25:32+08:00",
     "rounds": 4
   },
   "current": {
-    "step": 7,
-    "name": "版本 + PR",
-    "gate": "",
+    "step": 9,
+    "name": "清理 + 记录",
+    "gate": "cleanup",
     "gate_state": "PASS",
     "elapsed": "",
-    "next": "发布正式系统"
+    "next": "交付完成"
   },
   "conflicts": [],
   "rings": [
@@ -73,26 +73,26 @@
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "check_roles accept",
       "elapsed": "",
-      "note": ""
+      "note": "PR #69 已创建并由用户合并（merge 45330fa）"
     },
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "main-ci",
       "elapsed": "",
-      "note": ""
+      "note": "main CI success；本仓库无生产部署"
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "cleanup",
       "elapsed": "",
-      "note": ""
+      "note": "清理完成：tmp 27->0、分支删除、issue #59/#60 关闭"
     }
   ],
   "gates": [
@@ -1129,6 +1129,24 @@
       "exit": 0,
       "at": "2026-12-09T16:17:10+08:00",
       "log": "docs/reviews/2026-12-10-gate-step7-reaccept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "at": "2026-12-09T16:25:31+08:00",
+      "log": "docs/reviews/2026-12-10-gate-step8-main-ci.log",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-09T16:25:32+08:00",
+      "log": "docs/reviews/2026-12-10-gate-step9-cleanup.log",
       "result": "PASS"
     }
   ],
@@ -2475,10 +2493,10 @@
     }
   ],
   "stats": {
-    "events": 339,
-    "done": 6,
+    "events": 344,
+    "done": 9,
     "total": 9,
-    "gates": 115,
+    "gates": 117,
     "decisions": 49
   },
   "recent": [
@@ -6322,6 +6340,56 @@
       "step": 7,
       "exit": 0,
       "log": "docs/reviews/2026-12-10-gate-step7-reaccept.log"
+    },
+    {
+      "at": "2026-12-09T16:25:30+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "done",
+      "gate": "check_roles accept",
+      "elapsed": "",
+      "note": "PR #69 已创建并由用户合并（merge 45330fa）"
+    },
+    {
+      "at": "2026-12-09T16:25:31+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-10-gate-step8-main-ci.log"
+    },
+    {
+      "at": "2026-12-09T16:25:31+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 8,
+      "state": "done",
+      "gate": "main-ci",
+      "elapsed": "",
+      "note": "main CI success；本仓库无生产部署"
+    },
+    {
+      "at": "2026-12-09T16:25:32+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-10-gate-step9-cleanup.log"
+    },
+    {
+      "at": "2026-12-09T16:25:32+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 9,
+      "state": "done",
+      "gate": "cleanup",
+      "elapsed": "",
+      "note": "清理完成：tmp 27->0、分支删除、issue #59/#60 关闭"
     }
   ]
 }
