@@ -5,20 +5,20 @@
     "spec": "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md",
     "revision": "2",
     "sign_hash": "91426df8aa1818884b43c974cec6c0074eb7adc618715fd5f0239ff7c23633a2",
-    "status": "signed",
+    "status": "accepted",
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-09T15:37:55+08:00",
+    "updated": "2026-12-09T16:17:10+08:00",
     "rounds": 4
   },
   "current": {
-    "step": 6,
-    "name": "用户验收",
-    "gate": "check_spec accept",
-    "gate_state": "PENDING",
+    "step": 7,
+    "name": "版本 + PR",
+    "gate": "",
+    "gate_state": "PASS",
     "elapsed": "",
-    "next": "版本 + PR"
+    "next": "发布正式系统"
   },
   "conflicts": [],
   "rings": [
@@ -65,10 +65,10 @@
     {
       "id": 6,
       "name": "用户验收",
-      "state": "active",
+      "state": "done",
       "gate": "check_spec accept",
       "elapsed": "",
-      "note": "验收撤销：CI 测试适配修复后待重验"
+      "note": "用户重新验收通过：A1–A14 全勾"
     },
     {
       "id": 7,
@@ -1112,6 +1112,24 @@
       "at": "2026-12-09T15:15:28+08:00",
       "log": "docs/reviews/2026-12-10-gate-step7-accept.log",
       "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step6-reaccept",
+      "step": 6,
+      "exit": 0,
+      "at": "2026-12-09T16:17:05+08:00",
+      "log": "docs/reviews/2026-12-10-gate-step6-reaccept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step7-reaccept",
+      "step": 7,
+      "exit": 0,
+      "at": "2026-12-09T16:17:10+08:00",
+      "log": "docs/reviews/2026-12-10-gate-step7-reaccept.log",
+      "result": "PASS"
     }
   ],
   "decisions": [
@@ -1880,6 +1898,23 @@
         "docs/reviews/2026-12-10-v6.1.0-test-report.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-049",
+      "at": "2026-12-09T16:17:05+08:00",
+      "step": 6,
+      "question": "v6.1.0 重新验收（A1–A14，CI 修复后）",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-09T16:15:15，strip 后严格等于「验收」）",
+      "decided_by": "user",
+      "rationale": "CI 首跑修复测试用例后重跑 263/0/0/1；A1–A14 行为未变，用户重验",
+      "evidence": [
+        "docs/reviews/2026-12-10-v6.1.0-test-report.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -2440,11 +2475,11 @@
     }
   ],
   "stats": {
-    "events": 335,
-    "done": 5,
+    "events": 339,
+    "done": 6,
     "total": 9,
-    "gates": 113,
-    "decisions": 48
+    "gates": 115,
+    "decisions": 49
   },
   "recent": [
     {
@@ -6239,6 +6274,54 @@
       "gate": "check_spec accept",
       "elapsed": "",
       "note": "验收撤销：CI 测试适配修复后待重验"
+    },
+    {
+      "at": "2026-12-09T16:17:05+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step6-reaccept",
+      "step": 6,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-10-gate-step6-reaccept.log"
+    },
+    {
+      "at": "2026-12-09T16:17:05+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-049",
+      "step": 6,
+      "question": "v6.1.0 重新验收（A1–A14，CI 修复后）",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-09T16:15:15，strip 后严格等于「验收」）",
+      "rationale": "CI 首跑修复测试用例后重跑 263/0/0/1；A1–A14 行为未变，用户重验",
+      "evidence": [
+        "docs/reviews/2026-12-10-v6.1.0-test-report.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-09T16:17:06+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "done",
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "用户重新验收通过：A1–A14 全勾"
+    },
+    {
+      "at": "2026-12-09T16:17:10+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step7-reaccept",
+      "step": 7,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-10-gate-step7-reaccept.log"
     }
   ]
 }
