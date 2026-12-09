@@ -5,20 +5,20 @@
     "spec": "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md",
     "revision": "2",
     "sign_hash": "91426df8aa1818884b43c974cec6c0074eb7adc618715fd5f0239ff7c23633a2",
-    "status": "accepted",
+    "status": "signed",
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-09T15:15:28+08:00",
+    "updated": "2026-12-09T15:37:55+08:00",
     "rounds": 4
   },
   "current": {
-    "step": 7,
-    "name": "版本 + PR",
-    "gate": "",
-    "gate_state": "PASS",
+    "step": 6,
+    "name": "用户验收",
+    "gate": "check_spec accept",
+    "gate_state": "PENDING",
     "elapsed": "",
-    "next": "发布正式系统"
+    "next": "版本 + PR"
   },
   "conflicts": [],
   "rings": [
@@ -65,10 +65,10 @@
     {
       "id": 6,
       "name": "用户验收",
-      "state": "done",
+      "state": "active",
       "gate": "check_spec accept",
       "elapsed": "",
-      "note": "用户验收通过：A1–A14 全勾"
+      "note": "验收撤销：CI 测试适配修复后待重验"
     },
     {
       "id": 7,
@@ -1863,6 +1863,23 @@
         "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-048",
+      "at": "2026-12-09T15:37:40+08:00",
+      "step": 6,
+      "question": "CI 首跑暴露测试用例环境适配问题后是否撤销验收",
+      "options": [
+        "撤销验收并重验",
+        "保留验收"
+      ],
+      "chosen": "撤销验收并重验：accept_commit 后含 tests/test_v6_0_2_gates.py 变更",
+      "decided_by": "agent",
+      "rationale": "C7 用例 check_text 在 CI 缺 gitpush skill 时误红；已加 --allow-missing-git-push 并重跑 263/0/0/1",
+      "evidence": [
+        "docs/reviews/2026-12-10-v6.1.0-test-report.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -2423,11 +2440,11 @@
     }
   ],
   "stats": {
-    "events": 333,
-    "done": 6,
+    "events": 335,
+    "done": 5,
     "total": 9,
     "gates": 113,
-    "decisions": 47
+    "decisions": 48
   },
   "recent": [
     {
@@ -6194,6 +6211,34 @@
       "step": 7,
       "exit": 0,
       "log": "docs/reviews/2026-12-10-gate-step7-accept.log"
+    },
+    {
+      "at": "2026-12-09T15:37:40+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-048",
+      "step": 6,
+      "question": "CI 首跑暴露测试用例环境适配问题后是否撤销验收",
+      "options": [
+        "撤销验收并重验",
+        "保留验收"
+      ],
+      "chosen": "撤销验收并重验：accept_commit 后含 tests/test_v6_0_2_gates.py 变更",
+      "rationale": "C7 用例 check_text 在 CI 缺 gitpush skill 时误红；已加 --allow-missing-git-push 并重跑 263/0/0/1",
+      "evidence": [
+        "docs/reviews/2026-12-10-v6.1.0-test-report.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-09T15:37:55+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "active",
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "验收撤销：CI 测试适配修复后待重验"
     }
   ]
 }
