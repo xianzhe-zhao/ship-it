@@ -1214,6 +1214,8 @@ def emit(result, as_json):
         for error in result["errors"]:
             print("ERROR  : %s" % error)
         print("结果   : %s（%d 错误 / %d 警告）" % ("PASS" if result["ok"] else "FAIL", len(result["errors"]), len(result["warnings"])))
+        if result.get("ok") and result.get("stage") == "accept":
+            print("提示   : PR 前先同步看板：python ship-it/board/ledger.py derive && node ship-it/board/gen-board.mjs && python ship-it/board/check_board.py --root .")
     return 0 if result["ok"] else 1
 
 

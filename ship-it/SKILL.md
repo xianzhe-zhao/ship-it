@@ -1,7 +1,7 @@
 ---
 name: ship-it
 description: "代码变更→测试→发布（契约模式），9 步不跳步：澄清→spec 签约→编码→测试→核销→验收→PR→发布→清理。用户提出需要修改代码并最终交付/发布的需求时启用。签约/验收分别只认只含“签约”“验收”两个字的用户消息；核销与全文一致性由机器校验。团队模式含代码安全员/监察员/裁判员。触发词：改代码、修 bug、加功能、重构、需求评审、安全审查、漏洞、写个 spec、契约、验收标准、写测试、回归测试、E2E、视觉自测、准备 PR、版本号、发布、上线、deploy、release。"
-version: 6.0.1
+version: 6.1.0
 ---
 
 # ship-it（开发发布工作流 · 契约模式）
@@ -31,7 +31,7 @@ version: 6.0.1
 
 - `references/rule-style.md` 文本铁律与硬禁用词；`references/security-review.md` 周期安全审查 playbook；`references/security-kb.md` 代码安全员审查库。
 - `references/spec-template.md` spec 模板（签约/验收块、入口清单、P1..Pn、5 列核销、5 变更轨道、C 条款 revision+修订台账、四零件清晰度自评、ai/human 验收方式）；`references/clarification.md` 澄清与签约细则（v5.5.0 C5 新建：Step 1 追问纪律/决策包/定稿判定、Step 2 方案自审七项/hash_scope/三分流/作废重立项/mini-spec 细则，SKILL 留钩子）；`references/self-check.md` 自检与坐标断言；`references/project-adaptation.md` 项目接入；`references/team-mode.md` 团队角色与派发协议；`references/role-glossary.md` 角色术语表（v5.0.0 新建，角色名规范与别名映射）；`references/term-glossary.md` 流程术语词典（v5.2.1 新建 C5，check_terms/check_terms 共享单一词典源）。
-- `scripts/check_spec.py` spec 四阶段（draft/spec/verify/accept）与 `--git-check`（v5.2.0 扩展 C9 条款 revision 校验）；`scripts/check_roles.py` 闸门（`--stage start|pause|sign|verify|accept`）；`scripts/check_docs.py` 全文一致性（默认选文件名版本号最高的 spec）；`scripts/check_text.py` 文本质量；`scripts/check_terms.py` 角色术语扫描（v5.0.0 新建）；`scripts/check_writes_before_sign.py` 规划期只读保护（v5.2.0 新建 C5，事前拦截签约前实现文件改动）；`scripts/spec_flow.py` sign/accept/reconcile 一条命令（v5.2.1 新建 C3）；`scripts/local_check.py` 本地复刻 CI 四步（v5.2.1 新建 C4）。
+- `scripts/check_spec.py` spec 四阶段（draft/spec/verify/accept）与 `--git-check`（v5.2.0 扩展 C9 条款 revision 校验）；`scripts/check_roles.py` 闸门（`--stage start|pause|sign|verify|accept`）；`scripts/check_docs.py` 全文一致性（默认选文件名版本号最高的 spec）；`scripts/check_text.py` 文本质量；`scripts/check_terms.py` 角色术语扫描（v5.0.0 新建）；`scripts/check_writes_before_sign.py` 规划期只读保护（v5.2.0 新建 C5，事前拦截签约前实现文件改动）；`scripts/spec_flow.py` sign/accept/reconcile 一条命令（v5.2.1 新建 C3）；`scripts/local_check.py` 本地复刻 CI 六步七跑（v6.1.0 扩展 scan_docs）。
 - `scripts/guard_large_write.py` 大文件写保护；`scripts/pre_commit_check.py` pre-commit（`check` / `install-hooks`，`--base` 默认 `HEAD`）；`scripts/install-hooks.py` 安装 git pre-commit hook；`scripts/spec_hash.py` spec 哈希计算；`scripts/watchdog_daemon.py` 监察员常驻守护（v5.0.0 新建 C34）。
 - `board/` 看板工具：`ledger.py`（emit / new-round / derive / status / config；emit 支持 `--args-file` JSON 传参防 shell 吃参）、`gen-board.mjs`（生成 BOARD.html + BOARD.md，产物超 300KB 自动退化只嵌最近 200 条）、`check_board.py`（A/B/C 三层校验 + `--protect-evidence` 证据白名单）、`DESIGN.md`（视觉规范）、`README.md`（用法与反例）。
 
@@ -272,7 +272,7 @@ python ship-it/board/check_board.py --root .
 
 `sync-hub` 退出码口径：同步模式网络失败 → 退出码 1（零文件改动）；`--check` 网络失败 → WARN + 本地一致性 PASS + 退出码 0；`--check` 的本地 PASS ≠ 远程一致。
 
-PR 前机器闸门：`check_spec.py --stage accept`、`check_roles.py --stage accept`、`check_docs.py --root .`、`check_text.py --root .` 退出码 0；否则不得创建 PR。团队模式 PR 前复用 J4 裁判单做交付合规复核（版本/CHANGELOG/PR 四块/未代合并/清理计划）；J4 后若有变更 → 重跑 J4。
+PR 前机器闸门：`python ship-it/scripts/local_check.py --pr-base origin/main` 退出码 0 或 2（与 CI 六步七跑一致：check_spec --git-check / check_text / check_board×2 / check_docs / scan_docs / 全量套件）；`check_spec.py --stage accept`、`check_roles.py --stage accept` 退出码 0；否则不得创建 PR。团队模式 PR 前复用 J4 裁判单做交付合规复核（版本/CHANGELOG/PR 四块/未代合并/清理计划）；J4 后若有变更 → 重跑 J4。
 
 🔴 **PR 创建即停**：`gh pr create` 是 agent 在本步的最后一个动作。合并按钮永远属于用户——任何时候禁止 agent 执行 `gh pr merge`（无一例外，即使用户说“可以了/发布吧/做吧”也按最窄解释）。创建后把 PR 链接交给用户：“PR 已就绪，请审核后点击合并”。用户点合并 → CI 自动部署（Step 8 由用户的合并动作触发，agent 只负责部署后验证与汇报）。创建 PR ≠ 任务完成：主脑必须停在“等待用户审核/合并”，不得把任务/目标标记完成；用户合并或明确关闭后才进入 Step 8/9；用户要求修改 → 更新同一 PR。
 

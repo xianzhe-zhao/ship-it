@@ -33,6 +33,9 @@ if hasattr(sys.stdout, "reconfigure"):
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger as L  # noqa: E402
 
+# v6.1.0 C3：状态/签名不一致时的可操作修复命令（不自动改 board.json）
+SYNC_HINT = "python ship-it/board/ledger.py derive && node ship-it/board/gen-board.mjs"
+
 
 def normalize_css_text(text: str) -> str:
     """S10 与 sync-hub 同一规则：去 BOM、CRLF/CR 归一为 LF 后再算 sha。"""
@@ -265,10 +268,21 @@ def check_board_obj(board: dict, root: Path, spec: dict | None, spec_path):
                 passes.append("状态一致：%s ↔ Step %s" % (status, step))
         elif status == "paused":
             warnings.append("spec 处于 paused，看板停在 Step %r 属正常" % (step,))
+        b_status = str(meta.get("status") or "").strip()
+        if b_status and status and b_status != status:
+            errors.append(
+                "状态不同步：看板 meta.status=%s ≠ spec.status=%s；修复：%s，再跑 check_board.py --root .（不要手改 board.json）"
+                % (b_status, status, SYNC_HINT)
+            )
+        elif b_status and status:
+            passes.append("状态同步：看板 meta.status=%s ↔ spec.status=%s" % (b_status, status))
         b_hash = str(meta.get("sign_hash") or "").strip()
         s_hash = str(spec.get("sign_hash") or "").strip()
         if b_hash and s_hash and b_hash != s_hash:
-            errors.append("签名不一致：看板 %s… ≠ spec %s…" % (b_hash[:12], s_hash[:12]))
+            errors.append(
+                "签名不一致：看板 %s… ≠ spec %s…；修复：%s，再跑 check_board.py --root .（不要手改 board.json）"
+                % (b_hash[:12], s_hash[:12], SYNC_HINT)
+            )
 
     return passes, warnings, errors
 

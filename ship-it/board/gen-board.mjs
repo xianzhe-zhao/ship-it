@@ -12,8 +12,8 @@
 //   · Tabs：激活 = 主色文字 + 2px 下划线，无背景填充
 //   · Steps：圆形序号；Alert：浅色底 + 图标 + 正常文字色
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
+import { dirname, join, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
@@ -166,11 +166,36 @@ md.push('| 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |')
 md.push('|---|---|---|---|---|---|')
 for (const r of rings) md.push(`| ${r.id} | ${r.name ?? ''} | ${stepOf(r.state).text} | ${r.gate ?? ''} | ${r.elapsed ?? ''} | ${r.note ?? ''} |`)
 md.push('')
+{
+  const mdDone = rings.filter((r) => r.state === 'done' || r.state === 'skip').length
+  const mdActive = rings.filter((r) => ['active', 'concerns', 'stale', 'fail'].includes(r.state)).length
+  const mdPending = rings.length - mdDone - mdActive
+  md.push('## 任务树（权重 1）')
+  for (const r of rings) {
+    const ratio = r.state === 'done' || r.state === 'skip' ? 100 : r.state === 'active' ? 40 : 0
+    md.push(`- ${r.name ?? ''} · 权重 1 · ${ratio}% · ${stepOf(r.state).text}${r.gate ? `（二级：${r.gate}）` : ''}`)
+  }
+  md.push('')
+  md.push('## 定时摘要')
+  md.push('| 窗口 | 门禁 | 决策 | 最近 3 条 |')
+  md.push('|---|---|---|---|')
+  const mdNow = Date.parse(meta.updated || '') || Date.now()
+  for (const [label, ms] of [['最近 15m', 15 * 60 * 1000], ['最近 1h', 60 * 60 * 1000]]) {
+    const inWin = (t) => { const d = Date.parse(String(t || '')); return !isNaN(d) && d >= mdNow - ms }
+    const gs = gates.filter((g) => inWin(g.at))
+    const ds = decisions.filter((d) => inWin(d.at))
+    const titles = [...gs.slice(-3).map((g) => g.name), ...ds.slice(-3).map((d) => d.question)].filter(Boolean).slice(-3)
+    md.push(`| ${label} | ${gs.length} | ${ds.length} | ${titles.length ? titles.join(' · ') : '无'} |`)
+  }
+  md.push('')
+  md.push(`分段进度：完成 ${mdDone} / 进行 ${mdActive} / 待开始 ${mdPending} / 阻塞 0`)
+  md.push('')
+}
 if (decisions.length) {
   md.push('## 决策台账')
-  md.push('| 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |')
-  md.push('|---|---|---|---|---|---|')
-  for (const d of decisions) md.push(`| ${d.id} | ${d.step ?? ''} | ${d.question ?? ''} | ${d.chosen ?? ''} | ${KIND[d.decided_by] ?? ''} | ${(d.evidence ?? []).join('<br>')} |`)
+  md.push('| 编号 | 步 | 问题 | 选择 | 由谁 | 讨论 | 依据 |')
+  md.push('|---|---|---|---|---|---|---|')
+  for (const d of decisions) md.push(`| ${d.id} | ${d.step ?? ''} | ${d.question ?? ''} | ${d.chosen ?? ''} | ${KIND[d.decided_by] ?? ''} | ${d.note ?? '—'} | ${(d.evidence ?? []).join('<br>')} |`)
   md.push('')
 }
 if (gates.length) {
@@ -203,6 +228,71 @@ const mdText = md.join('\n')
 // ---------------- 片段 ----------------
 const tag = (text, type) => `<span class="tag tag-${esc(type)}">${esc(text)}</span>`
 
+// ---------------- v6.1.0 C8/C9：任务树 / 四段进度 / 定时摘要 / 交付物 ----------------
+const repoRoot = process.cwd()
+const ringWeight = 1
+const isDone = (r) => r.state === 'done' || r.state === 'skip'
+const segCounts = {
+  done: rings.filter(isDone).length,
+  active: rings.filter((r) => ['active', 'concerns', 'stale', 'fail'].includes(r.state)).length,
+  pending: rings.filter((r) => !r.state || r.state === 'pending').length,
+  blocked: 0,
+}
+const segPct = (n) => (rings.length ? Math.round((n / rings.length) * 100) : 0)
+const nowMs = Date.parse(meta.updated || '') || Date.now()
+const inWindow = (t, ms) => { const d = Date.parse(String(t || '')); return !isNaN(d) && d >= nowMs - ms }
+const windowRows = [
+  { label: '最近 15m', gates: gates.filter((g) => inWindow(g.at, 15 * 60 * 1000)), decisions: decisions.filter((d) => inWindow(d.at, 15 * 60 * 1000)) },
+  { label: '最近 1h', gates: gates.filter((g) => inWindow(g.at, 60 * 60 * 1000)), decisions: decisions.filter((d) => inWindow(d.at, 60 * 60 * 1000)) },
+]
+const latestTitles = (arr, key, n = 3) => arr.slice(-n).map((e) => e[key] || e.id || '').filter(Boolean)
+const summaryRows = windowRows
+  .map((w) => {
+    const titles = [...latestTitles(w.gates, 'name'), ...latestTitles(w.decisions, 'question')].slice(-3)
+    return `<tr><td>${esc(w.label)}</td><td class="num">${w.gates.length}</td><td class="num">${w.decisions.length}</td><td>${titles.length ? titles.map((t) => esc(clip(t, 40))).join(' · ') : '无'}</td></tr>`
+  })
+  .join('')
+
+// 交付物发现（C9）：spec / 分析页 / preview / 测试报告 / 最近 gate 日志
+let specText = ''
+try {
+  if (meta.spec) specText = readFileSync(resolve(repoRoot, String(meta.spec)), 'utf8')
+} catch {
+  specText = ''
+}
+const pickArtifact = (re) => {
+  const m = specText.match(re)
+  return m ? m[1] : ''
+}
+const analysisPath = pickArtifact(/(docs\/reviews\/[^\s`"')\]]+\.html)/)
+const previewPath = pickArtifact(/(docs\/specs\/[^\s`"')\]]*preview[^\s`"')\]]*\.html)/)
+let testReportPath = ''
+try {
+  const reports = readdirSync(resolve(repoRoot, 'docs/reviews')).filter((f) => /-test-report\.md$/.test(f)).sort()
+  if (reports.length) testReportPath = `docs/reviews/${reports[reports.length - 1]}`
+} catch {
+  testReportPath = ''
+}
+const artifactEntries = [
+  { label: '契约 spec', path: String(meta.spec || '') },
+  { label: '方案分析', path: analysisPath },
+  { label: '前端演示', path: previewPath },
+  { label: '测试报告', path: testReportPath },
+  ...gates.slice(-5).map((g) => ({ label: `门禁日志 ${g.name || ''}`, path: String(g.log || '') })),
+]
+const relHref = (p) => {
+  let rel = relative(out, resolve(repoRoot, p)).replace(/\\/g, '/')
+  if (!rel.startsWith('.')) rel = './' + rel
+  return rel
+}
+const artifactRowHtml = artifactEntries
+  .map((a) => {
+    const exists = Boolean(a.path) && existsSync(resolve(repoRoot, a.path))
+    const cell = exists ? `<a href="${esc(relHref(a.path))}">${esc(a.path)}</a>` : esc(a.path || '未声明')
+    return `<tr><td>${esc(a.label)}</td><td class="mono path">${cell}</td><td>${exists ? tag('存在', 'green') : tag('缺失', 'gold')}</td></tr>`
+  })
+  .join('')
+
 const alert = conflicts.length
   ? `<section class="alert alert-error" role="alert">
   <span class="alert-icon" aria-hidden="true">!</span>
@@ -229,10 +319,36 @@ const steps = rings
   })
   .join('')
 
+const treeRows = rings
+  .map((r) => {
+    const s = stepOf(r.state)
+    const isCur = Number(r.id) === Number(cur.step)
+    const done = isDone(r)
+    const ratio = done ? 100 : r.state === 'active' ? 40 : 0
+    return `<li class="tree-node" data-state="${esc(r.state || 'pending')}${isCur ? ' is-current' : ''}">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">${s.icon ?? esc(r.id)}</span><b>${esc(r.name ?? '')}</b>
+  <span class="muted">权重 ${ringWeight} · ${ratio}%</span>${tag(s.text, done ? 'green' : r.state === 'active' ? 'blue' : 'default')}</div>
+  ${r.gate ? `<div class="tree-sub">二级：<code>${esc(r.gate)}</code>${r.note ? ` · ${esc(clip(r.note))}` : ''}</div>` : ''}
+</li>`
+  })
+  .join('')
+const segBar = `<div class="segbar" role="img" aria-label="分段进度：完成 ${segCounts.done}，进行 ${segCounts.active}，待开始 ${segCounts.pending}，阻塞 ${segCounts.blocked}">
+  <i class="seg seg-done" style="width:${segPct(segCounts.done)}%"></i>
+  <i class="seg seg-active" style="width:${segPct(segCounts.active)}%"></i>
+  <i class="seg seg-pending" style="width:${segPct(segCounts.pending)}%"></i>
+  <i class="seg seg-blocked" style="width:${segPct(segCounts.blocked)}%"></i>
+</div>
+<div class="seglegend"><span><i class="dot seg-done"></i>完成 ${segCounts.done}</span><span><i class="dot seg-active"></i>进行 ${segCounts.active}</span><span><i class="dot seg-pending"></i>待开始 ${segCounts.pending}</span><span><i class="dot seg-blocked"></i>阻塞 ${segCounts.blocked}</span></div>`
+
 const decisionCards = decisions.length
   ? decisions
       .map((d) => {
-        const ev = (d.evidence ?? []).map((p) => `<code class="path">${esc(p)}</code>`).join(' ')
+        const ev = (d.evidence ?? [])
+          .map((p) => {
+            const exists = existsSync(resolve(repoRoot, p))
+            return exists ? `<a class="path" href="${esc(relHref(p))}"><code>${esc(p)}</code></a>` : `<code class="path">${esc(p)}</code>`
+          })
+          .join(' ')
         const opts = (d.options ?? []).length
           ? `<div class="opts">${(d.options ?? [])
               .map((o) => `<span class="opt${String(o).startsWith(String(d.chosen)) ? ' is-selected' : ''}">${esc(clip(o))}</span>`)
@@ -243,7 +359,7 @@ const decisionCards = decisions.length
   <p class="card-q">${esc(clip(d.question))}</p>
   ${opts}
   <div class="card-meta"><span>选 <b>${esc(clip(d.chosen))}</b></span>${d.step ? `<span>Step ${esc(d.step)}</span>` : ''}${d.at ? `<span>${esc(fmt(d.at))}</span>` : ''}${d.reversible === false ? tag('不可逆', 'red') : ''}</div>
-  <p class="card-ev">依据 ${ev || tag('缺依据', 'red')}</p>
+  <p class="card-ev">讨论 ${d.note ? esc(clip(d.note)) : '—'} · 依据 ${ev || tag('缺依据', 'red')}</p>
 </article>`
       })
       .join('')
@@ -252,11 +368,15 @@ const decisionCards = decisions.length
 const gateRows = gates.length
   ? gates
       .map(
-        (g) => `<tr class="${g.result === 'FAIL' ? 'is-bad' : ''}">
+        (g) => {
+          const logOk = Boolean(g.log) && existsSync(resolve(repoRoot, g.log))
+          const logCell = logOk ? `<a href="${esc(relHref(g.log))}">${esc(g.log)}</a>` : esc(g.log ?? '—')
+          return `<tr class="${g.result === 'FAIL' ? 'is-bad' : ''}">
   <td class="mono">${esc(g.name ?? '')}</td><td class="mono muted">${esc(g.stage ?? '')}</td><td class="num">${esc(g.step ?? '—')}</td>
   <td class="num">${esc(g.exit ?? '—')}</td><td>${tag(g.result ?? '—', tagType(g.result))}</td>
-  <td class="mono muted">${esc(fmt(g.at))}</td><td class="mono muted path">${esc(g.log ?? '—')}</td>
-</tr>`,
+  <td class="mono muted">${esc(fmt(g.at))}</td><td class="mono muted path">${logCell}</td>
+</tr>`
+        },
       )
       .join('')
   : ''
@@ -371,6 +491,24 @@ const html = `<!doctype html>
 <style>
 ${CSS}
 </style>
+<style>
+.segbar{display:flex;height:12px;border-radius:9999px;overflow:hidden;background:var(--border-2)}
+.seg{display:block;height:100%}
+.seg-done{background:var(--color-success)}
+.seg-active{background:var(--color-primary)}
+.seg-pending{background:var(--border)}
+.seg-blocked{background:var(--color-error)}
+.seglegend{display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--text-3)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:9999px;margin-right:4px}
+.tree{list-style:none;margin:0;padding:0}
+.tree-node{border-left:2px solid var(--border-2);padding:8px 0 8px 12px;margin-left:8px}
+.tree-node[data-state="done"]{border-left-color:var(--color-success)}
+.tree-node.is-current{border-left-color:var(--color-primary)}
+.tree-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tree-dot{display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;border-radius:9999px;background:var(--fill-2);font-size:12px}
+.tree-sub{margin-top:4px;font-size:12px;color:var(--text-3)}
+.artifact-table td{padding:8px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -399,6 +537,7 @@ ${CSS}
   </div>
   <div class="tabs" id="tabs" role="tablist">
     <button type="button" role="tab" data-view="overview" class="is-active" aria-selected="true" aria-controls="panel-overview">概览</button>
+    <button type="button" role="tab" data-view="tree" aria-selected="false" aria-controls="panel-tree">任务树</button>
     <button type="button" role="tab" data-view="contract" aria-selected="false" aria-controls="panel-contract">契约</button>
     <button type="button" role="tab" data-view="test" aria-selected="false" aria-controls="panel-test">测试</button>
     <button type="button" role="tab" data-view="supervise" aria-selected="false" aria-controls="panel-supervise">监督</button>
@@ -419,7 +558,7 @@ ${alert}
     <div class="panel">
       <div class="k">进度</div>
       <div class="big">${doneCount}<small>/ ${rings.length} 步</small></div>
-      <div class="progress"><i style="width:${pct}%"></i></div>
+      ${segBar}
       <div class="stat stat-inset"><span class="muted">已完成</span><span>${doneCount} / ${rings.length} 步（${pct}%）</span></div>
       <div class="stat"><span class="muted">当前第</span><span>${esc(cur.step ?? '—')} 步 · ${esc(cur.name ?? '')}</span></div>
       <div class="stat"><span class="muted">下一步</span><span>${esc(cur.next ?? '—')}</span></div>
@@ -439,6 +578,14 @@ ${alert}
   <ul class="tl">${timeline}</ul>
 </section>
 
+<section data-views="tree" id="panel-tree" role="tabpanel">
+  <h2 class="section">任务树 <span class="n">${rings.length} 环 · 权重 ${ringWeight}</span></h2>
+  <ul class="tree">${treeRows}</ul>
+
+  <h2 class="section">定时摘要 <span class="n">15m / 1h</span></h2>
+  <table><thead><tr><th scope="col">窗口</th><th scope="col">门禁</th><th scope="col">决策</th><th scope="col">最近 3 条</th></tr></thead><tbody>${summaryRows}</tbody></table>
+</section>
+
 <section data-views="contract" id="panel-contract" role="tabpanel">
   <h2 class="section">决策台账 <span class="n">${decisions.length} 条</span></h2>
   <div class="filters" id="dfilter" role="group" aria-label="决策筛选">
@@ -447,6 +594,9 @@ ${alert}
     <button type="button" data-filter="agent" aria-pressed="false">agent 自主</button>
   </div>
   <div class="grid2">${decisionCards}</div>
+
+  <h2 class="section">交付物 <span class="n">${artifactEntries.length} 项</span></h2>
+  <table class="artifact-table"><thead><tr><th scope="col">产物</th><th scope="col">路径</th><th scope="col">状态</th></tr></thead><tbody>${artifactRowHtml}</tbody></table>
 
   <h2 class="section">暂停记录 <span class="n">${pauses.length} 条</span></h2>
   <div class="box"><ul>${pauseItems}</ul></div>

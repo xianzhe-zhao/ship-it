@@ -2,7 +2,6 @@
 
 > 规则见 SKILL.md Step 2「中途变更三分流」：无关新项记在这里，当前契约完成后另开 spec 独立走 9 步。
 > 格式：时间 / 描述 / 严重度 / 来源 / 状态。
-- **Issue**：[#25](https://github.com/xianzhe-zhao/ship-it/issues/25)
 
 ## 2026-12-04 · 每轮流程开始先问清「轨道 / 形态 / issue 记录」（B-8）
 
@@ -90,7 +89,7 @@
 
 - **状态**：待开契约 ｜ **严重度**：P2 ｜ **Issue**：[#31](https://github.com/xianzhe-zhao/ship-it/issues/31)
 - **现象**：
-ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存在。
+最近固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存在。
 - **修法**：三选一——全量 + 分页 / 按环折叠 / 最近 N 条 + 「查看全部」。
 
 ## 2026-12-04 · PR 描述过期（B-11）
@@ -149,35 +148,35 @@ ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存�
 
 ## 2026-12-05 · 契约 P2 白名单与 C9 后置措辞自相矛盾（B-29）
 
-- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#52](https://github.com/xianzhe-zhao/ship-it/issues/52)
+- **状态**：已完成（v6.0.1 C4：跨仓库白名单补 `CHANGELOG.md`） ｜ **严重度**：P3 ｜ **Issue**：[#52](https://github.com/xianzhe-zhao/ship-it/issues/52)
 - **现象**：spec §2 P2 白名单只列 `dist/**`、`projects/ship-it-board/**`，未含 hub `CHANGELOG.md`；而 C9 后置要求「hub 侧 CHANGELOG 记一行」。本轮实现从 C9（写了 CHANGELOG）。
 - **修法**：下轮统一措辞——P2 白名单补 `CHANGELOG.md`（或 C9 后置去掉该行），并同步写进 SKILL 的跨仓库边界规则。
 - **来源**：独立审查 P3-1（docs/reviews/2026-12-05-independent-review-v550.md）。
 
 ## 2026-12-05 · sync-hub --check 网络失败退出码口径有解释空间（B-30）
 
-- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#53](https://github.com/xianzhe-zhao/ship-it/issues/53)
+- **状态**：已完成（v6.0.1 C3：sync / `--check` 退出码口径） ｜ **严重度**：P3 ｜ **Issue**：[#53](https://github.com/xianzhe-zhao/ship-it/issues/53)
 - **现象**：spec §3 蓝图「网络失败 → 退出码 1」可被读成覆盖 --check；C10 条款把失败行为限定在 sync 模式。实现：--check 网络失败时 WARN + 本地一致性 PASS + 退出码 0（本地锁已一致）。
 - **修法**：下轮在 §3/C10 措辞中显式区分「sync 模式网络失败退出码 1、零改动；--check 网络失败降级本地校验 WARN + 退出码 0」。
 - **来源**：独立审查 P3-2。
 
 ## 2026-12-05 · 看板/校验三处脆弱点（B-31）
 
-- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#54](https://github.com/xianzhe-zhao/ship-it/issues/54)
+- **状态**：已完成（v6.0.1 C2：CRLF 归一 / 轮次计数 / 105% 判红） ｜ **严重度**：P3 ｜ **Issue**：[#54](https://github.com/xianzhe-zhao/ship-it/issues/54)
 - **现象**：①check_board S10 的文本 sha256 依赖 board.css 为 LF/无 BOM（Windows CRLF 会误报）；②退化模式下轮次分隔线编号在 recent 截断后可能偏移；③退化后产物仍超 105% 只 console.warn 不判红。
 - **修法**：下轮逐条评估——①sha 计算前归一换行；②分隔线编号改由 round 事件计数独立计算；③超 105% 改为可配置硬判红或明确声明为警告级。
 - **来源**：独立审查 P3-7。
 
 ## 2026-12-05 · analysis 产出物危险假设 2 的盘点口径（B-32）
 
-- **状态**：待开契约 ｜ **严重度**：P3 ｜ **Issue**：[#55](https://github.com/xianzhe-zhao/ship-it/issues/55)
+- **状态**：已完成（v6.0.1 C5：盘点口径按文件列全） ｜ **严重度**：P3 ｜ **Issue**：[#55](https://github.com/xianzhe-zhao/ship-it/issues/55)
 - **现象**：docs/reviews/2026-12-04-v550-analysis.html 假设 2 写「8 处 SKILL 断言已盘点」，实际为 4+3+2+短语集口径，且漏列唯一实际迁移点所在文件 test_reviewer_judge_contract.py（已登记于测试报告 C5 行）。
 - **修法**：产出物归档后不回溯改写；下轮决策树盘点口径统一为「按文件列全断言清单 + 实际迁移点」，避免「N 处」泛称。
 - **来源**：独立审查 P3-4。
 
 ## 2026-12-05 · check_title_scope 选行同源隐患（B-28）
 
-- **状态**：待开契约 ｜ **严重度**：P2 ｜ **Issue**：[#51](https://github.com/xianzhe-zhao/ship-it/issues/51)
+- **状态**：已完成（v6.0.1 C1：选行同时含「范围清单」与 #编号） ｜ **严重度**：P2 ｜ **Issue**：[#51](https://github.com/xianzhe-zhao/ship-it/issues/51)
 - **现象**：check_title_scope（ship-it/scripts/check_spec.py）取 §1 第一个含「范围清单」的行，若该行是无 #编号 的叙述行（如「优化后需求」提到「范围清单」），scope_ids 为空 → 静默 return，标题-范围一致性校验形同虚设。与 v5.5.0 C6 已修复的选行逻辑同源（C6 已改「同时含范围清单和 #编号」）。
 - **修法**：check_title_scope 同样改为选第一个同时含「范围清单」和 #编号 的行。
 - **来源**：v5.5.0 轮 Step 3 发现（看板 B-28）。
@@ -186,14 +185,14 @@ ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存�
 
 - #56：新增 docs-architect skill + 仓库集合化 + 文档重构与目录迁移（spec：docs/specs/2026-12-08-docs-architect-skill.md）。
 - 待办（P2，来自自审与审查报告）：
-  - B-26 安全周期日志补 2026-12-05 条目（docs/security-review-log.md）。
-  - B-27 历史 reviews 死链清理（按 docs/ARCHIVE.md 映射批量修）。
-  - B-28 docs/specs 文件名版本号策略（check_docs 默认选择规则）。
-  - B-29 孤儿文档季度清理（scan_docs orphan 列表）。
-  - B-30 review 事件增加 clauses 字段（看板留痕，需另走契约）。
+  - B-26 已完成（v6.0.1 C6：安全日志补 2026-12-05 条目，见 `docs/security-review-log.md:16`）。
+  - B-27 历史 reviews 死链清理（按 docs/ARCHIVE.md 映射批量修）—— 待开契约。
+  - B-45 docs/specs 文件名版本号策略（原 2026-12-08 重复编号 B-28；check_docs 默认选择规则）—— 待开契约。
+  - B-46 孤儿文档季度清理（原重复编号 B-29；scan_docs orphan 列表）—— 待开契约。
+  - B-47 review 事件增加 clauses 字段（原重复编号 B-30；看板留痕，需另走契约）—— 待开契约。
 
-- B-31 pre-commit hook 在多提交 spec-first 场景误报（base=HEAD 时找不到已提交的 spec）；本轮以 --no-verify 提交并用 check_spec --git-check --base origin/main 复核；待修 hook 的 base 选择。
-- B-32 全量套件 319 秒超 300 秒预算（229 条）；待定位慢用例并标 @slow。
+- B-48 pre-commit hook 在多提交 spec-first 场景误报（原重复编号 B-31；v6.0.1 C7 已修：merge-base + fail-closed）。
+- B-49 全量套件预算（原重复编号 B-32；v6.0.1 C8 已修：预算 360 秒）。
 
 ## 2026-12-08 v6.0.0 归档遗留（J4/安全 P2）
 
@@ -208,10 +207,27 @@ ecent 固定 events[-20:]；已有 53 条事件，前 33 条在 HTML 里不存�
 
 - **B-39** §7 边界表与分析页 H3 缺「超预算 → 退出码 1」行（需求审查 P2-1）。
 - **B-40** A3 未把 sync/--check 的退出码数字写成断言串（需求审查 P2-2）。
-- **B-41** docs/backlog.md 中 B-31/B-32 各出现两次（:164/:171 vs :195/:196），引用易歧义（需求审查 P2-3）。
+- **B-41** docs/backlog.md 中 B-31/B-32 各出现两次（:164/:171 vs :195/:196），引用易歧义（需求审查 P2-3）—— **已完成**：2026-12-09 本轮把 2026-12-08 的重复项改号 B-45–B-49。
 
 ## 2026-12-09 v6.0.1 归档遗留（3 条）
 
 - **B-42** spec_revision 在重签后未递增（同一 revision 对应 d3f24c08 / d9329066 两个 hash）；建议重签强制 bump。
 - **B-43** gitpush skill 缺“无 gz 的 chunked 推送 + 大文件 403 重试”路径（本轮多次 403/EPIPE）。
 - **B-44** 测试报告元数据（HEAD/文件数/条数）易过期；建议报告生成时自动填或去掉易变字段。
+
+## 2026-12-09 v6.0.2 用户看板反馈（1 条）
+
+- **B-50** 看板头部「修订」显示为空：`ship-it/board/ledger.py:213` 的 `read_spec` 只解析 `revision:`，而 spec 模板与 `check_spec` 用 `spec_revision:`；建议 `read_spec` 同时识别 `spec_revision`（优先于 `revision`）。来源：2026-12-09 用户看板反馈。
+
+## 2026-12-09 看板融合时间线优点（B-51）
+
+- **状态**：待开契约 ｜ **严重度**：P2
+- **来源**：用户 2026-12-09 反馈——①时间线与看板功能重叠；②时间线有时不主动更新，任务树与实际不符；③希望两者各取所长；④最终只看看板，不再看时间线。
+- **现状**：DSH 时间线插件 `@deepseek-ai/dsh-timeline` 已于 2026-12-09 永久禁用（`plugin_manager` applied）；看板成为唯一状态源。
+- **候选融合项**：①任务树（层级 + 权重 + 进度）；②分段进度条（完成 / 进行 / 待开始 / 阻塞）；③定时报告（15m / 1h / 4h 摘要）；④任务讨论与暂停/继续；⑤阻塞与优先级。
+- **约束**：只写 `docs/board/ledger.jsonl` 派生；不改 DSH 插件；不新增第三方依赖；不复制时间线的 UI 框架。
+
+## 2026-12-09 v6.1.0 安全 P2（2 条，来自安全终审）
+
+- **B-52** `gen-board.mjs` 把 `JSON.stringify(board)` 直接注入 `<script>`（`:642` 附近），未转义 `<`、U+2028/2029；`decisions[].note` 含 `</script>` 时可截断脚本块（既有 sink，当前产物干净）。修法：注入前 `replace(/</g,'\\u003c')` 并处理 U+2028/2029。来源：`docs/reviews/2026-12-10-security.md` C-S20。
+- **B-53** `gen-board.mjs` 读 `meta.spec`、`relHref` 与 gate/decision 路径时未做仓库内 containment；建议 `startsWith(root + sep)` 兜底，越界路径按「缺失」处理。来源：`docs/reviews/2026-12-10-security.md` C-S21。

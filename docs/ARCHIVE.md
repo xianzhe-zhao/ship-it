@@ -15,6 +15,7 @@
 |---|---|---|---|
 | `ship-it/docs/specs/` | `docs/specs/` | 2026-12-08 目录迁移（C6） | 2026-12-08 |
 | `ship-it/docs/reviews/` | `docs/reviews/` | 2026-12-08 目录迁移（C6） | 2026-12-08 |
+| `docs/specs/2026-12-10-v6.0.2-gates-board-docs.md` | `docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md` | 暂停后并入看板融合（B-51），版本升 6.1.0 | 2026-12-09 |
 
 ## 校验
 

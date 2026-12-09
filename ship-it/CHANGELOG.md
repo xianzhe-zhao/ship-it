@@ -1,5 +1,17 @@
 # Changelog — ship-it
 
+## 6.1.0（2026-12-10）
+
+**门禁统一 + 看板融合**：
+
+- #59 本地 PR 前门禁统一：`local_check.py` 补 `scan_docs check --manifest docs/manifest.yaml`（六步七跑）、`--pr-base` 改用 `merge-base`、新增 `--dry-run`；SKILL Step 7 闸门改为 local_check + 两条 accept 校验。
+- #60 看板与 spec 状态同步：`check_board.py` 增加 `meta.status` 与 `sign_hash` 比较，不一致时给出 `ledger.py derive && gen-board.mjs` 修复命令；`check_spec` / `check_roles` 的 accept 输出追加看板同步提示。
+- B-51 看板融合：新增任务树视图（9 环 + 权重 + 进度）、四段进度条、定时摘要（15m/1h）、决策「讨论」列、交付物导航（契约 / 分析页 / preview / 测试报告 / 门禁日志 / 决策依据，点击跳转；缺失显示「缺失」）。
+- 文档收口：README 版本、backlog 重复编号（B-28–B-32 → B-45–B-49）、损坏行、孤立行；local_check 注释。
+- 新增 C1–C9 / A1–A14 用例；全量套件与四条门禁退出码 0 或 2。
+
+spec：`docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md`。minor。
+
 ## 6.0.1（2026-12-09）
 
 **批次 A 工具链小修（patch）**：

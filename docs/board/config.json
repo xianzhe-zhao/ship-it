@@ -1,7 +1,7 @@
 {
-  "spec": "docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md",
-  "pinned_at": "2026-12-09T10:21:30+08:00",
-  "track": "bug",
+  "spec": "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md",
+  "pinned_at": "2026-12-09T13:51:48+08:00",
+  "track": "feature",
   "mode": "3 大改（团队）",
   "issue": "记录并跟进"
 }

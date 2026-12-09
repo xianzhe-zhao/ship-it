@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""local_check.py — 本地严格复刻 CI（v5.2.1 / C4）：1:1 复刻 ship-it-gates.yml 五步六跑。
+"""local_check.py — 本地严格复刻 CI（v6.1.0 / C1）：1:1 复刻 ship-it-gates.yml 六步七跑。
 
 让本地一键跑与 CI 完全相同的命令与参数，消除"本地绿 CI 红"的偏差。
 
 用法：
     python ship-it/scripts/local_check.py                    # 默认 --base HEAD（模拟 push）
-    python ship-it/scripts/local_check.py --pr-base origin/main  # 模拟 PR，取该 ref SHA
+    python ship-it/scripts/local_check.py --pr-base origin/main  # 模拟 PR，取 merge-base 为基准
+    python ship-it/scripts/local_check.py --dry-run           # 只打印将执行的步骤（JSON），不运行
     python ship-it/scripts/local_check.py --json              # JSON 输出
 
 CI 步骤（ship-it-gates.yml）：
@@ -15,7 +16,8 @@ CI 步骤（ship-it-gates.yml）：
     3. check_board --root ship-it/board/example --strict-style
     3b. check_board --root . --strict-style（本仓库自己的看板）
     4. check_docs --root .
-    5. python -m tests.run_suite
+    5. scan_docs check --root . --manifest docs/manifest.yaml
+    6. python -m tests.run_suite
 
 退出码：0=全过，2=有 SKIP 但无 failure/error，1=真失败。
 不加 check_roles（CI 没跑，加了反而和 CI 不一致）。
@@ -41,17 +43,42 @@ def run_git(args, cwd):
 
 
 def resolve_base(root, base_flag, pr_base_flag):
-    """解析 base SHA：--base HEAD 取 HEAD；--pr-base <ref> 取该 ref 的 SHA。"""
+    """解析 base SHA：--pr-base 取 merge-base(ref, HEAD)；--base 取该 ref 的 SHA。"""
     if pr_base_flag:
-        code, out, err = run_git(["rev-parse", pr_base_flag], root)
-        if code != 0:
-            return None, "git rev-parse %s 失败：%s" % (pr_base_flag, err)
+        if str(pr_base_flag).startswith("-"):
+            return None, "PR base ref 不能以 - 开头：%r" % pr_base_flag
+        code, out, err = run_git(["merge-base", pr_base_flag, "HEAD"], root)
+        if code != 0 or not out:
+            code2, out2, err2 = run_git(["rev-parse", pr_base_flag], root)
+            if code2 != 0:
+                return None, "git merge-base %s HEAD 失败：%s" % (pr_base_flag, err or err2)
+            return out2, None
         return out, None
     # 默认 --base HEAD
     code, out, err = run_git(["rev-parse", base_flag or "HEAD"], root)
     if code != 0:
         return None, "git rev-parse %s 失败：%s" % (base_flag or "HEAD", err)
     return out, None
+
+
+def describe_steps(root):
+    """--dry-run：返回将执行的 7 次检查（命令占位符保留）。"""
+    py = sys.executable
+    repo = Path(SCRIPT_DIR).resolve().parents[1]
+    board = Path(SCRIPT_DIR).resolve().parent / "board"
+    return [
+        {"name": "1. check_spec --git-check", "cmd": [py, str(SCRIPT_DIR / "check_spec.py"), "<changed specs>",
+                                                      "--stage", "spec", "--git-check", "--base", "<base>"]},
+        {"name": "2. check_text", "cmd": [py, str(SCRIPT_DIR / "check_text.py"), "--root", ".", "--allow-missing-git-push"]},
+        {"name": "3. check_board --strict-style", "cmd": [py, str(board / "check_board.py"), "--root",
+                                                          "ship-it/board/example", "--strict-style"]},
+        {"name": "3b. check_board --root . --strict-style", "cmd": [py, str(board / "check_board.py"), "--root", ".",
+                                                                    "--strict-style"]},
+        {"name": "4. check_docs", "cmd": [py, str(SCRIPT_DIR / "check_docs.py"), "--root", "."]},
+        {"name": "5. scan_docs check", "cmd": [py, str(repo / "docs-architect" / "scripts" / "scan_docs.py"),
+                                               "check", "--root", ".", "--manifest", "docs/manifest.yaml"]},
+        {"name": "6. tests.run_suite", "cmd": [py, "-m", "tests.run_suite"]},
+    ]
 
 
 def changed_specs(root, base):
@@ -70,14 +97,18 @@ def run_step(name, cmd, root):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="本地严格复刻 CI（v5.2.1 / C4）")
+    parser = argparse.ArgumentParser(description="本地严格复刻 CI（v6.1.0 / C1）")
     parser.add_argument("--root", default=str(ROOT_DEFAULT), help="仓库根（默认脚本上级两级）")
     parser.add_argument("--base", default="HEAD", help="base 模式：HEAD（默认，模拟 push）")
-    parser.add_argument("--pr-base", dest="pr_base", default=None, help="PR 模式：取该 ref SHA（模拟 PR）")
+    parser.add_argument("--pr-base", dest="pr_base", default=None, help="PR 模式：取 merge-base(ref, HEAD)（模拟 PR）")
+    parser.add_argument("--dry-run", dest="dry_run", action="store_true", help="只打印将执行的步骤（JSON），不运行")
     parser.add_argument("--json", action="store_true", help="JSON 输出")
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
+    if args.dry_run:
+        print(json.dumps({"steps": describe_steps(root)}, ensure_ascii=False, indent=2))
+        return 0
     base, base_err = resolve_base(root, args.base, args.pr_base)
     if base_err:
         print("ERROR: %s" % base_err, file=sys.stderr)
@@ -161,16 +192,30 @@ def main(argv=None):
     if code4 == 2:
         overall_skip = True
 
-    # Step 5: python -m tests.run_suite
-    cmd5 = [sys.executable, "-m", "tests.run_suite"]
-    code5, out5 = run_step("tests.run_suite", cmd5, root)
-    steps.append({"name": "5. tests.run_suite", "exit": code5, "output": out5})
+    # Step 5: scan_docs check --root . --manifest docs/manifest.yaml（与 CI 逐字一致）
+    repo = Path(SCRIPT_DIR).resolve().parents[1]
+    cmd5 = [sys.executable, str(repo / "docs-architect" / "scripts" / "scan_docs.py"),
+            "check", "--root", ".", "--manifest", "docs/manifest.yaml"]
+    code5, out5 = run_step("scan_docs", cmd5, root)
+    steps.append({"name": "5. scan_docs check --manifest docs/manifest.yaml", "exit": code5, "output": out5})
     if code5 != 0 and code5 != 2:
         failed = True
-        print("第 5 步失败（tests.run_suite）", file=sys.stderr)
+        print("第 5 步失败（scan_docs）", file=sys.stderr)
         print(out5, file=sys.stderr)
         return emit(failed, overall_skip, steps, args.json)
     if code5 == 2:
+        overall_skip = True
+
+    # Step 6: python -m tests.run_suite
+    cmd6 = [sys.executable, "-m", "tests.run_suite"]
+    code6, out6 = run_step("tests.run_suite", cmd6, root)
+    steps.append({"name": "6. tests.run_suite", "exit": code6, "output": out6})
+    if code6 != 0 and code6 != 2:
+        failed = True
+        print("第 6 步失败（tests.run_suite）", file=sys.stderr)
+        print(out6, file=sys.stderr)
+        return emit(failed, overall_skip, steps, args.json)
+    if code6 == 2:
         overall_skip = True
 
     return emit(failed, overall_skip, steps, args.json)
