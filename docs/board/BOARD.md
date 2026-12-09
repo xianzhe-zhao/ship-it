@@ -1,13 +1,13 @@
 # 看板 · ship-it
 
-更新：2026-12-09T15:37:55+08:00 ｜ spec：docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md ｜ 状态：signed ｜ 修订：2
+更新：2026-12-09T16:17:10+08:00 ｜ spec：docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md ｜ 状态：accepted ｜ 修订：2
 
 ## 现在在哪
-Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜ 下一步：版本 + PR
+Step 7 版本 + PR ｜ 门禁：（PASS）｜ 已用： ｜ 下一步：发布正式系统
 
-进度：已完成 5/9 步（56%）· 当前第 6 步 用户验收 ｜ 第 4 轮 ｜ 事件 335 条 ｜ 决策 48 条 ｜ 门禁 113 次
+进度：已完成 6/9 步（67%）· 当前第 7 步 版本 + PR ｜ 第 4 轮 ｜ 事件 339 条 ｜ 决策 49 条 ｜ 门禁 115 次
 
-> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 135 条未嵌入；全量见 docs/board/board.json。
+> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 139 条未嵌入；全量见 docs/board/board.json。
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -17,7 +17,7 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | 3 | 编码 + 自检 | 完成 | check_docs + check_text + scan_docs + check_board |  | C1–C9 实现完成；15 条新用例 |
 | 4 | 测试两支柱 | 完成 | test-report |  | 全量 263/0/0/1；15 条新用例 |
 | 5 | 契约核销 | 完成 | check_spec verify + check_roles verify |  | 核销 9/9；审查报告 9 份 PASS |
-| 6 | 用户验收 | 进行中 | check_spec accept |  | 验收撤销：CI 测试适配修复后待重验 |
+| 6 | 用户验收 | 完成 | check_spec accept |  | 用户重新验收通过：A1–A14 全勾 |
 | 7 | 版本 + PR | 未开始 |  |  |  |
 | 8 | 发布正式系统 | 未开始 |  |  |  |
 | 9 | 清理 + 记录 | 未开始 |  |  |  |
@@ -28,7 +28,7 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 - 编码 + 自检 · 权重 1 · 100% · 完成（二级：check_docs + check_text + scan_docs + check_board）
 - 测试两支柱 · 权重 1 · 100% · 完成（二级：test-report）
 - 契约核销 · 权重 1 · 100% · 完成（二级：check_spec verify + check_roles verify）
-- 用户验收 · 权重 1 · 40% · 进行中（二级：check_spec accept）
+- 用户验收 · 权重 1 · 100% · 完成（二级：check_spec accept）
 - 版本 + PR · 权重 1 · 0% · 未开始
 - 发布正式系统 · 权重 1 · 0% · 未开始
 - 清理 + 记录 · 权重 1 · 0% · 未开始
@@ -36,10 +36,10 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 ## 定时摘要
 | 窗口 | 门禁 | 决策 | 最近 3 条 |
 |---|---|---|---|
-| 最近 15m | 0 | 1 | CI 首跑暴露测试用例环境适配问题后是否撤销验收 |
-| 最近 1h | 8 | 2 | check_roles · v6.1.0 验收（A1–A14） · CI 首跑暴露测试用例环境适配问题后是否撤销验收 |
+| 最近 15m | 2 | 1 | check_spec · check_roles · v6.1.0 重新验收（A1–A14，CI 修复后） |
+| 最近 1h | 2 | 2 | check_roles · CI 首跑暴露测试用例环境适配问题后是否撤销验收 · v6.1.0 重新验收（A1–A14，CI 修复后） |
 
-分段进度：完成 5 / 进行 1 / 待开始 3 / 阻塞 0
+分段进度：完成 6 / 进行 0 / 待开始 3 / 阻塞 0
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 讨论 | 依据 |
@@ -92,6 +92,7 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | D-046 | 2 | v6.1.0 扩张后是否重签（C1–C9 / A1–A14） | 签约（2026-12-09T14:10:54，strip 后严格等于「签约」） | 我拍的板 | — | docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md |
 | D-047 | 6 | v6.1.0 验收（A1–A14） | 验收（2026-12-09T15:14:24，strip 后严格等于「验收」） | 我拍的板 | — | docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md |
 | D-048 | 6 | CI 首跑暴露测试用例环境适配问题后是否撤销验收 | 撤销验收并重验：accept_commit 后含 tests/test_v6_0_2_gates.py 变更 | agent 自主 | — | docs/reviews/2026-12-10-v6.1.0-test-report.md |
+| D-049 | 6 | v6.1.0 重新验收（A1–A14，CI 修复后） | 验收（2026-12-09T16:15:15，strip 后严格等于「验收」） | 我拍的板 | — | docs/reviews/2026-12-10-v6.1.0-test-report.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -209,6 +210,8 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | check_board | step5 | 5 | 0 | PASS | 2026-12-09T14:43:02+08:00 | docs/reviews/2026-12-10-gate-step5-board.log |
 | check_spec | step6-accept | 6 | 0 | PASS | 2026-12-09T15:15:21+08:00 | docs/reviews/2026-12-10-gate-step6-accept.log |
 | check_roles | step7-accept | 7 | 0 | PASS | 2026-12-09T15:15:28+08:00 | docs/reviews/2026-12-10-gate-step7-accept.log |
+| check_spec | step6-reaccept | 6 | 0 | PASS | 2026-12-09T16:17:05+08:00 | docs/reviews/2026-12-10-gate-step6-reaccept.log |
+| check_roles | step7-reaccept | 7 | 0 | PASS | 2026-12-09T16:17:10+08:00 | docs/reviews/2026-12-10-gate-step7-reaccept.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0
