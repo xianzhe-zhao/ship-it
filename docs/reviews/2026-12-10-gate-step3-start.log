@@ -1,0 +1,14 @@
+date   : 2026-12-10
+stage  : start
+reviews: D:\project\ship-it\docs\reviews
+spec   : D:\project\ship-it\docs\specs\2026-12-10-v6.0.2-gates-board-docs.md
+报告   : 2026-12-10-referee-start.md、2026-12-10-security-start.md、2026-12-10-auditor-start.md、2026-12-10-auditor-patrol.md
+  - 2026-12-10-referee-start.md        PASS 证据 0
+  - 2026-12-10-security-start.md       PASS 证据 0
+  - 2026-12-10-auditor-start.md        PASS 证据 0
+  - 2026-12-10-auditor-patrol.md       PASS 证据 0
+WARN   : first-write 标记：path=ship-it/scripts/local_check.py first_write_at=2026-12-09T13:19:08+08:00
+WARN   : 尚无实现提交（docs/specs/2026-12-10-v6.0.2-gates-board-docs.md..HEAD 无实现文件提交），跳过 start/首轮早于实现的时序校验
+结果   : PASS（0 错误 / 2 警告）
+
+EXIT=0

@@ -145,7 +145,7 @@ class C3SpecFlow(unittest.TestCase):
 
 
 class C4LocalCheck(unittest.TestCase):
-    """C4：local_check.py 1:1 复刻 CI 五步。"""
+    """C4：local_check.py 1:1 复刻 CI 六步七跑（v6.1.0 扩展 scan_docs）。"""
 
     def test_c4_local_check_exists_and_compiles(self):
         """local_check.py 存在且可编译。"""
@@ -154,11 +154,12 @@ class C4LocalCheck(unittest.TestCase):
         result = run_py(lc, ["--help"])
         self.assertEqual(result.returncode, 0, "C4：local_check --help 应 exit 0")
 
-    def test_c4_five_steps_replicate_ci(self):
-        """local_check 复刻 CI 5 步（check_spec/check_text/check_board/check_docs/tests）。"""
+    def test_c4_six_steps_replicate_ci(self):
+        """local_check 复刻 CI 六步七跑（check_spec/check_text/check_board/check_docs/scan_docs/tests）。"""
         text = (SCRIPTS / "local_check.py").read_text(encoding="utf-8")
-        for step in ("check_spec", "check_text", "check_board", "check_docs", "tests.run_suite"):
+        for step in ("check_spec", "check_text", "check_board", "check_docs", "scan_docs", "tests.run_suite"):
             self.assertIn(step, text, "C4：local_check 应含 %s 步" % step)
+        self.assertIn("--manifest", text, "C4：scan_docs 必须带 --manifest")
 
     def test_c4_base_dual_mode(self):
         """base 双模式：--base HEAD / --pr-base。"""

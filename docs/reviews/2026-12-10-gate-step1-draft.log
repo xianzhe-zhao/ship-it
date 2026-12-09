@@ -1,0 +1,10 @@
+spec   : D:\project\ship-it\docs\specs\2026-12-10-v6.0.2-gates-board-docs.md
+stage  : draft
+mode   : new
+条款   : C1, C2, C3, C4, C5, C6, C7
+验收   : A1, A2, A3, A4, A5, A6, A7, A8
+sign   : e8e363f896a69cf3903dd6e8b834523c429c60bd565a29c151743a899b5b9559
+scope  : sections_1_8_a_normalized
+结果   : PASS（0 错误 / 0 警告）
+
+EXIT=0

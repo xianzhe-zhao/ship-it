@@ -235,3 +235,15 @@ python ship-it/board/check_board.py --root . --no-style      # 跳过样式层
 ## 资产来源（v5.5.0 C9/C10：hub 快照 + 锁）
 
 board.css 的真源是 living-styleguide hub 的 `dist/board.css`（`dist/manifest.json` sha256 锁定）；本仓库存字节一致副本 + `hub.json` 快照锁，`check_board` S10 校验三方一致（hub.json == board.css == design.lock.json）。本 DESIGN.md 仍是视觉规范文档；改样式的合法路径：设计评审 → 更新 hub dist/manifest → ship-it 跑 `sync-hub.mjs` 同步 → design.lock.json 的 design_version +1。
+
+## 11 看板融合组件（v6.1.0 C8/C9）
+
+> 本批新增组件样式放在 `gen-board.mjs` 的第二个 `<style>` 块（`board.css` 是 hub 快照锁，不改）；只用既有 Ant Design token 与 4px 网格，不新增 token。
+
+| 组件 | 规则 |
+| --- | --- |
+| 四段进度条 `.segbar` | 高 12px、药丸圆角；四段用 success / primary / border / error token；图例 12px |
+| 任务树 `.tree` | 一级为环、二级为 gate；左侧 2px 状态线；缩进 12px；权重默认 1 |
+| 定时摘要 | 复用 Table 规则；窗口 15m / 1h；无数据窗口显示「无」 |
+| 交付物导航 | 三列表格（产物 / 路径 / 状态）；链接相对 `docs/board/`；缺失显示「缺失」且不生成 `<a>` |
+| 讨论列 | 决策台账卡片追加「讨论」行，取事件 `note`，缺省「—」 |

@@ -2,6 +2,10 @@
 
 > 本仓库的分发记录。skill 自身的版本变更见 [`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md)。
 
+## 6.1.0（2026-12-10）
+
+ship-it v6.1.0（minor，门禁统一 + 看板融合）：#59 本地 PR 前门禁六步七跑（补 `scan_docs` + merge-base + `--dry-run`）；#60 看板状态/签名同步检查与修复命令；B-51 看板任务树 / 四段进度 / 定时摘要 / 讨论列 / 交付物导航；文档收口。详见 `ship-it/CHANGELOG.md`。
+
 ## 6.0.1（2026-12-09）
 
 ship-it v6.0.1（patch，批次 A 工具链小修）：#51–#55 + B-26/B-31/B-32；check_title_scope 选行、看板 sha 归一化/轮次编号/105% 判红、sync-hub 退出码口径、跨仓库白名单、analysis 盘点口径、安全日志两条、pre-commit base/守卫、测试预算 360 秒。详见 `ship-it/CHANGELOG.md`。

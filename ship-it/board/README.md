@@ -175,7 +175,7 @@ python ship-it/board/ledger.py new-round --spec docs/specs/<新spec>.md
 | B5 | 门禁日志路径必须存在 |
 | B6 | 决策必须有依据、`decided_by` ∈ user/agent |
 
-外加 spec 联动：状态区间（draft 1–2 / signed 3–6 / accepted 7–9）与 `sign_hash` 一致。
+外加 spec 联动（v6.1.0 C3）：状态区间（draft 1–2 / signed 3–6 / accepted 7–9）、`meta.status` 与 `spec.status` 一致、`sign_hash` 一致；不一致时报错并给出 `ledger.py derive && gen-board.mjs` 修复命令（不自动改 `board.json`）。
 
 **C 层（样式与设计锁）**：裸颜色、4px 间距刻度、亮暗变量成对、字重 400/600、Tabs 无底色、
 `.path` 用法、内联样式、可访问性基线、`design.lock.json` 指纹。默认**只告警不拦**，
@@ -186,14 +186,17 @@ python ship-it/board/ledger.py new-round --spec docs/specs/<新spec>.md
 `ledger.py status` 同样是闸门：算出冲突（spec 状态与步号不匹配、缺 `sign_hash`、
 完成环没有门禁）时打印冲突项并**退出码 1**，不会再报「数据可用」。
 
-## 看板四个视图
+## 看板五个视图
 
 | 视图 | 读者 | 内容 |
 | --- | --- | --- |
-| 概览 | 你、主脑 | 现在在哪 / 9 环 / 冲突横幅 / 事件时间线 |
-| 契约 | 你、裁判员、安全员 | 决策台账（可按"我拍的板/agent 自主"筛选）/ 暂停记录 |
-| 测试 | 测试员 | 测试记录 / 门禁留痕（含退出码） |
+| 概览 | 你、主脑 | 现在在哪 / 9 环 / 四段进度条 / 冲突横幅 / 事件时间线 |
+| 任务树 | 你、主脑 | 9 环层级 + 权重 + 进度 / 定时摘要（15m、1h） |
+| 契约 | 你、裁判员、安全员 | 决策台账（可按"我拍的板/agent 自主"筛选）/ 交付物导航 / 暂停记录 |
+| 测试 | 测试员 | 测试记录 / 门禁留痕（含退出码，日志可点击） |
 | 监督 | 监察员 | 巡视轮次 / 审查结论 / 待办与阻塞 |
+
+> v6.1.0 C9：契约页签的「交付物」区列出 spec / 分析页 / preview / 测试报告 / 门禁日志，链接相对 `docs/board/`；缺失目标显示「缺失」且不生成死链。决策台账与门禁留痕的路径列同样可点击。
 
 底部提供 `window.__boardExport()`，检查脚本可直接读机器值。
 
