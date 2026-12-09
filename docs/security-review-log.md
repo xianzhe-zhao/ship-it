@@ -12,3 +12,21 @@
 - **凭据扫描**：新增/修改文件不含 API key 值（无 `sk-` 密钥串、无 token）；runbook 仅引用环境变量名 `BAILIAN_TPP_API_KEY` 与「见 ~/.dsh/.credentials.yaml」，符合脱敏约定。
 - **P0/P1/P2 清单**：P0 = 0；P1 = 0；P2 = 0。
 - **结论**：**零新增攻击面**，无凭据入库，无新增依赖。本次变更不引入安全风险。仓库首次建立本审查日志；后续按月周期审查，高危变更（新增依赖/新外部输入面）触发增量核验。
+
+## 2026-12-05 — 增量检查（v5.5.0 看板工具链与设计规范 hub）
+
+- **范围**：`ship-it/board/{ledger.py,gen-board.mjs,check_board.py,sync-hub.mjs,hub.json,board.schema.json,DESIGN.md,README.md,board.css,design.lock.json}`、`tests/test_board.py`、`tests/test_v5_5_0_tooling.py`、`ship-it/SKILL.md`、`ship-it/references/clarification.md`、版本与 CHANGELOG。
+- **依赖核验**：零第三方运行时依赖（Python 标准库 + Node 内置）；无 `package.json`/`requirements.txt`/`pyproject.toml`。
+- **联网核验状态**：`sync-hub.mjs` 新增对 hub 仓库的 raw/gh api 拉取（既有设计），无凭据入库；本次变更未新增依赖漏洞面。
+- **凭据扫描**：无 API key/token 字面；hub 访问走公开 raw 或本机 gh 凭据，不入库。
+- **P0/P1/P2 清单**：P0 = 0；P1 = 0；P2 = 0。
+- **结论**：零新增攻击面；独立审查 CONCERNS 无 BLOCK（P2/P3 已登记 #51–#55）。
+
+## 2026-12-08 — 增量检查（v6.0.0 docs-architect skill + 目录迁移）
+
+- **范围**：`docs-architect/**`（SKILL.md、scan_docs.py、references、templates、CHANGELOG）、`docs/specs/**` 与 `docs/reviews/**` 迁移、`ship-it/scripts/{check_docs,check_roles,check_text,local_check,pre_commit_check,check_writes_before_sign}.py`、`tests/test_docs_architect.py`、文档地图/索引/归档/模板。
+- **依赖核验**：零第三方运行时依赖；无 `package.json`/`requirements.txt`/`pyproject.toml`。
+- **联网核验状态**：`scan_docs.py` 纯本地遍历，无 `urllib.request`/`http.client`/`socket`/`requests` 命中；无新增外部输入面。
+- **凭据扫描**：新增/修改文件无 API key/token 字面；安全审查报告亦已移除敏感字面。
+- **P0/P1/P2 清单**：P0 = 0；P1 = 0（C-S10 junction 祖先场景、C-S11 ledger 重复 ID 已修）；P2 = 3（C-S11-R、C-S15、C-S18，已入 backlog）。
+- **结论**：代码安全员终审 PASS；无新增攻击面，无凭据入库。

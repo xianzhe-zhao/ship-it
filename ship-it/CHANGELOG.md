@@ -1,5 +1,15 @@
 # Changelog — ship-it
 
+## 6.0.1（2026-12-09）
+
+**批次 A 工具链小修（patch）**：
+
+- #51 `check_title_scope` 选行修复；#54 看板 S10/sync-hub sha 归一化、gen-board 轮次编号、>105% 判红；#53 sync-hub 退出码口径；#52 跨仓库白名单补 `CHANGELOG.md`；#55 analysis 盘点口径。
+- B-26 安全日志补 2026-12-05/12-08 两条；B-31 pre-commit base=merge-base + 全量 spec 守卫 + fail-closed；B-32 测试预算 360 秒。
+- 新增 15 条用例；全量 248/0/0/1（315.3 秒 / 360 秒预算）。
+
+spec：`docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md`。patch。
+
 ## 6.0.0（2026-12-08）
 
 **集合化分发（major）**：

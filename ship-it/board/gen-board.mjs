@@ -69,7 +69,8 @@ let backlog = Array.isArray(b.backlog) ? b.backlog : []
 let blocksClosed = Array.isArray(b.blocks_closed) ? b.blocks_closed : []
 let backlogClosed = Array.isArray(b.backlog_closed) ? b.backlog_closed : []
 const conflicts = Array.isArray(b.conflicts) ? b.conflicts : []
-let recent = Array.isArray(b.recent) ? b.recent : []
+const allRecent = Array.isArray(b.recent) ? b.recent : []
+let recent = allRecent
 const stats = b.stats ?? {}
 
 // ---------------- C2（v5.5.0）：体积阈值守护 ----------------
@@ -266,8 +267,9 @@ const ringNameOf = (id) => (rings.find((r) => r.id === id) || {}).name || `环 $
 // C1（v5.5.0）：round 事件渲染成轮次分隔线；第 N 个 round 事件 = 开第 N+1 轮
 const roundNumbers = new Map()
 {
+  // C2（v6.0.1）：用全量事件计数，避免退化/截断后轮次编号偏移
   let n = 1
-  for (const e of recent) if ((e.type ?? '') === 'round') { n += 1; roundNumbers.set(e, n) }
+  for (const e of allRecent) if ((e.type ?? '') === 'round') { n += 1; roundNumbers.set(e, n) }
 }
 const specShort = (s) => String(s ?? '').split('/').pop().replace(/\.md$/, '')
 const renderEvent = (e) => {
@@ -546,7 +548,8 @@ if (!degraded && Buffer.byteLength(html) > SIZE_LIMIT_KB * 1024 && recentTotal >
   process.exit(pass2.status ?? 1)
 }
 if (degraded && Buffer.byteLength(html) > SIZE_LIMIT_KB * 1024 * 1.05) {
-  console.warn(`警告：退化后产物仍 ${(Buffer.byteLength(html) / 1024).toFixed(0)}KB，超出 ${SIZE_LIMIT_KB}KB×105%（数据构成极端，见 README 阈值说明）`)
+  console.error(`FAIL：退化后产物仍 ${(Buffer.byteLength(html) / 1024).toFixed(0)}KB，超出 ${SIZE_LIMIT_KB}KB×105%（数据构成极端，见 README 阈值说明）`)
+  process.exit(1)
 }
 
 mkdirSync(out, { recursive: true })

@@ -174,7 +174,19 @@ def run_check(root: Path, base: str, head: str, specs):
     return failures, outputs
 
 
-def check(root: Path, base_override=None, as_json=False):
+def _is_doc_path(path: str) -> bool:
+    """与 check_spec 的 is_doc_path 同口径：spec/reviews/CHANGELOG 算文档，其余算实现。"""
+    p = path.replace("\\", "/")
+    prefixes = ("docs/specs/", "docs/reviews/", "ship-it/docs/specs/", "ship-it/docs/reviews/")  # legacy-layout
+    name = p.rsplit("/", 1)[-1].upper()
+    if name == "CHANGELOG.MD":
+        return True
+    if p == "docs/manifest.yaml":
+        return True
+    return p.startswith(prefixes) and p.lower().endswith((".md", ".html", ".yaml", ".yml"))
+
+
+def check(root: Path, base_override=None, as_json=False, allow_missing_origin_main=False):
     code, _out, _err = run_git(root, ["diff", "--cached", "--name-only"])
     if code != 0:
         print("FAIL: git diff --cached 失败")
@@ -184,7 +196,19 @@ def check(root: Path, base_override=None, as_json=False):
         print("PASS: 无暂存变更，跳过 pre-commit 闸门")
         return 0
 
-    base = base_override or "HEAD"
+    base = base_override
+    if not base:
+        code, mb, _err = run_git(root, ["merge-base", "origin/main", "HEAD"])
+        if code != 0 or not mb.strip():
+            if allow_missing_origin_main:
+                base = "HEAD"
+                print("WARN: origin/main 不可用，按 --allow-missing-origin-main 回退 HEAD")
+            else:
+                print("FAIL: 无法确定 origin/main 基线（先 git fetch origin）；"
+                      "确需跳过请显式加 --allow-missing-origin-main")
+                return 1
+        else:
+            base = mb.strip()
     code, parent, _err = run_git(root, ["rev-parse", "--verify", "--quiet", "HEAD"])
     parent = parent if code == 0 else ""
     tree = staged_tree(root)
@@ -198,12 +222,17 @@ def check(root: Path, base_override=None, as_json=False):
                          and item.strip().endswith(".md")
                          and spec_date(item.strip()) is not None
                          and spec_date(item.strip()) >= NEW_RULES_FROM]
-    active = sorted(active_specs(root))
-    specs = sorted(set(changed_specs) | (set() if changed_specs else set(active[-1:])))
+    specs = sorted(set(changed_specs))
     # C8[A4]：过滤掉 paused spec（废弃契约流程中旧 spec 置 paused 是合法状态，不应被 spec-first 闸门拦截）
     specs = [s for s in specs if _spec_status(root / s) not in ("paused",)]
     if not specs:
-        print("PASS: 无新规则 spec（已过滤 paused），跳过 pre-commit 闸门（staged=%d）" % len(staged))
+        code, changed_out, _err = run_git(root, ["diff", "--name-only", base, head])
+        impl_changed = [p.strip() for p in (changed_out or "").splitlines()
+                        if p.strip() and not _is_doc_path(p.strip())]
+        if impl_changed:
+            print("FAIL: 未提交契约就写实现：%s" % "、".join(impl_changed[:5]))
+            return 1
+        print("PASS: 无 spec 变更且无实现变更，跳过 pre-commit 闸门（staged=%d）" % len(staged))
         return 0
 
     failures, outputs = run_check(root, base, head, specs)
@@ -257,6 +286,8 @@ def build_parser():
                         help="check（默认）或 install-hooks")
     parser.add_argument("--root", default=".", help="仓库根（默认当前目录）")
     parser.add_argument("--base", help="git 基准 ref（默认 HEAD；pre-commit 与父提交比较）")
+    parser.add_argument("--allow-missing-origin-main", action="store_true",
+                        help="origin/main 不可用时回退 HEAD（默认 fail-closed）")
     parser.add_argument("--force", action="store_true", help="install-hooks 覆盖已有 hook")
     parser.add_argument("--json", action="store_true", help="JSON 输出")
     return parser
@@ -267,7 +298,8 @@ def main(argv=None):
     root = detect_root(Path(args.root).resolve())
     if args.command == "install-hooks":
         return install_hooks(root, force=args.force)
-    return check(root, base_override=args.base, as_json=args.json)
+    return check(root, base_override=args.base, as_json=args.json,
+                 allow_missing_origin_main=args.allow_missing_origin_main)
 
 
 if __name__ == "__main__":

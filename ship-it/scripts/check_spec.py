@@ -904,7 +904,7 @@ def check_analysis_scope(text, sections, stage, root, errors, warnings):
                           % (rel, "、".join("#" + x for x in extra)))
 
 
-def check_title_scope(text, sections, stage, errors):
+def check_title_scope(text, sections, stage, errors, warnings=None):
     """C10：H1 标题里的 issue 编号必须与 §1「范围清单」行完全一致。
 
     漏写标题会让人以为这单只改了几条（真实翻车：标题写 #27/#28/#30/#31，正文 9 条）。
@@ -921,10 +921,12 @@ def check_title_scope(text, sections, stage, errors):
     scope_line = ""
     body = sections.get(1, ("", ""))[1]
     for line in body.splitlines():
-        if "范围清单" in line:
+        if "范围清单" in line and re.search(r"#\d+", line):
             scope_line = line
             break
     if not scope_line:
+        if warnings is not None:
+            warnings.append("C1：§1 未找到同时含「范围清单」与 #编号 的行，跳过标题-范围一致性校验")
         return
     title_ids = set(re.findall(r"#(\d+)", head))
     scope_ids = set(re.findall(r"#(\d+)", scope_line))
@@ -1837,7 +1839,7 @@ def main(argv=None):
         # C6（v5.5.0）：产出物的 issue 编号集合必须与 §1 范围清单一致（缺/多都判红）
         check_analysis_scope(normalized, sections, args.stage, root, errors, warnings)
         # C10：标题里的 issue 编号必须与 §1 范围清单一致（防标题漏 issue）
-        check_title_scope(normalized, sections, args.stage, errors)
+        check_title_scope(normalized, sections, args.stage, errors, warnings)
         # C6（本轮新增）：spec_version >= 3 的 spec 必须在 §1 写「决策包」（轨道 / 形态 / issue 记录）
         check_decision_pack(sections, args.stage,
                             (fm_info["fm"].get("spec_version", "") or "").strip().strip('"').strip("'"),

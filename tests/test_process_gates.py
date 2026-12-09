@@ -2466,7 +2466,7 @@ class ProcessGatesContractTest(unittest.TestCase):
         import io as _io
         import tests.run_suite as runner
         self.assertGreaterEqual(len(runner.SUITES), 4, "C9：至少四套测试")
-        self.assertEqual(runner.DEFAULT_MAX_SECONDS, 300, "C9：全量预算 300 秒")
+        self.assertEqual(runner.DEFAULT_MAX_SECONDS, 360, "C8（v6.0.1）：全量预算 360 秒")
         source = read_text(Path(__file__))
         self.assertIn("invoke_script", source, "C9：测试必须进程内调用脚本，不逐用例起子进程")
         legacy_spawn = "sys.executable" + ", str(script)"
@@ -2753,10 +2753,11 @@ class ProcessGatesContractTest(unittest.TestCase):
         """C6：删除 default_base 死代码；base=HEAD 与文档一致。"""
         pre = read_text(SCRIPTS / "pre_commit_check.py")
         self.assertNotIn("def default_base", pre, "C6：不得保留 default_base 死代码")
-        self.assertRegex(pre, r"base\s*=\s*base_override\s+or\s+\"HEAD\"",
-                         "C6：无 --base 时必须 base = base_override or \"HEAD\"")
+        self.assertIn("merge-base", pre, "C7：base 必须用 merge-base(origin/main, HEAD)")
+        self.assertIn("allow_missing_origin_main", pre, "C7：origin/main 缺失必须 fail-closed 且有显式开关")
+        self.assertNotIn("active[-1:]", pre, "C7：删除 active[-1] 回退")
         docs = pre + read_text(ROOT / "ship-it" / "SKILL.md") + read_text(ROOT / "ship-it" / "references" / "team-mode.md")
-        self.assertRegex(docs, r"(?:--base\s+HEAD|base\s*=\s*HEAD)", "C6：文档必须写明 base=HEAD")
+        self.assertIn("merge-base", docs, "C7：文档必须写明 base=merge-base")
 
     def test_c10_version(self) -> None:
         """C10：三处版本一致（动态读 SKILL.md）。"""

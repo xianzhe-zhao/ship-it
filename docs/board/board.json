@@ -2,23 +2,23 @@
   "schema": 2,
   "meta": {
     "project": "ship-it",
-    "spec": "docs/specs/2026-12-08-docs-architect-skill.md",
+    "spec": "docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md",
     "revision": "",
-    "sign_hash": "ca17108018b69344ecf94ff8be1e2df5016e2d3af3a3a4fa038738caed4bb29a",
+    "sign_hash": "d3f24c086ef558e1b1c86a461d047f4bd5c03f838aaf5dff85a599a4a3ac8d68",
     "status": "accepted",
-    "track": "feature",
+    "track": "bug",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-08T16:22:11+08:00",
-    "rounds": 2
+    "updated": "2026-12-09T09:51:43+08:00",
+    "rounds": 3
   },
   "current": {
-    "step": 9,
-    "name": "清理 + 记录",
-    "gate": "cleanup",
-    "gate_state": "PASS",
+    "step": 8,
+    "name": "发布正式系统",
+    "gate": "",
+    "gate_state": "PENDING",
     "elapsed": "",
-    "next": "交付完成"
+    "next": "清理 + 记录"
   },
   "conflicts": [],
   "rings": [
@@ -26,25 +26,25 @@
       "id": 1,
       "name": "需求澄清",
       "state": "done",
-      "gate": "requirements-review",
+      "gate": "check_roles sign / check_spec spec",
       "elapsed": "",
-      "note": "需求澄清完成：R1–R6 六轮、5 问、决策包三项；需求分析师终审 PASS"
+      "note": "Step 1 完成"
     },
     {
       "id": 2,
       "name": "spec 契约 + 签约",
       "state": "done",
-      "gate": "check_spec --stage spec",
+      "gate": "check_roles sign / check_spec spec",
       "elapsed": "",
-      "note": "spec 签约，check_spec --stage spec 0 错误（gate 事件在前）"
+      "note": "Step 2 完成"
     },
     {
       "id": 3,
       "name": "编码 + 自检",
       "state": "done",
-      "gate": "check_spec + check_roles + check_docs + check_text + scan_docs",
+      "gate": "check_roles start",
       "elapsed": "",
-      "note": "编码完成：docs-architect 13 文件、迁移点 5 处、文档重构、测试 229 条 0 失败；实现提交 6d27573"
+      "note": "编码完成：8 项修复 + 12 条新用例；全量 245/0/0/1（231.3s）"
     },
     {
       "id": 4,
@@ -52,15 +52,15 @@
       "state": "done",
       "gate": "test-suite",
       "elapsed": "",
-      "note": "测试完成：17 条新增全过；全量 232/0/0/1（SKIP 放行）"
+      "note": "Step 4 完成：15 条用例 + 全量 248/0/0/1"
     },
     {
       "id": 5,
       "name": "契约核销",
       "state": "done",
-      "gate": "check_spec + check_roles + check_docs + check_text + scan_docs",
+      "gate": "check_spec + check_roles + check_docs + check_text + scan_docs + check_board",
       "elapsed": "",
-      "note": "核销完成：13/13 条款，测试报告与四份审查齐"
+      "note": "Step 5 核销 9/9"
     },
     {
       "id": 6,
@@ -68,7 +68,7 @@
       "state": "done",
       "gate": "check_spec accept",
       "elapsed": "",
-      "note": "用户验收通过：A1–A14 全勾"
+      "note": "用户验收通过：A1–A9 全勾"
     },
     {
       "id": 7,
@@ -76,23 +76,23 @@
       "state": "done",
       "gate": "check_roles accept",
       "elapsed": "",
-      "note": "PR #57 已创建（Git Data API 推送，未合并）"
+      "note": "PR #58 已创建（未合并）"
     },
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "done",
-      "gate": "main-ci",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "合并后 main CI success；本仓库无生产部署，发布环节=main 验证"
+      "note": ""
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "done",
-      "gate": "cleanup",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "清理完成：tmp/dist/__pycache__ 删除；远端与本地分支删除；看板收尾"
+      "note": ""
     }
   ],
   "gates": [
@@ -815,6 +815,123 @@
       "at": "2026-12-08T15:46:15+08:00",
       "log": "docs/reviews/2026-12-08-gate-step9-cleanup.log",
       "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step1-sign",
+      "step": 1,
+      "exit": 0,
+      "at": "2026-12-08T17:08:25+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step1-sign.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step2-spec",
+      "step": 2,
+      "exit": 0,
+      "at": "2026-12-09T08:04:52+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step2-spec.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step3-start",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-09T08:32:04+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step3-start.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-09T09:18:44+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step5-spec.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_docs",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-09T09:18:46+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step5-docs.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_text",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-09T09:18:48+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step5-text.log",
+      "result": "PASS"
+    },
+    {
+      "name": "scan_docs",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-09T09:18:50+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step5-scan.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_board",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-09T09:18:52+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step5-board.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_board",
+      "stage": "step5-final",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-09T09:23:14+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step5-board-final.log",
+      "result": "PASS"
+    },
+    {
+      "name": "test-suite",
+      "stage": "step4",
+      "step": 4,
+      "exit": 0,
+      "at": "2026-12-09T09:28:09+08:00",
+      "log": "docs/reviews/2026-12-09-test-report.md",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-09T09:28:10+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step5-roles-verify.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step6-accept",
+      "step": 6,
+      "exit": 0,
+      "at": "2026-12-09T09:51:09+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step6-accept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step7-accept",
+      "step": 7,
+      "exit": 0,
+      "at": "2026-12-09T09:51:13+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step7-accept.log",
+      "result": "PASS"
     }
   ],
   "decisions": [
@@ -1461,6 +1578,23 @@
         "docs/reviews/2026-12-08-archive-index.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-042",
+      "at": "2026-12-09T09:51:10+08:00",
+      "step": 6,
+      "question": "v6.0.1 验收（A1–A9）",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-09T09:39:54，strip 后严格等于「验收」）",
+      "decided_by": "agent",
+      "rationale": "A1–A9 汇报后用户直接发送严格「验收」；J4 PASS、15 用例、248/0/0/1",
+      "evidence": [
+        "docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -1571,6 +1705,34 @@
       "report": "docs/reviews/2026-12-08-test-report.md",
       "pass": 18,
       "_line": 253
+    },
+    {
+      "at": "2026-12-09T09:07:32+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C9"
+      ],
+      "cases": 14,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-09-test-report.md",
+      "pass": 14,
+      "_line": 278
+    },
+    {
+      "at": "2026-12-09T09:17:22+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C9"
+      ],
+      "cases": 15,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-09-test-report.md",
+      "pass": 15,
+      "_line": 279
     }
   ],
   "blocks": [
@@ -1794,6 +1956,46 @@
       "evidence": [
         "docs/specs/2026-12-04-board-hub-tooling.md"
       ]
+    },
+    {
+      "id": "B-39",
+      "desc": "轨道与版本：bug 修复为主，版本 6.0.1 patch？",
+      "severity": "P2",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "id": "B-40",
+      "desc": "执行形态：团队模式 vs 单干 + 1 名只读审查",
+      "severity": "P1",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "id": "B-41",
+      "desc": "范围：5 issue 全做 + B-26/B-31/B-32 是否全做",
+      "severity": "P1",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "id": "B-42",
+      "desc": "B-32 测试预算：标 @slow + --fast / 提高预算 / 拆套件",
+      "severity": "P2",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "id": "B-43",
+      "desc": "#52/#53 历史契约措辞：改 SKILL/references 口径 / 只登记 / 新 spec 重述",
+      "severity": "P2",
+      "source": "",
+      "state": "open",
+      "evidence": []
     }
   ],
   "backlog_closed": [
@@ -1909,11 +2111,11 @@
     }
   ],
   "stats": {
-    "events": 265,
-    "done": 9,
+    "events": 295,
+    "done": 7,
     "total": 9,
-    "gates": 80,
-    "decisions": 41
+    "gates": 93,
+    "decisions": 42
   },
   "recent": [
     {
@@ -4922,6 +5124,322 @@
         "docs/reviews/2026-12-08-archive-index.md"
       ],
       "reversible": true
+    },
+    {
+      "at": "2026-12-08T16:49:53+08:00",
+      "type": "round",
+      "by": "lead",
+      "spec": "docs/specs/2026-12-08-v6.0.1-batch-a-tooling.md",
+      "note": "批次 A 工具链小修（#51/#52/#53/#54/#55 + B-26/B-31/B-32）"
+    },
+    {
+      "at": "2026-12-08T16:49:54+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-39",
+      "desc": "轨道与版本：bug 修复为主，版本 6.0.1 patch？",
+      "severity": "P2",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T16:49:56+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-40",
+      "desc": "执行形态：团队模式 vs 单干 + 1 名只读审查",
+      "severity": "P1",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T16:49:57+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-41",
+      "desc": "范围：5 issue 全做 + B-26/B-31/B-32 是否全做",
+      "severity": "P1",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T16:49:58+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-42",
+      "desc": "B-32 测试预算：标 @slow + --fast / 提高预算 / 拆套件",
+      "severity": "P2",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T16:49:59+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-43",
+      "desc": "#52/#53 历史契约措辞：改 SKILL/references 口径 / 只登记 / 新 spec 重述",
+      "severity": "P2",
+      "source": "",
+      "state": "open",
+      "evidence": []
+    },
+    {
+      "at": "2026-12-08T17:08:25+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step1-sign",
+      "step": 1,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step1-sign.log"
+    },
+    {
+      "at": "2026-12-09T08:04:52+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step2-spec",
+      "step": 2,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step2-spec.log"
+    },
+    {
+      "at": "2026-12-09T08:04:53+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 1,
+      "state": "done",
+      "gate": "check_roles sign / check_spec spec",
+      "elapsed": "",
+      "note": "Step 1 完成"
+    },
+    {
+      "at": "2026-12-09T08:04:54+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 2,
+      "state": "done",
+      "gate": "check_roles sign / check_spec spec",
+      "elapsed": "",
+      "note": "Step 2 完成"
+    },
+    {
+      "at": "2026-12-09T08:32:04+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step3-start",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step3-start.log"
+    },
+    {
+      "at": "2026-12-09T08:32:05+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "done",
+      "gate": "check_roles start",
+      "elapsed": "",
+      "note": "编码完成：8 项修复 + 12 条新用例；全量 245/0/0/1（231.3s）"
+    },
+    {
+      "at": "2026-12-09T09:07:32+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C9"
+      ],
+      "cases": 14,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-09-test-report.md",
+      "pass": 14
+    },
+    {
+      "at": "2026-12-09T09:17:22+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1-C9"
+      ],
+      "cases": 15,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/2026-12-09-test-report.md",
+      "pass": 15
+    },
+    {
+      "at": "2026-12-09T09:18:44+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step5-spec.log"
+    },
+    {
+      "at": "2026-12-09T09:18:46+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_docs",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step5-docs.log"
+    },
+    {
+      "at": "2026-12-09T09:18:48+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_text",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step5-text.log"
+    },
+    {
+      "at": "2026-12-09T09:18:50+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "scan_docs",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step5-scan.log"
+    },
+    {
+      "at": "2026-12-09T09:18:52+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_board",
+      "stage": "step5",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step5-board.log"
+    },
+    {
+      "at": "2026-12-09T09:23:14+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_board",
+      "stage": "step5-final",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step5-board-final.log"
+    },
+    {
+      "at": "2026-12-09T09:28:09+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "test-suite",
+      "stage": "step4",
+      "step": 4,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-test-report.md"
+    },
+    {
+      "at": "2026-12-09T09:28:10+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step5-roles-verify.log"
+    },
+    {
+      "at": "2026-12-09T09:28:11+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 4,
+      "state": "done",
+      "gate": "test-suite",
+      "elapsed": "",
+      "note": "Step 4 完成：15 条用例 + 全量 248/0/0/1"
+    },
+    {
+      "at": "2026-12-09T09:28:11+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 5,
+      "state": "done",
+      "gate": "check_spec + check_roles + check_docs + check_text + scan_docs + check_board",
+      "elapsed": "",
+      "note": "Step 5 核销 9/9"
+    },
+    {
+      "at": "2026-12-09T09:51:09+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step6-accept",
+      "step": 6,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step6-accept.log"
+    },
+    {
+      "at": "2026-12-09T09:51:10+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-042",
+      "step": 6,
+      "question": "v6.0.1 验收（A1–A9）",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-09T09:39:54，strip 后严格等于「验收」）",
+      "rationale": "A1–A9 汇报后用户直接发送严格「验收」；J4 PASS、15 用例、248/0/0/1",
+      "evidence": [
+        "docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-09T09:51:11+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "done",
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "用户验收通过：A1–A9 全勾"
+    },
+    {
+      "at": "2026-12-09T09:51:13+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step7-accept",
+      "step": 7,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step7-accept.log"
+    },
+    {
+      "at": "2026-12-09T09:51:31+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "done",
+      "gate": "check_roles accept",
+      "elapsed": "",
+      "note": "PR #58 已创建（未合并）"
+    },
+    {
+      "at": "2026-12-09T09:51:43+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "done",
+      "gate": "check_roles accept",
+      "elapsed": "",
+      "note": "PR #58 已创建（未合并）"
     }
   ]
 }

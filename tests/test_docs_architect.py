@@ -211,7 +211,7 @@ class DocsArchitectTest(unittest.TestCase):
 
     # C6 目录迁移与文档重构
     def test_c6_migration_and_docs(self):
-        self.assertEqual(len(list((ROOT / "docs" / "specs").glob("*.md"))), 23)
+        self.assertGreaterEqual(len(list((ROOT / "docs" / "specs").glob("*.md"))), 23)
         self.assertFalse((ROOT / "ship-it" / "docs").exists())
         self.assertTrue((ROOT / "docs" / "reviews" / "2026-11-25-test-report.md").is_file())
         for rel in ("docs/README.md", "docs/ARCHIVE.md", "docs/manifest.yaml", "docs/templates/review-report.md"):

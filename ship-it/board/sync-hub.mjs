@@ -22,6 +22,10 @@ const checkOnly = process.argv.includes('--check')
 
 const fail = (msg) => { console.error(`sync-hub: ${msg}`); process.exit(1) }
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex')
+// C2（v6.0.1）：与 check_board 同一规则——去 BOM、CRLF/CR 归一为 LF 后再算 sha
+const normalize = (buf) => Buffer.from(
+  buf.toString('utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n'), 'utf8')
+const normSha = (buf) => sha256(normalize(buf))
 
 // 拉取通道：优先匿名 raw（公开仓库 / H3 发布后可用）；失败回退 gh api（私有仓库用本机 gh 凭据，
 // contents API 单文件上限 1MB——board.css 量级远低于此，超限即应拆资产）。
@@ -49,7 +53,7 @@ for (const k of ['repo', 'ref', 'path', 'css_sha256']) if (!hub[k]) fail(`hub.js
 
 const rawBase = `https://raw.githubusercontent.com/${hub.repo}/${hub.ref}`
 const localCss = existsSync(CSS) ? readFileSync(CSS) : null
-const localSha = localCss ? sha256(localCss) : ''
+const localSha = localCss ? normSha(localCss) : ''
 
 if (checkOnly) {
   if (!localCss) fail('本地 board.css 不存在')

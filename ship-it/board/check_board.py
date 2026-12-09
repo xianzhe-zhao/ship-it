@@ -33,6 +33,12 @@ if hasattr(sys.stdout, "reconfigure"):
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger as L  # noqa: E402
 
+
+def normalize_css_text(text: str) -> str:
+    """S10 与 sync-hub 同一规则：去 BOM、CRLF/CR 归一为 LF 后再算 sha。"""
+    return text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+
+
 EVIDENCE_PREFIX = L.EVIDENCE_PREFIX
 
 
@@ -420,7 +426,8 @@ def check_style(strict: bool = False):
             errors.append("hub.json 解析失败：%s" % exc)
             hub = None
         if hub is not None:
-            cur_sha = hashlib.sha256(css.encode("utf-8")).hexdigest()
+            norm_css = normalize_css_text(css)
+            cur_sha = hashlib.sha256(norm_css.encode("utf-8")).hexdigest()
             hub_sha = str(hub.get("css_sha256") or "")
             if not hub_sha:
                 errors.append("hub.json 缺 css_sha256 字段")
