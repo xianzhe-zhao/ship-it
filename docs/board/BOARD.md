@@ -1,13 +1,13 @@
 # 看板 · ship-it
 
-更新：2026-12-09T16:17:10+08:00 ｜ spec：docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md ｜ 状态：accepted ｜ 修订：2
+更新：2026-12-09T16:25:32+08:00 ｜ spec：docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md ｜ 状态：accepted ｜ 修订：2
 
 ## 现在在哪
-Step 7 版本 + PR ｜ 门禁：（PASS）｜ 已用： ｜ 下一步：发布正式系统
+Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步：交付完成
 
-进度：已完成 6/9 步（67%）· 当前第 7 步 版本 + PR ｜ 第 4 轮 ｜ 事件 339 条 ｜ 决策 49 条 ｜ 门禁 115 次
+进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 4 轮 ｜ 事件 344 条 ｜ 决策 49 条 ｜ 门禁 117 次
 
-> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 139 条未嵌入；全量见 docs/board/board.json。
+> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 144 条未嵌入；全量见 docs/board/board.json。
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -18,9 +18,9 @@ Step 7 版本 + PR ｜ 门禁：（PASS）｜ 已用： ｜ 下一步：发布�
 | 4 | 测试两支柱 | 完成 | test-report |  | 全量 263/0/0/1；15 条新用例 |
 | 5 | 契约核销 | 完成 | check_spec verify + check_roles verify |  | 核销 9/9；审查报告 9 份 PASS |
 | 6 | 用户验收 | 完成 | check_spec accept |  | 用户重新验收通过：A1–A14 全勾 |
-| 7 | 版本 + PR | 未开始 |  |  |  |
-| 8 | 发布正式系统 | 未开始 |  |  |  |
-| 9 | 清理 + 记录 | 未开始 |  |  |  |
+| 7 | 版本 + PR | 完成 | check_roles accept |  | PR #69 已创建并由用户合并（merge 45330fa） |
+| 8 | 发布正式系统 | 完成 | main-ci |  | main CI success；本仓库无生产部署 |
+| 9 | 清理 + 记录 | 完成 | cleanup |  | 清理完成：tmp 27->0、分支删除、issue #59/#60 关闭 |
 
 ## 任务树（权重 1）
 - 需求澄清 · 权重 1 · 100% · 完成（二级：check_spec draft）
@@ -29,17 +29,17 @@ Step 7 版本 + PR ｜ 门禁：（PASS）｜ 已用： ｜ 下一步：发布�
 - 测试两支柱 · 权重 1 · 100% · 完成（二级：test-report）
 - 契约核销 · 权重 1 · 100% · 完成（二级：check_spec verify + check_roles verify）
 - 用户验收 · 权重 1 · 100% · 完成（二级：check_spec accept）
-- 版本 + PR · 权重 1 · 0% · 未开始
-- 发布正式系统 · 权重 1 · 0% · 未开始
-- 清理 + 记录 · 权重 1 · 0% · 未开始
+- 版本 + PR · 权重 1 · 100% · 完成（二级：check_roles accept）
+- 发布正式系统 · 权重 1 · 100% · 完成（二级：main-ci）
+- 清理 + 记录 · 权重 1 · 100% · 完成（二级：cleanup）
 
 ## 定时摘要
 | 窗口 | 门禁 | 决策 | 最近 3 条 |
 |---|---|---|---|
-| 最近 15m | 2 | 1 | check_spec · check_roles · v6.1.0 重新验收（A1–A14，CI 修复后） |
-| 最近 1h | 2 | 2 | check_roles · CI 首跑暴露测试用例环境适配问题后是否撤销验收 · v6.1.0 重新验收（A1–A14，CI 修复后） |
+| 最近 15m | 4 | 1 | main-ci · cleanup · v6.1.0 重新验收（A1–A14，CI 修复后） |
+| 最近 1h | 4 | 2 | cleanup · CI 首跑暴露测试用例环境适配问题后是否撤销验收 · v6.1.0 重新验收（A1–A14，CI 修复后） |
 
-分段进度：完成 6 / 进行 0 / 待开始 3 / 阻塞 0
+分段进度：完成 9 / 进行 0 / 待开始 0 / 阻塞 0
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 讨论 | 依据 |
@@ -212,6 +212,8 @@ Step 7 版本 + PR ｜ 门禁：（PASS）｜ 已用： ｜ 下一步：发布�
 | check_roles | step7-accept | 7 | 0 | PASS | 2026-12-09T15:15:28+08:00 | docs/reviews/2026-12-10-gate-step7-accept.log |
 | check_spec | step6-reaccept | 6 | 0 | PASS | 2026-12-09T16:17:05+08:00 | docs/reviews/2026-12-10-gate-step6-reaccept.log |
 | check_roles | step7-reaccept | 7 | 0 | PASS | 2026-12-09T16:17:10+08:00 | docs/reviews/2026-12-10-gate-step7-reaccept.log |
+| main-ci | step8 | 8 | 0 | PASS | 2026-12-09T16:25:31+08:00 | docs/reviews/2026-12-10-gate-step8-main-ci.log |
+| cleanup | step9 | 9 | 0 | PASS | 2026-12-09T16:25:32+08:00 | docs/reviews/2026-12-10-gate-step9-cleanup.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0
