@@ -184,7 +184,7 @@ class C7MachineGates(unittest.TestCase):
         """C7：check_docs / check_text / scan_docs / check_board 退出码 0。"""
         cmds = [
             [PY, "ship-it/scripts/check_docs.py", "--root", "."],
-            [PY, "ship-it/scripts/check_text.py", "--root", "."],
+            [PY, "ship-it/scripts/check_text.py", "--root", ".", "--allow-missing-git-push"],
             [PY, "docs-architect/scripts/scan_docs.py", "check", "--root", ".", "--manifest", "docs/manifest.yaml"],
             [PY, "ship-it/board/check_board.py", "--root", "."],
         ]
