@@ -1,13 +1,13 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-09T09:35:41+08:00",
+  "generated_at": "2026-12-09T10:56:58+08:00",
   "docs": [
     {
       "id": "docs-archive",
       "path": "docs/ARCHIVE.md",
-      "bytes": 1306,
-      "lines": 31,
+      "bytes": 1542,
+      "lines": 33,
       "headings": [
         "归档与重定向（docs/ARCHIVE.md）",
         "归档策略",
@@ -18,18 +18,20 @@
       "frontmatter": {},
       "links": [
         "reviews/2026-12-08-archive-index.md",
-        "reviews/2026-12-08-retrospective.md"
+        "reviews/2026-12-08-retrospective.md",
+        "reviews/2026-12-09-archive-index.md",
+        "reviews/2026-12-09-retrospective.md"
       ],
       "inbound": 1,
       "orphan": false,
-      "sha256": "74f70f87ed71113ea701e7e0955d86d1b4357f4cd454149d4b3e89d01ef7b21f",
-      "mtime": "2026-12-08T08:25:28+00:00"
+      "sha256": "07399c3be865a389fe6cbef8413c0a954bd828dc89a4bffa716bcb457df8ba18",
+      "mtime": "2026-12-09T02:56:30+00:00"
     },
     {
       "id": "docs-backlog",
       "path": "docs/backlog.md",
-      "bytes": 17387,
-      "lines": 211,
+      "bytes": 17817,
+      "lines": 217,
       "headings": [
         "Backlog（无关新项 / 暂缓项）",
         "2026-12-04 · 每轮流程开始先问清「轨道 / 形态 / issue 记录」（B-8）",
@@ -56,8 +58,8 @@
       "links": [],
       "inbound": 1,
       "orphan": false,
-      "sha256": "1e1eb1ecbf8fe832c8e55156996a784dbb06c929c2bd8fafd2d92f0c262b1bc1",
-      "mtime": "2026-12-08T09:08:03+00:00"
+      "sha256": "abd3d4afc746b8f34444f8ed492fdfb4af10ebae9bf49c63e8c71078b9196752",
+      "mtime": "2026-12-09T02:56:31+00:00"
     },
     {
       "id": "docs-deploy-runbook",
@@ -3318,6 +3320,30 @@
       "mtime": "2026-12-08T07:45:16+00:00"
     },
     {
+      "id": "docs-reviews-2026-12-09-archive-index",
+      "path": "docs/reviews/2026-12-09-archive-index.md",
+      "bytes": 3893,
+      "lines": 70,
+      "headings": [
+        "2026-12-09 归档索引（v6.0.1 批次 A 工具链小修，供下次查阅与删除决策）",
+        "一、先看这三个（了解这轮做了什么）",
+        "二、全部记录清单（按可删性分组）",
+        "A 交付物（建议长期保留）",
+        "B 本轮证据（**不建议删**，删了闸门会红）",
+        "C 看板数据（可重生成，建议保留追溯）",
+        "D 可删（下次可自行决定）",
+        "E 已清空（不在库里）",
+        "三、本轮结束时的状态",
+        "四、下次接手的三个入口"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 1,
+      "orphan": false,
+      "sha256": "c722daa4fe7afb639fd6218e556e375bf03bbb444f931a7bd5eddffaacf521c5",
+      "mtime": "2026-12-09T02:56:12+00:00"
+    },
+    {
       "id": "docs-reviews-2026-12-09-auditor-patrol",
       "path": "docs/reviews/2026-12-09-auditor-patrol.md",
       "bytes": 36504,
@@ -3349,7 +3375,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "d11cf3e149c7ccf56e1f372b94a16edc09386fab807c1c0c82e4da4da23fdf9e",
-      "mtime": "2026-12-09T01:19:58+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-auditor-start",
@@ -3373,7 +3399,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "ce12ee0339ec156ed538d1149b3a7ff941157ab9fe8da797dcd6acb765a368f3",
-      "mtime": "2026-12-09T00:41:45+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-auditor",
@@ -3392,7 +3418,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "fe46fe930fd629d9be66e7635cc1c463ad26d2389ffc14904e9a709caf9e218e",
-      "mtime": "2026-12-09T01:20:23+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-failure-log",
@@ -3410,7 +3436,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "e18c6aac677c4c6d32058a97bb5cfad3a9e10c4ff473e1476400aa72f5bd8f99",
-      "mtime": "2026-12-09T00:37:53+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-issues",
@@ -3425,7 +3451,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "d448b6745d1a0ccce7d581e7fc50facb13beed0fe5f9f9bb08c77574bcccd5bd",
-      "mtime": "2026-12-09T01:08:30+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-referee-j1",
@@ -3451,7 +3477,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "8df2799eb330cb433f2edb0f82069199ed6ffa8892a23bb33b6fb8e7498e35c0",
-      "mtime": "2026-12-09T00:43:19+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-referee-j2",
@@ -3479,7 +3505,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "b71121ace3f4a15be973bb765e48ed1d14dccf189719f41d3fb72da52939ed3d",
-      "mtime": "2026-12-09T01:20:50+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-referee-j3",
@@ -3506,7 +3532,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "924f12c0278a2521d7d27fab3fd5211f74a7cf5b1acbd9e4b03285cbfe45c9bf",
-      "mtime": "2026-12-09T01:24:46+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-referee-j4",
@@ -3530,7 +3556,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "ac94833162c2e57a82ca562881b0e59be99930f8e6bed71535150109636cb9d8",
-      "mtime": "2026-12-09T01:33:56+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-referee-start",
@@ -3548,7 +3574,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "6d97af3b5bf8a666f8c3d75cad6bc5cf1f4a386c251d075629514a5e52fdcfbd",
-      "mtime": "2026-12-09T00:43:07+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-requirements-review",
@@ -3574,7 +3600,30 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "1a567b91beea85905f6f08b9b06f95d75866dd8f359b7c7dde8308ab9da2ce2b",
-      "mtime": "2026-12-08T09:07:42+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
+    },
+    {
+      "id": "docs-reviews-2026-12-09-retrospective",
+      "path": "docs/reviews/2026-12-09-retrospective.md",
+      "bytes": 3981,
+      "lines": 57,
+      "headings": [
+        "2026-12-09 v6.0.1 批次 A 工具链小修 · 复盘（归档）",
+        "一、本轮踩到的问题（按性质分类）",
+        "A 流程类（已修 / 已开 issue）",
+        "B 工具 / 环境类（已降级，留痕）",
+        "C 交付 / 文档类（已披露）",
+        "二、清理结果（Step 9 实查）",
+        "三、本轮记录了什么（可回查清单）",
+        "四、下轮优先修",
+        "五、未解决项索引"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 1,
+      "orphan": false,
+      "sha256": "4707e31e9203ddb9933b712549be1864650f3b7b47e007ffbca46176b9d3bdc6",
+      "mtime": "2026-12-09T02:55:58+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-security-start",
@@ -3595,7 +3644,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "c816e6b21b07f5b58a8f18f6a06063a2cc869adbf26d7934cf100ae4e4bff46e",
-      "mtime": "2026-12-09T01:03:42+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-security",
@@ -3621,7 +3670,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "b75aeeaf10f5c17f8d28e0df3090cd6c5ed89623f59d8e0f1470ba9b9936c08f",
-      "mtime": "2026-12-09T01:19:37+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-reviews-2026-12-09-test-report",
@@ -3646,7 +3695,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "084394714c4d4bf236a46417e832aa46340b7f8989abf3cf7cd3acd9b39023f8",
-      "mtime": "2026-12-09T01:16:54+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-security-review-log",
@@ -3664,7 +3713,7 @@
       "inbound": 1,
       "orphan": false,
       "sha256": "af8c8f219f7b76b4402a5b0cde785fb1f81ebb9904f194d71946844eff1a848d",
-      "mtime": "2026-12-09T00:05:56+00:00"
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-specs-2026-11-11-anti-hallucination-anti-bypass",
@@ -4783,8 +4832,8 @@
     {
       "id": "docs-specs-2026-12-09-v6-0-1-batch-a-tooling",
       "path": "docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md",
-      "bytes": 18127,
-      "lines": 231,
+      "bytes": 18735,
+      "lines": 238,
       "headings": [
         "2026-12-09 v6.0.1 批次 A 工具链小修（#51/#52/#53/#54/#55）— spec 契约",
         "1. 背景与目标（what & why）",
@@ -4814,21 +4863,28 @@
         "spec_revision": "1",
         "created_at": "2026-12-08T16:55:00+08:00",
         "created_by": "lead",
-        "status": "signed",
+        "status": "accepted",
+        "accept_prompt": "刚才的说明可能造成误解：是否需要验收？如果需要验收，请发送“验收”两个字才可以；不发送“验收”两个字，我不会进入 PR。只发送这两个字，不要加标点、引号或其他内容。 请按 A1–A9 验收。没问题/测试通过/提交 PR/发吧/可以/同意 均不算验收；“验收，可以发”也不算。",
+        "accept_requested_at": "2026-12-09T10:16:00+08:00",
+        "accepted_by": "lead",
+        "accepted_at": "2026-12-09T10:17:30+08:00",
+        "accept_quote": "验收",
+        "accept_commit": "a36469b561020018ac5623118e57a5201a9df462",
+        "accepted_items": "A1,A2,A3,A4,A5,A6,A7,A8,A9",
         "sign_prompt": "刚才的说明可能造成误解：是否要签约？如果需要签约，请发送“签约”两个字才可以；不发送“签约”两个字，我不会开始编码。只发送这两个字，不要加标点、引号或其他内容。 spec：`docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md`；请核对条款与决策。继续/同意/可以/确认/通过/按这个做/没问题/OK 均不算签约；“签约，按这个做”也不算。",
-        "sign_requested_at": "2026-12-09T08:39:00+08:00",
+        "sign_requested_at": "2026-12-09T10:03:00+08:00",
         "signed_by": "lead",
-        "signed_at": "2026-12-09T08:40:30+08:00",
+        "signed_at": "2026-12-09T10:04:18+08:00",
         "sign_quote": "签约",
-        "sign_hash": "d3f24c086ef558e1b1c86a461d047f4bd5c03f838aaf5dff85a599a4a3ac8d68",
+        "sign_hash": "d93290662df22a5fc3bacf1643b725bd8c6594abdd0d264c59d3b9d4e63ca945",
         "confirmed_clauses": "C1,C2,C3,C4,C5,C6,C7,C8,C9",
-        "decisions": "轨道=bug; 形态=3 大改（团队）; issue=记录并跟进（#51–#55）; 版本=6.0.1 patch; 范围=8 项（#51–#55 + B-26/B-31/B-32）; B-32=预算 300→360 秒; #52/#53=只改 SKILL/references 口径; 重签原因=J2 发现 docs/manifest.yaml 不在 §2 边界（C16），补边界与回归测试文件后重签; 分支=feature/v6.0.1-batch-a-tooling"
+        "decisions": "轨道=bug; 形态=3 大改（团队）; issue=记录并跟进（#51–#55）; 版本=6.0.1 patch; 范围=8 项（#51–#55 + B-26/B-31/B-32）; B-32=预算 300→360 秒; #52/#53=只改 SKILL/references 口径; 重签原因=CI C16 边界补 CHANGELOG.md 与 ship-it/CHANGELOG.md; 分支=feature/v6.0.1-batch-a-tooling"
       },
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "bc8f85c2e7f046e132bf917dced44700895ce304685f091e492adba4c474f466",
-      "mtime": "2026-12-09T01:17:54+00:00"
+      "sha256": "aeb9b856bfabe4714580c6b84b32499aaab6ccd504c4ca4b0c60e1beae93e934",
+      "mtime": "2026-12-09T02:43:24+00:00"
     },
     {
       "id": "docs-templates-review-report",

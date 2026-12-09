@@ -297,3 +297,4 @@
 {"at": "2026-12-09T10:45:11+08:00", "type": "ring", "by": "lead", "id": 8, "state": "done", "gate": "main-ci", "elapsed": "", "note": "合并后 main CI success；本仓库无生产部署"}
 {"at": "2026-12-09T10:45:13+08:00", "type": "gate", "by": "gate", "name": "cleanup", "stage": "step9", "step": 9, "exit": 0, "log": "docs/reviews/2026-12-09-gate-step9-cleanup.log"}
 {"at": "2026-12-09T10:45:14+08:00", "type": "ring", "by": "lead", "id": 9, "state": "done", "gate": "cleanup", "elapsed": "", "note": "清理完成：分支/临时物/issue 收口"}
+{"at": "2026-12-09T10:56:40+08:00", "type": "decision", "by": "lead", "id": "D-043", "step": 9, "question": "v6.0.1 归档口径", "options": ["保留证据/看板，复盘与索引可删", "全部保留", "全部清理"], "chosen": "保留证据与看板数据；复盘/索引可删；tmp/分支已清", "rationale": "归档索引已列可删性分组，证据被 ledger 引用不可删", "evidence": ["docs/reviews/2026-12-09-archive-index.md"], "reversible": true}
