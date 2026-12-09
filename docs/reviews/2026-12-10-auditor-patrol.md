@@ -7,12 +7,12 @@
 会话标识：monitor / 2026-12-10
 启动时间：2026-12-09T11:26:54+08:00
 巡检间隔：定时 60 秒（Start-Sleep -Seconds 60），事前声明事件触发降级（轮次由文件实测/门禁命令/角色产物落盘触发复核；含命令与工具往返耗时，实测轮间隔 95–96 秒）
-轮次：4
+轮次：5
 reviewer_dispatch：monitor 自行巡视（叶子会话，delegation depth=1/1 无子代理）；每轮以 `git status` / `git log -1` / `check_spec --stage draft` / `check_board --root .` / 产物 glob / `list_agents` 实测触发
 role_dispatch：{"dev":{"dispatch_at":"2026-12-09T11:27:00+08:00","source":"new_independent","reason":"Step 3 前由 lead 派发，占位"},"tester":{"dispatch_at":"2026-12-09T11:27:00+08:00","source":"new_independent","reason":"Step 4 前由 lead 派发，占位"},"security":{"dispatch_at":"2026-12-09T11:27:00+08:00","source":"new_independent","reason":"lead 已派发代码安全员做增量安全审查"},"referee":{"dispatch_at":"2026-12-09T11:27:00+08:00","source":"new_independent","reason":"lead 已派发裁判员做 J1 契约审计"},"auditor":{"dispatch_at":"2026-12-09T11:26:54+08:00","source":"new_independent","reason":"lead 已派发监察员"}}
 reviewer_dispatch_at：2026-12-09T11:26:54+08:00
 heartbeat_effective_at：2026-12-09T11:26:54+08:00
-last_active_at：["2026-12-09T11:29:30+08:00", "2026-12-09T11:31:06+08:00", "2026-12-09T11:32:41+08:00", "2026-12-09T14:39:00+08:00"]
+last_active_at：["2026-12-09T11:29:30+08:00", "2026-12-09T11:31:06+08:00", "2026-12-09T11:32:41+08:00", "2026-12-09T14:39:00+08:00", "2026-12-09T15:36:27+08:00"]
 汇总来源：{"dev":"docs/reviews/2026-12-10-v6.1.0-test-report.md","tester":"docs/reviews/2026-12-10-v6.1.0-test-report.md","security":"docs/reviews/2026-12-10-security.md","referee":"docs/reviews/2026-12-10-referee-J3.md","auditor":"docs/reviews/2026-12-10-auditor.md"}
 降级说明：① 宿主为叶子会话（delegation depth=1/1），无子代理；`汇总来源` 5 条路径已按本轮实际落盘报告更新（dev/tester → v6.1.0 测试报告、referee → J3、auditor → 本角色终审报告），start 阶段为按契约预列（`check_roles.py:301` require_c12=False 不校验存在性）；② `巡检间隔` 保留契约文本并追加事件触发降级声明，理由见 R4：verify/accept 的 C12 判 `>60 秒` 即错，而“定时 60 秒 + 每轮命令耗时”实测 95–96 秒，不声明则 verify 必红；③ `role_dispatch` 中 security/referee 的 `dispatch_at` 取监察员首次观测到该角色 running 的时刻（11:27:00，lead 实际派发早于此，精确时刻对监察员不可见），dev/tester 为契约声明的占位时刻。
 
@@ -162,3 +162,27 @@ PASS
   - 无实现失败；无越权写；无 spec 漂移（hash 与 start/auditor 记录一致）
 - **动作**：落盘 `docs/reviews/2026-12-10-auditor.md`（终审 PASS）与 `docs/reviews/2026-12-10-failure-log.md`（无失败声明）；更新本文件头（`轮次：4`、`last_active_at` 追加本轮、`汇总来源` 改为实际落盘路径）；复跑 `check_roles --stage verify --test-report docs/reviews/2026-12-10-v6.1.0-test-report.md`，结果追加于本节末
 - **复跑结果（14:41）**：命令 `python ship-it/scripts/check_roles.py --date 2026-12-10 --stage verify --test-report docs/reviews/2026-12-10-v6.1.0-test-report.md` → 9 份报告全部 PASS（`auditor.md` 证据 12 条），退出码 1；仅剩 2 个错误且同一根因：测试报告 `:13` 写作 ``- `run_finished_at`：2026-12-09T14:24:17+08:00``，键名被反引号包裹，`check_roles.py:103` 的 `TEST_FINISHED_RE` 不匹配反引号，故报「测试报告缺少 run_finished_at」与「C11/C12 无法计算阈值」。修复方式：该行改为不带反引号的 `- run_finished_at：2026-12-09T14:24:17+08:00`（`run_started_at` 同理，供 `check_spec` 证据块解析）
+
+---
+
+## 第 5 轮 2026-12-09T15:36:27+08:00
+
+- **trigger**：CI 首跑暴露 C7 用例的 CI 环境适配问题（`check_text` 缺 `--allow-missing-git-push`），测试修复后重跑全量套件（窗口 15:31:44–15:35:10）；lead 指令按 C11/C12 补一轮新鲜巡视（上一轮 `last_active_at` 14:39 早于阈值 15:34:10）
+- **成员**：
+  - lead（主脑/root）：running —— 推进 Step 6/7 与 CI 修复
+  - dev：提交 `888e24c`（C7 用例 `check_text` 带 `--allow-missing-git-push`）
+  - tester：测试报告已更新 run window 与文件 hash（14:26:52 → 本轮实测新窗口）
+  - referee / security：J1 / J3 / security 报告未变，verify 均 PASS
+  - auditor（本角色）：本轮追加第 5 轮并刷新 `last_active_at`
+- **证据**：
+  1. `docs/reviews/2026-12-10-v6.1.0-test-report.md:12` `run_started_at：2026-12-09T15:31:44+08:00`；`:13` `run_finished_at：2026-12-09T15:35:10+08:00`；`:14` `tests_run=263, failures=0, errors=0, skipped=1, elapsed=206.419s, over_budget=false`，退出码 2（既有 SKIP）；`:20`–`:21` 证据块已改为无反引号的独立行
+  2. 命令 `python ship-it/board/check_board.py --root . --strict-style` → PASS（0 错误 / 0 警告），退出码 0
+  3. 命令 `python ship-it/scripts/check_roles.py --date 2026-12-10 --stage verify --test-report docs/reviews/2026-12-10-v6.1.0-test-report.md`（本轮写入前）→ 9 份报告全部 PASS，FAIL（1 错误 / 1 警告），退出码 1：`2026-12-10-auditor-patrol.md 的 last_active_at 末值 2026-12-09T14:39:00+08:00 早于阈值 2026-12-09T15:34:10+08:00（C12 新鲜度）`——本轮已修复
+  4. 命令 `python ship-it/scripts/check_spec.py docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md --stage verify` → FAIL（11 错误 / 1 警告），退出码 1：C1–C8 关联文件被改（`tests/test_v6_0_2_gates.py`、`docs/manifest.yaml`、`docs/board/board.json`）但核销表无解冻记录，须在 §9 补「解冻：原因 + 重跑结果」
+  5. `git log -2 --oneline` → `888e24c fix(v6.1.0): C7 用例 check_text 带 --allow-missing-git-push（CI 无全局 skill）[v6.1.0]`、`09b33ea chore(v6.1.0): 看板 Step 6/7 证据 + manifest [v6.1.0]`
+- **异常**：
+  - **异常 1（阻断 Step 5 复核，非 auditor）**：`check_spec --stage verify` 11 错误，全部为「关联文件被改但核销表无解冻记录」；C7 修复改动了 `tests/test_v6_0_2_gates.py` 与 `docs/manifest.yaml`，看板证据更新改动了 `docs/board/board.json`，按契约须在 §9 写「解冻：原因 + 重跑结果」
+  - **观察项**：`check_spec --stage spec` WARN「C9 正文 697 字符超 600 建议上限」；security P2 = 2 / P3 = 2（P0/P1 = 0）不阻断
+  - 无实现失败；无越权写；测试文件 hash 与运行窗口一致（报告证据块已列 pre/post sha256）
+- **动作**：追加本轮并更新 `轮次：5` 与 `last_active_at`（15:36:27 ≥ 阈值 15:34:10）；复跑 `check_roles --stage verify --test-report docs/reviews/2026-12-10-v6.1.0-test-report.md`，结果追加于本节末
+- **复跑结果（15:36:53）**：命令 `python ship-it/scripts/check_roles.py --date 2026-12-10 --stage verify --test-report docs/reviews/2026-12-10-v6.1.0-test-report.md` → **PASS（0 错误 / 1 警告），退出码 0**；9 份报告全部 PASS（`auditor.md` 证据 13 条）；C12 新鲜度已满足（末值 15:36:27 ≥ 阈值 15:34:10）。剩余非阻断项仅 `check_spec --stage verify` 的 11 条「关联文件被改但核销表无解冻记录」，需在 §9 补「解冻：原因 + 重跑结果」后复核
