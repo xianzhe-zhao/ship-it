@@ -1,0 +1,18 @@
+command: check_roles --date 2026-12-09 --stage verify
+exit: 0
+date   : 2026-12-09
+stage  : verify
+reviews: D:\project\ship-it\docs\reviews
+spec   : D:\project\ship-it\docs\specs\2026-12-09-v6.0.1-batch-a-tooling.md
+报告   : 2026-12-09-referee-J1.md、2026-12-09-referee-J3.md、2026-12-09-security.md、2026-12-09-auditor.md、2026-12-09-referee-start.md、2026-12-09-security-start.md、2026-12-09-auditor-start.md、2026-12-09-auditor-patrol.md、2026-12-09-failure-log.md
+  - 2026-12-09-referee-J1.md           PASS 证据 42
+  - 2026-12-09-referee-J3.md           PASS 证据 19
+  - 2026-12-09-security.md             PASS 证据 29
+  - 2026-12-09-auditor.md              PASS 证据 21
+  - 2026-12-09-referee-start.md        PASS 证据 0
+  - 2026-12-09-security-start.md       PASS 证据 0
+  - 2026-12-09-auditor-start.md        PASS 证据 0
+  - 2026-12-09-auditor-patrol.md       PASS 证据 0
+  - 2026-12-09-failure-log.md          PASS 证据 0
+WARN   : first-write 标记：path=ship-it/scripts/check_spec.py first_write_at=2026-12-09T08:05:00+08:00
+结果   : PASS（0 错误 / 1 警告）

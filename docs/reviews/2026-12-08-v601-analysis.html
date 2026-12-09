@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>2026-12-08 v6.0.1 批次 A 工具链小修 — 方案分析决策树</title>
+<style>
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;max-width:920px;margin:40px auto;padding:0 20px;color:#222;line-height:1.7}
+h1{border-bottom:2px solid #333;padding-bottom:8px}
+h2{margin-top:32px;border-left:4px solid #2563eb;padding-left:10px}
+.decision{background:#f0f7ff;border:1px solid #bcd;border-radius:6px;padding:14px 18px;margin:12px 0}
+.option{margin:6px 0;padding:6px 10px;border-radius:4px}
+.option.recommended{background:#fef9c3;border-left:3px solid #ca8a04}
+.option.chosen{background:#dcfce7;border-left:3px solid #16a34a}
+.option .tag{font-size:12px;color:#666;margin-left:8px}
+.reason{color:#555;font-size:14px;margin-top:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #ccc;padding:8px;text-align:left}
+th{background:#f5f5f5}
+.code{background:#f4f4f4;padding:2px 6px;border-radius:3px;font-family:Consolas,monospace;font-size:13px}
+.impact{background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:12px;margin:12px 0}
+</style>
+</head>
+<body>
+
+<h1>2026-12-08 v6.0.1 批次 A 工具链小修 — 方案分析</h1>
+
+<p><strong>背景</strong>：v6.0.0 归档后，批次 A 收口 8 项工具链遗留：issue #51–#55 + backlog B-26/B-31/B-32。范围 issue：#51、#52、#53、#54、#55。</p>
+
+<h2>结论</h2>
+<p><strong>推荐</strong>：bug 修复轨道 + 6.0.1 patch；团队模式；8 项全做；测试预算提到 360 秒；#52/#53 只改 SKILL/references 口径，不动历史 spec。</p>
+
+<h2>决策树</h2>
+
+<div class="decision">
+<strong>D1 轨道与版本</strong>
+<div class="option recommended chosen">bug + 6.0.1 patch<span class="tag">推荐·已选</span>
+<div class="reason">理由：8 项均为缺陷修复/口径统一，无新功能；按 SemVer 走 patch。</div>
+</div>
+<div class="option">feature + 6.1.0 minor<span class="tag">未选</span>
+<div class="reason">理由：B-32 只是阈值调整，不构成能力增强。</div>
+</div>
+</div>
+
+<div class="decision">
+<strong>D2 执行形态</strong>
+<div class="option recommended chosen">团队模式<span class="tag">推荐·已选</span>
+<div class="reason">理由：8 项跨 6 个脚本/文档文件，按 ship-it 多文件规则默认团队；用户已确认。</div>
+</div>
+<div class="option">单干 + 1 名只读审查<span class="tag">未选</span>
+<div class="reason">理由：更快，但本轮含看板/门禁改动，审计面较大。</div>
+</div>
+</div>
+
+<div class="decision">
+<strong>D3 范围</strong>
+<div class="option recommended chosen">8 项全做<span class="tag">推荐·已选</span>
+<div class="reason">理由：5 个 issue + 安全日志 + pre-commit hook + 测试预算一次收口，避免下一轮再开。</div>
+</div>
+<div class="option">只做 5 个 issue<span class="tag">未选</span>
+<div class="reason">理由：B-26/B-31/B-32 仍会拖到下一轮。</div>
+</div>
+</div>
+
+<div class="decision">
+<strong>D4 测试预算（B-32）</strong>
+<div class="option recommended chosen">预算 300 → 360 秒<span class="tag">推荐·已选</span>
+<div class="reason">理由：用户选择；当前 233 条约 270 秒，360 秒留出并发余量，不拆套件。</div>
+</div>
+<div class="option">标 @slow + --fast<span class="tag">未选</span>
+<div class="reason">理由：CI 仍跑全量，收益有限。</div>
+</div>
+<div class="option">拆套件<span class="tag">未选</span>
+<div class="reason">理由：改动面最大，收益不确定。</div>
+</div>
+</div>
+
+<div class="decision">
+<strong>D5 #52/#53 措辞</strong>
+<div class="option recommended chosen">改 SKILL/references 口径<span class="tag">推荐·已选</span>
+<div class="reason">理由：历史 spec 已签不可改；把跨仓库白名单与 sync-hub 两种模式退出码写进活文档，供下轮契约引用。</div>
+</div>
+<div class="option">新 spec 重述<span class="tag">未选</span>
+<div class="reason">理由：成本高、收益低。</div>
+</div>
+</div>
+
+<h2>三大危险假设与验证方式</h2>
+
+<div class="impact">
+<p><strong>H1 S10 文本 sha 归一化不改变现有锁值。</strong>验证：用 LF/CRLF/BOM/CR-only/无尾换行五种 fixture 分别计算 Python 与 Node 的 sha，结果必须一致；当前 board.css 归一化后须等于 hub.json 现值。</p>
+<p><strong>H2 pre-commit base 改为 merge-base 不误放行。</strong>验证：构造“spec 已提交 + 实现未提交”的多提交 fixture，hook 应 PASS；再构造“实现早于 spec”的 fixture，应 FAIL；origin/main 不可用时 hook 必须 fail-closed（退出码 1）。</p>
+<p><strong>H3 预算 360 秒不影响 CI 判定。</strong>验证：全量套件实测耗时写入报告；超预算必须退出码 1（硬失败）；run_suite 退出码 0/2 口径不变。</p>
+</div>
+
+<h2>各项修法（证据）</h2>
+
+<table>
+<tr><th>项</th><th>位置</th><th>修法</th></tr>
+<tr><td>#51</td><td><span class="code">check_spec.py check_title_scope</span></td><td>选第一个同时含「范围清单」和 #编号 的行</td></tr>
+<tr><td>#54①</td><td><span class="code">check_board.py S10</span>、<span class="code">sync-hub.mjs</span></td><td>sha 计算前统一 CRLF→LF、去 BOM</td></tr>
+<tr><td>#54②</td><td><span class="code">gen-board.mjs 轮次分隔线</span></td><td>用全量 round 计数而非 recent 切片下标</td></tr>
+<tr><td>#54③</td><td><span class="code">gen-board.mjs 105% 兜底</span></td><td>超 105% 退出码 1 并打印实测体积</td></tr>
+<tr><td>#53</td><td>SKILL / board README / references</td><td>区分 sync 模式（网络失败 exit 1）与 --check（WARN + 本地 PASS exit 0）</td></tr>
+<tr><td>#52</td><td>SKILL Step 7 跨仓库边界</td><td>白名单补目标仓库 CHANGELOG.md（仅追加一行）</td></tr>
+<tr><td>#55</td><td>references/clarification.md</td><td>危险假设盘点按文件列全断言清单 + 实际迁移点</td></tr>
+<tr><td>B-26</td><td>docs/security-review-log.md</td><td>补 2026-12-05 条目（v5.5.0 增量审查）</td></tr>
+<tr><td>B-31</td><td>pre_commit_check.py</td><td>无 staged spec 时 base 用 merge-base(origin/main, HEAD)</td></tr>
+<tr><td>B-32</td><td>tests/run_suite.py</td><td>DEFAULT_MAX_SECONDS 300→360</td></tr>
+</table>
+
+<h2>成本与风险</h2>
+<p>约 300–500 行改动（脚本 + 文档 + 用例）。风险：S10 归一化可能改变锁值；pre-commit base 改动可能放行历史 spec；均已列验证方式。</p>
+
+</body>
+</html>
