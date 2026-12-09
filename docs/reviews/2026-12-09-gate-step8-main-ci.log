@@ -1,0 +1,4 @@
+command: gh run list --branch main --limit 1
+exit: 0
+merge commit: bd9ac63336a194be109be43ea4d87bd57c594001
+run: 48214904308 conclusion=success

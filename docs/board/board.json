@@ -9,16 +9,16 @@
     "track": "bug",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进",
-    "updated": "2026-12-09T09:51:43+08:00",
+    "updated": "2026-12-09T10:45:14+08:00",
     "rounds": 3
   },
   "current": {
-    "step": 8,
-    "name": "发布正式系统",
-    "gate": "",
-    "gate_state": "PENDING",
+    "step": 9,
+    "name": "清理 + 记录",
+    "gate": "cleanup",
+    "gate_state": "PASS",
     "elapsed": "",
-    "next": "清理 + 记录"
+    "next": "交付完成"
   },
   "conflicts": [],
   "rings": [
@@ -81,18 +81,18 @@
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "main-ci",
       "elapsed": "",
-      "note": ""
+      "note": "合并后 main CI success；本仓库无生产部署"
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "cleanup",
       "elapsed": "",
-      "note": ""
+      "note": "清理完成：分支/临时物/issue 收口"
     }
   ],
   "gates": [
@@ -931,6 +931,24 @@
       "exit": 0,
       "at": "2026-12-09T09:51:13+08:00",
       "log": "docs/reviews/2026-12-09-gate-step7-accept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "at": "2026-12-09T10:45:10+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step8-main-ci.log",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-09T10:45:13+08:00",
+      "log": "docs/reviews/2026-12-09-gate-step9-cleanup.log",
       "result": "PASS"
     }
   ],
@@ -2111,10 +2129,10 @@
     }
   ],
   "stats": {
-    "events": 295,
-    "done": 7,
+    "events": 299,
+    "done": 9,
     "total": 9,
-    "gates": 93,
+    "gates": 95,
     "decisions": 42
   },
   "recent": [
@@ -5440,6 +5458,46 @@
       "gate": "check_roles accept",
       "elapsed": "",
       "note": "PR #58 已创建（未合并）"
+    },
+    {
+      "at": "2026-12-09T10:45:10+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step8-main-ci.log"
+    },
+    {
+      "at": "2026-12-09T10:45:11+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 8,
+      "state": "done",
+      "gate": "main-ci",
+      "elapsed": "",
+      "note": "合并后 main CI success；本仓库无生产部署"
+    },
+    {
+      "at": "2026-12-09T10:45:13+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-09-gate-step9-cleanup.log"
+    },
+    {
+      "at": "2026-12-09T10:45:14+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 9,
+      "state": "done",
+      "gate": "cleanup",
+      "elapsed": "",
+      "note": "清理完成：分支/临时物/issue 收口"
     }
   ]
 }

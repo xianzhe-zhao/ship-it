@@ -1,0 +1,5 @@
+command: git status --short; git worktree list
+exit: 0
+branch feature/v6.0.1-batch-a-tooling deleted (local+remote)
+tmp/ removed; __pycache__ removed; worktree removed
+issues #51-#55 closed with PR #58 evidence

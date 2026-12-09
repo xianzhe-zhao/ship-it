@@ -1,11 +1,11 @@
 # 看板 · ship-it
 
-更新：2026-12-09T09:51:43+08:00 ｜ spec：docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md ｜ 状态：accepted ｜ 修订：—
+更新：2026-12-09T10:45:14+08:00 ｜ spec：docs/specs/2026-12-09-v6.0.1-batch-a-tooling.md ｜ 状态：accepted ｜ 修订：—
 
 ## 现在在哪
-Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：清理 + 记录
+Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步：交付完成
 
-进度：已完成 7/9 步（78%）· 当前第 8 步 发布正式系统 ｜ 第 3 轮 ｜ 事件 295 条 ｜ 决策 42 条 ｜ 门禁 93 次
+进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 3 轮 ｜ 事件 299 条 ｜ 决策 42 条 ｜ 门禁 95 次
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -17,8 +17,8 @@ Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步�
 | 5 | 契约核销 | 完成 | check_spec + check_roles + check_docs + check_text + scan_docs + check_board |  | Step 5 核销 9/9 |
 | 6 | 用户验收 | 完成 | check_spec accept |  | 用户验收通过：A1–A9 全勾 |
 | 7 | 版本 + PR | 完成 | check_roles accept |  | PR #58 已创建（未合并） |
-| 8 | 发布正式系统 | 未开始 |  |  |  |
-| 9 | 清理 + 记录 | 未开始 |  |  |  |
+| 8 | 发布正式系统 | 完成 | main-ci |  | 合并后 main CI success；本仓库无生产部署 |
+| 9 | 清理 + 记录 | 完成 | cleanup |  | 清理完成：分支/临时物/issue 收口 |
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 依据 |
@@ -162,6 +162,8 @@ Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步�
 | check_roles | step5-verify | 5 | 0 | PASS | 2026-12-09T09:28:10+08:00 | docs/reviews/2026-12-09-gate-step5-roles-verify.log |
 | check_spec | step6-accept | 6 | 0 | PASS | 2026-12-09T09:51:09+08:00 | docs/reviews/2026-12-09-gate-step6-accept.log |
 | check_roles | step7-accept | 7 | 0 | PASS | 2026-12-09T09:51:13+08:00 | docs/reviews/2026-12-09-gate-step7-accept.log |
+| main-ci | step8 | 8 | 0 | PASS | 2026-12-09T10:45:10+08:00 | docs/reviews/2026-12-09-gate-step8-main-ci.log |
+| cleanup | step9 | 9 | 0 | PASS | 2026-12-09T10:45:13+08:00 | docs/reviews/2026-12-09-gate-step9-cleanup.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0
