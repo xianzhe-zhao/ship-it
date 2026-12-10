@@ -202,18 +202,62 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
 }
 
 </style>
+<style>
+.segbar{display:flex;height:12px;border-radius:9999px;overflow:hidden;background:var(--border-2)}
+.seg{display:block;height:100%}
+.seg-done{background:var(--color-success)}
+.seg-active{background:var(--color-primary)}
+.seg-pending{background:var(--border)}
+.seg-blocked{background:var(--color-error)}
+.seglegend{display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--text-3)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:9999px;margin-right:4px}
+.tree{list-style:none;margin:0;padding:0}
+.tree-node{border-left:2px solid var(--border-2);padding:8px 0 8px 12px;margin-left:8px}
+.tree-node[data-state="done"]{border-left-color:var(--color-success)}
+.tree-node.is-current{border-left-color:var(--color-primary)}
+.tree-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tree-dot{display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;border-radius:9999px;background:var(--fill-2);font-size:12px}
+.tree-sub{margin-top:4px;font-size:12px;color:var(--text-3)}
+.artifact-table td{padding:8px}
+/* C1（v6.3.0）：图例整项换行，不拆词 */
+.seglegend{flex-wrap:wrap;row-gap:4px}
+.seglegend>span{white-space:nowrap}
+/* C8（v6.3.0）：概览首屏 = 48px 状态条 + 三卡（样式只在本内联块里加，不动 board.css） */
+.ov-top{margin-top:24px}
+.ov-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px;padding:4px 16px;
+  background:var(--bg-container);border:1px solid var(--border-2);border-radius:var(--radius-lg);font-size:var(--fs-md)}
+.ov-status .ov-step{font-weight:600}
+.ov-status .ov-sep{color:var(--text-4)}
+.ov-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;align-items:stretch}
+.ov-cards>.panel{padding:16px;min-width:0}
+.ov-cards .segbar{margin-top:8px}
+.ov-cards .seglegend{margin-top:8px;font-size:var(--fs-xs);line-height:20px}
+.artlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:4px}
+.art{display:flex;flex-direction:column;min-width:0;line-height:20px}
+.art-label{font-size:var(--fs-xs);color:var(--text-3)}
+.art-path{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.art-path{color:var(--color-primary)}
+.art-path.is-missing{color:var(--text-4)}
+.foldbar{margin-top:12px}
+.toolbar .btn{display:inline-flex;align-items:center;height:32px;padding:0 15px;border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);text-decoration:none;font-size:var(--fs-md)}
+.toolbar .btn:hover{color:var(--color-primary-hover);border-color:var(--color-primary-hover)}
+@media (max-width:820px){.ov-cards{grid-template-columns:1fr}}
+@media (max-width:600px){.artlist{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="head-row">
     <div>
-      <h1>ship-it 看板 <span class="light">· example</span></h1>
+      <h1>ship-it — → — · —</h1>
       <div class="meta-line">
-        <span>spec <b class="mono">docs/specs/2026-12-04-board-demo.md</b></span>
+        <span>spec <a class="mono" href="../specs/2026-12-04-board-demo.md" target="_blank" rel="noopener">docs/specs/2026-12-04-board-demo.md</a></span>
         <span>状态 <b>signed</b></span>
         <span>修订 <b>1</b></span>
         <span>签名 <b class="mono">3a7f5c9e2b8d…</b></span>
+        
         
         
         
@@ -221,12 +265,12 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
       </div>
     </div>
     <div class="toolbar">
-      <button type="button" onclick="window.print()">打印 / PDF</button>
-      <button type="button" id="copy">复制 __boardExport()</button>
+      <a class="btn" href="BOARD.md" target="_blank" rel="noopener">导出 MD</a>
     </div>
   </div>
   <div class="tabs" id="tabs" role="tablist">
     <button type="button" role="tab" data-view="overview" class="is-active" aria-selected="true" aria-controls="panel-overview">概览</button>
+    <button type="button" role="tab" data-view="tree" aria-selected="false" aria-controls="panel-tree">任务树</button>
     <button type="button" role="tab" data-view="contract" aria-selected="false" aria-controls="panel-contract">契约</button>
     <button type="button" role="tab" data-view="test" aria-selected="false" aria-controls="panel-test">测试</button>
     <button type="button" role="tab" data-view="supervise" aria-selected="false" aria-controls="panel-supervise">监督</button>
@@ -236,27 +280,38 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
 
 
 <section data-views="overview" id="panel-overview" role="tabpanel">
-  <div class="overview">
-    <div class="panel">
-      <div class="k">现在在哪</div>
-      <div class="big">Step 3 <small>编码 + 自检</small></div>
-      <div class="now-line"><span class="muted">门禁</span><code>check_roles start</code>
-        <span class="tag tag-red">FAIL</span>
-        <span class="muted">已用 18m</span></div>
+  <div class="ov-top" id="ov-top">
+    <div class="ov-status" id="ov-status">
+      <span class="ov-step">Step 3 编码 + 自检</span>
+      <span class="ov-sep" aria-hidden="true">｜</span>
+      <span>门禁 <code>check_roles start</code> <span class="tag tag-red">FAIL</span></span>
+      <span class="ov-sep" aria-hidden="true">｜</span>
+      <span>下一步 测试两支柱</span>
     </div>
-    <div class="panel">
-      <div class="k">进度</div>
-      <div class="big">2<small>/ 9 步</small></div>
-      <div class="progress"><i style="width:22%"></i></div>
-      <div class="stat stat-inset"><span class="muted">已完成</span><span>2 / 9 步（22%）</span></div>
-      <div class="stat"><span class="muted">当前第</span><span>3 步 · 编码 + 自检</span></div>
-      <div class="stat"><span class="muted">下一步</span><span>测试两支柱</span></div>
-    </div>
-    <div class="panel">
-      <div class="k">记录量</div>
-      <div class="stat"><span class="muted">事件</span><span>15 条</span></div>
-      <div class="stat"><span class="muted">决策</span><span>2 条</span></div>
-      <div class="stat"><span class="muted">门禁</span><span>5 次</span></div>
+    <div class="ov-cards">
+      <div class="panel ov-progress" id="ov-progress">
+        <div class="k">进度</div>
+        <div class="big">2<small>/ 9 步</small></div>
+        <div class="segbar" role="img" aria-label="分段进度：完成 2，进行 1，待开始 6，阻塞 0">
+  <i class="seg seg-done" style="width:22%"></i>
+  <i class="seg seg-active" style="width:11%"></i>
+  <i class="seg seg-pending" style="width:67%"></i>
+  <i class="seg seg-blocked" style="width:0%"></i>
+</div>
+<div class="seglegend"><span><i class="dot seg-done"></i>完成 2</span><span><i class="dot seg-active"></i>进行 1</span><span><i class="dot seg-pending"></i>待开始 6</span><span><i class="dot seg-blocked"></i>阻塞 0</span></div>
+        <div class="stat stat-inset"><span class="muted">已完成</span><span>2 / 9 步（22%）</span></div>
+        <div class="stat"><span class="muted">当前第</span><span>3 步 · 编码 + 自检</span></div>
+      </div>
+      <div class="panel ov-artifacts" id="ov-artifacts">
+        <div class="k">交付物 · 快速链接</div>
+        <ul class="artlist" id="artlist"><li class="art"><span class="art-label">契约 spec</span><a class="art-path" href="../specs/2026-12-04-board-demo.md" target="_blank" rel="noopener" title="docs/specs/2026-12-04-board-demo.md">docs/specs/2026-12-04-board-demo.md</a></li><li class="art"><span class="art-label">立项记录</span><span class="art-path is-missing">还没有</span></li><li class="art"><span class="art-label">方案分析</span><span class="art-path is-missing">还没有</span></li><li class="art"><span class="art-label">前端演示</span><span class="art-path is-missing">还没有</span></li><li class="art"><span class="art-label">测试报告</span><span class="art-path is-missing">还没有</span></li><li class="art"><span class="art-label">门禁日志</span><a class="art-path" href="../reviews/gate-docs.log" target="_blank" rel="noopener" title="docs/reviews/gate-docs.log">docs/reviews/gate-docs.log</a></li></ul>
+      </div>
+      <div class="panel ov-records" id="ov-records">
+        <div class="k">记录量</div>
+        <div class="stat"><span class="muted">事件</span><span>15 条</span></div>
+        <div class="stat"><span class="muted">决策</span><span>2 条</span></div>
+        <div class="stat"><span class="muted">门禁</span><span>5 次</span></div>
+      </div>
     </div>
   </div>
 
@@ -264,7 +319,7 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
   <ul class="steps"><li class="step" data-kind="finish">
   <span class="step-dot" aria-hidden="true">✓</span>
   <div class="step-body">
-    <div class="step-title">需求澄清</div>
+    <div class="step-title">需求分析</div>
     <div class="step-desc">完成 · <code title="check_spec draft">check_spec draft</code> · 9m</div>
   </div>
 </li><li class="step" data-kind="finish">
@@ -317,8 +372,52 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
   </div>
 </li></ul>
 
-  <h2 class="section">事件时间线 <span class="n">最近 15 条</span></h2>
-  <ul class="tl"><li data-kind="gate"><time>09:00</time><span class="tl-kind">gate</span><span>check_spec 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="ring"><time>09:05</time><span class="tl-kind">ring</span><span>环 1 需求澄清 → 完成（门禁 check_spec draft，用时 9m，四零件齐）</span></li><li data-kind="gate"><time>09:10</time><span class="tl-kind">gate</span><span>check_spec 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="decision"><time>09:20</time><span class="tl-kind">decision</span><span>D-001 选 A · 我拍的板</span></li><li data-kind="gate"><time>09:25</time><span class="tl-kind">gate</span><span>check_roles 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="ring"><time>09:30</time><span class="tl-kind">ring</span><span>环 2 spec 契约 + 签约 → 完成（门禁 check_roles sign，用时 21m，sign_hash 已写）</span></li><li data-kind="decision"><time>09:44</time><span class="tl-kind">decision</span><span>D-002 选 A · agent 自主</span></li><li data-kind="gate"><time>10:05</time><span class="tl-kind">gate</span><span>check_roles 退出码 0 <span class="tag tag-green">PASS</span></span></li><li data-kind="ring"><time>10:10</time><span class="tl-kind">ring</span><span>环 3 编码 + 自检 → 进行中（门禁 check_roles start，用时 18m）</span></li><li data-kind="backlog"><time>10:20</time><span class="tl-kind">backlog</span><span>待办 B-1：看板支持按环折叠历史</span></li><li data-kind="block"><time>10:21</time><span class="tl-kind">block</span><span>阻塞 K-1：check_docs 红：team-mode 有旧口径</span></li><li data-kind="patrol"><time>10:25</time><span class="tl-kind">patrol</span><span>第 1 轮巡视，异常 0</span></li><li data-kind="review"><time>10:26</time><span class="tl-kind">review</span><span>referee PASS（J2）</span></li><li data-kind="test"><time>10:27</time><span class="tl-kind">test</span><span>测试 12 例，失败 1，跳过 0</span></li><li data-kind="gate"><time>10:28</time><span class="tl-kind">gate</span><span>check_docs 退出码 1 <span class="tag tag-red">FAIL</span></span></li></ul>
+  <h2 class="section">事件时间线 <span class="n">最近 5 条 / 共 15 条</span></h2>
+  <ul class="tl"><li data-kind="gate"><time>10:28</time><span class="tl-kind">gate</span><span>check_docs 退出码 1 <span class="tag tag-red">FAIL</span></span></li><li data-kind="test"><time>10:27</time><span class="tl-kind">test</span><span>测试 12 例，失败 1，跳过 0</span></li><li data-kind="review"><time>10:26</time><span class="tl-kind">review</span><span>referee PASS（J2）</span></li><li data-kind="patrol"><time>10:25</time><span class="tl-kind">patrol</span><span>第 1 轮巡视，异常 0</span></li><li data-kind="block"><time>10:21</time><span class="tl-kind">block</span><span>阻塞 K-1：check_docs 红：team-mode 有旧口径</span></li><li class="tl-toggle-row" data-toggle-row="1"><button type="button" id="tl-toggle" aria-expanded="false" data-label="展开全部 15 条">展开全部 15 条</button></li><li hidden class="tl-early" data-kind="backlog"><time>10:20</time><span class="tl-kind">backlog</span><span>待办 B-1：看板支持按环折叠历史</span></li><li hidden class="tl-early" data-kind="ring"><time>10:10</time><span class="tl-kind">ring</span><span>环 3 编码 + 自检 → 进行中（门禁 check_roles start，用时 18m）</span></li><li hidden class="tl-early" data-kind="gate"><time>10:05</time><span class="tl-kind">gate</span><span>check_roles 退出码 0 <span class="tag tag-green">PASS</span></span></li><li hidden class="tl-early" data-kind="decision"><time>09:44</time><span class="tl-kind">decision</span><span>D-002 选 A · agent 自主</span></li><li hidden class="tl-early" data-kind="ring"><time>09:30</time><span class="tl-kind">ring</span><span>环 2 spec 契约 + 签约 → 完成（门禁 check_roles sign，用时 21m，sign_hash 已写）</span></li><li hidden class="tl-early" data-kind="gate"><time>09:25</time><span class="tl-kind">gate</span><span>check_roles 退出码 0 <span class="tag tag-green">PASS</span></span></li><li hidden class="tl-early" data-kind="decision"><time>09:20</time><span class="tl-kind">decision</span><span>D-001 选 A · 我拍的板</span></li><li hidden class="tl-early" data-kind="gate"><time>09:10</time><span class="tl-kind">gate</span><span>check_spec 退出码 0 <span class="tag tag-green">PASS</span></span></li><li hidden class="tl-early" data-kind="ring"><time>09:05</time><span class="tl-kind">ring</span><span>环 1 需求分析 → 完成（门禁 check_spec draft，用时 9m，四零件齐）</span></li><li hidden class="tl-early" data-kind="gate"><time>09:00</time><span class="tl-kind">gate</span><span>check_spec 退出码 0 <span class="tag tag-green">PASS</span></span></li></ul>
+</section>
+
+<section data-views="tree" id="panel-tree" role="tabpanel">
+  <h2 class="section">任务树 <span class="n">9 环 · 权重 1</span></h2>
+  <ul class="tree"><li class="tree-node" data-state="done">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">✓</span><b>需求分析</b>
+  <span class="muted">权重 1 · 100%</span><span class="tag tag-green">完成</span></div>
+  <div class="tree-sub">二级：<code>check_spec draft</code> · 四零件齐</div>
+</li><li class="tree-node" data-state="done">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">✓</span><b>spec 契约 + 签约</b>
+  <span class="muted">权重 1 · 100%</span><span class="tag tag-green">完成</span></div>
+  <div class="tree-sub">二级：<code>check_roles sign</code> · sign_hash 已写</div>
+</li><li class="tree-node" data-state="active is-current">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">▶</span><b>编码 + 自检</b>
+  <span class="muted">权重 1 · 40%</span><span class="tag tag-blue">进行中</span></div>
+  <div class="tree-sub">二级：<code>check_roles start</code></div>
+</li><li class="tree-node" data-state="pending">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">4</span><b>测试两支柱</b>
+  <span class="muted">权重 1 · 0%</span><span class="tag tag-default">未开始</span></div>
+  
+</li><li class="tree-node" data-state="pending">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">5</span><b>契约核销</b>
+  <span class="muted">权重 1 · 0%</span><span class="tag tag-default">未开始</span></div>
+  
+</li><li class="tree-node" data-state="pending">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">6</span><b>用户验收</b>
+  <span class="muted">权重 1 · 0%</span><span class="tag tag-default">未开始</span></div>
+  
+</li><li class="tree-node" data-state="pending">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">7</span><b>版本 + PR</b>
+  <span class="muted">权重 1 · 0%</span><span class="tag tag-default">未开始</span></div>
+  
+</li><li class="tree-node" data-state="pending">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">8</span><b>发布正式系统</b>
+  <span class="muted">权重 1 · 0%</span><span class="tag tag-default">未开始</span></div>
+  
+</li><li class="tree-node" data-state="pending">
+  <div class="tree-row"><span class="tree-dot" aria-hidden="true">9</span><b>清理 + 记录</b>
+  <span class="muted">权重 1 · 0%</span><span class="tag tag-default">未开始</span></div>
+  
+</li></ul>
+
+  <h2 class="section">定时摘要 <span class="n">15m / 1h</span></h2>
+  <table><thead><tr><th scope="col">窗口</th><th scope="col">门禁</th><th scope="col">决策</th><th scope="col">最近 3 条</th></tr></thead><tbody><tr><td>最近 15m</td><td class="num">1</td><td class="num">0</td><td>check_docs</td></tr><tr><td>最近 1h</td><td class="num">2</td><td class="num">1</td><td>check_roles · check_docs · 看板生成器要不要引入前端框架</td></tr></tbody></table>
 </section>
 
 <section data-views="contract" id="panel-contract" role="tabpanel">
@@ -328,19 +427,23 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
     <button type="button" data-filter="user" aria-pressed="false">我拍的板</button>
     <button type="button" data-filter="agent" aria-pressed="false">agent 自主</button>
   </div>
-  <div class="grid2"><article class="card">
-  <div class="card-head"><code class="card-id">D-001</code><span class="tag tag-blue">我拍的板</span></div>
-  <p class="card-q">看板数据源用 JSON 还是 Markdown</p>
-  <div class="opts"><span class="opt is-selected">A board.json（机器可读）</span><span class="opt">B board.md（人手写）</span></div>
-  <div class="card-meta"><span>选 <b>A</b></span><span>Step 2</span><span>2026-12-04 09:20</span></div>
-  <p class="card-ev">依据 <code class="path">docs/specs/2026-12-04-board-demo.md#1-背景与目标</code></p>
-</article><article class="card">
+  <div class="grid2"><article class="card" data-by="agent">
   <div class="card-head"><code class="card-id">D-002</code><span class="tag tag-default">agent 自主</span></div>
   <p class="card-q">看板生成器要不要引入前端框架</p>
   <div class="opts"><span class="opt is-selected">A 零依赖单文件</span><span class="opt">B React + Vite</span></div>
   <div class="card-meta"><span>选 <b>A</b></span><span>Step 2</span><span>2026-12-04 09:44</span></div>
-  <p class="card-ev">依据 <code class="path">docs/specs/2026-12-04-board-demo.md#5-契约条款</code></p>
+  <p class="card-ev">讨论 — · 依据 <code class="path">docs/specs/2026-12-04-board-demo.md#5-契约条款</code></p>
+</article><article class="card" data-by="user">
+  <div class="card-head"><code class="card-id">D-001</code><span class="tag tag-blue">我拍的板</span></div>
+  <p class="card-q">看板数据源用 JSON 还是 Markdown</p>
+  <div class="opts"><span class="opt is-selected">A board.json（机器可读）</span><span class="opt">B board.md（人手写）</span></div>
+  <div class="card-meta"><span>选 <b>A</b></span><span>Step 2</span><span>2026-12-04 09:20</span></div>
+  <p class="card-ev">讨论 — · 依据 <code class="path">docs/specs/2026-12-04-board-demo.md#1-背景与目标</code></p>
 </article></div>
+  
+
+  <h2 class="section">交付物 <span class="n">6 项</span></h2>
+  <table class="artifact-table"><thead><tr><th scope="col">产物</th><th scope="col">路径</th><th scope="col">状态</th></tr></thead><tbody><tr><td>契约 spec</td><td class="mono path"><a href="../specs/2026-12-04-board-demo.md">docs/specs/2026-12-04-board-demo.md</a></td><td><span class="tag tag-green">存在</span></td></tr><tr><td>立项记录</td><td class="mono path">还没有</td><td><span class="tag tag-gold">缺失</span></td></tr><tr><td>方案分析</td><td class="mono path">还没有</td><td><span class="tag tag-gold">缺失</span></td></tr><tr><td>前端演示</td><td class="mono path">还没有</td><td><span class="tag tag-gold">缺失</span></td></tr><tr><td>测试报告</td><td class="mono path">还没有</td><td><span class="tag tag-gold">缺失</span></td></tr><tr><td>门禁日志</td><td class="mono path"><a href="../reviews/gate-docs.log">docs/reviews/gate-docs.log</a></td><td><span class="tag tag-green">存在</span></td></tr></tbody></table>
 
   <h2 class="section">暂停记录 <span class="n">0 条</span></h2>
   <div class="box"><ul><li class="empty">没有暂停记录。</li></ul></div>
@@ -348,7 +451,7 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
 
 <section data-views="test" id="panel-test" role="tabpanel">
   <h2 class="section">测试记录 <span class="n">1 条</span></h2>
-  <table><thead><tr><th scope="col">时间</th><th scope="col">条款</th><th scope="col">用例</th><th scope="col">通过</th><th scope="col">失败</th><th scope="col">跳过</th><th scope="col">报告</th></tr></thead><tbody><tr><td class="mono muted">2026-12-04 10:27</td><td class="mono">C1 C2</td>
+  <table><thead><tr><th scope="col">时间</th><th scope="col">条款</th><th scope="col">用例</th><th scope="col">通过</th><th scope="col">失败</th><th scope="col">跳过</th><th scope="col">报告</th></tr></thead><tbody><tr class="test-row"><td class="mono muted">2026-12-04 10:27</td><td class="mono">C1 C2</td>
   <td class="num">12</td><td class="num">11</td>
   <td class="num is-error">1</td><td class="num">0</td>
   <td class="mono muted path">docs/reviews/gate-docs.log</td></tr></tbody></table>
@@ -357,23 +460,23 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
   <table><thead><tr><th scope="col">检查</th><th scope="col">阶段</th><th scope="col">步</th><th scope="col">退出码</th><th scope="col">结果</th><th scope="col">时间</th><th scope="col">日志</th></tr></thead><tbody><tr class="">
   <td class="mono">check_spec</td><td class="mono muted">draft</td><td class="num">1</td>
   <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
-  <td class="mono muted">2026-12-04 09:00</td><td class="mono muted path">docs/reviews/gate-draft.log</td>
+  <td class="mono muted">2026-12-04 09:00</td><td class="mono muted path"><a href="../reviews/gate-draft.log">docs/reviews/gate-draft.log</a></td>
 </tr><tr class="">
   <td class="mono">check_spec</td><td class="mono muted">spec</td><td class="num">2</td>
   <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
-  <td class="mono muted">2026-12-04 09:10</td><td class="mono muted path">docs/reviews/gate-spec.log</td>
+  <td class="mono muted">2026-12-04 09:10</td><td class="mono muted path"><a href="../reviews/gate-spec.log">docs/reviews/gate-spec.log</a></td>
 </tr><tr class="">
   <td class="mono">check_roles</td><td class="mono muted">sign</td><td class="num">2</td>
   <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
-  <td class="mono muted">2026-12-04 09:25</td><td class="mono muted path">docs/reviews/gate-sign.log</td>
+  <td class="mono muted">2026-12-04 09:25</td><td class="mono muted path"><a href="../reviews/gate-sign.log">docs/reviews/gate-sign.log</a></td>
 </tr><tr class="">
   <td class="mono">check_roles</td><td class="mono muted">start</td><td class="num">3</td>
   <td class="num">0</td><td><span class="tag tag-green">PASS</span></td>
-  <td class="mono muted">2026-12-04 10:05</td><td class="mono muted path">docs/reviews/gate-start.log</td>
+  <td class="mono muted">2026-12-04 10:05</td><td class="mono muted path"><a href="../reviews/gate-start.log">docs/reviews/gate-start.log</a></td>
 </tr><tr class="is-bad">
   <td class="mono">check_docs</td><td class="mono muted">verify</td><td class="num">3</td>
   <td class="num">1</td><td><span class="tag tag-red">FAIL</span></td>
-  <td class="mono muted">2026-12-04 10:28</td><td class="mono muted path">docs/reviews/gate-docs.log</td>
+  <td class="mono muted">2026-12-04 10:28</td><td class="mono muted path"><a href="../reviews/gate-docs.log">docs/reviews/gate-docs.log</a></td>
 </tr></tbody></table>
 </section>
 
@@ -408,7 +511,7 @@ footer{display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap
 </div>
 
 <script>
-const BOARD = {"schema":2,"meta":{"project":"example","spec":"docs/specs/2026-12-04-board-demo.md","revision":"1","sign_hash":"3a7f5c9e2b8d4f6a1c0e7b3d9a5f2e8c4b1d6a9e7c3f0b5d8a2e6c1f4b7d0a93","status":"signed","track":"","mode":"","issue":"","updated":"2026-12-04T10:28:00+08:00"},"current":{"step":3,"name":"编码 + 自检","gate":"check_roles start","gate_state":"FAIL","elapsed":"18m","next":"测试两支柱"},"conflicts":[],"rings":[{"id":1,"name":"需求澄清","state":"done","gate":"check_spec draft","elapsed":"9m","note":"四零件齐"},{"id":2,"name":"spec 契约 + 签约","state":"done","gate":"check_roles sign","elapsed":"21m","note":"sign_hash 已写"},{"id":3,"name":"编码 + 自检","state":"active","gate":"check_roles start","elapsed":"18m","note":""},{"id":4,"name":"测试两支柱","state":"pending","gate":"","elapsed":"","note":""},{"id":5,"name":"契约核销","state":"pending","gate":"","elapsed":"","note":""},{"id":6,"name":"用户验收","state":"pending","gate":"","elapsed":"","note":""},{"id":7,"name":"版本 + PR","state":"pending","gate":"","elapsed":"","note":""},{"id":8,"name":"发布正式系统","state":"pending","gate":"","elapsed":"","note":""},{"id":9,"name":"清理 + 记录","state":"pending","gate":"","elapsed":"","note":""}],"gates":[{"name":"check_spec","stage":"draft","step":1,"exit":0,"at":"2026-12-04T09:00:00+08:00","log":"docs/reviews/gate-draft.log","result":"PASS"},{"name":"check_spec","stage":"spec","step":2,"exit":0,"at":"2026-12-04T09:10:00+08:00","log":"docs/reviews/gate-spec.log","result":"PASS"},{"name":"check_roles","stage":"sign","step":2,"exit":0,"at":"2026-12-04T09:25:00+08:00","log":"docs/reviews/gate-sign.log","result":"PASS"},{"name":"check_roles","stage":"start","step":3,"exit":0,"at":"2026-12-04T10:05:00+08:00","log":"docs/reviews/gate-start.log","result":"PASS"},{"name":"check_docs","stage":"verify","step":3,"exit":1,"at":"2026-12-04T10:28:00+08:00","log":"docs/reviews/gate-docs.log","result":"FAIL"}],"decisions":[{"id":"D-001","at":"2026-12-04T09:20:00+08:00","step":2,"question":"看板数据源用 JSON 还是 Markdown","options":["A board.json（机器可读）","B board.md（人手写）"],"chosen":"A","decided_by":"user","rationale":"要能被 check_board.py 机器校验，Markdown 解析不可靠","evidence":["docs/specs/2026-12-04-board-demo.md#1-背景与目标"],"reversible":true},{"id":"D-002","at":"2026-12-04T09:44:00+08:00","step":2,"question":"看板生成器要不要引入前端框架","options":["A 零依赖单文件","B React + Vite"],"chosen":"A","decided_by":"agent","rationale":"要能离线双击打开、能进 git 审计，框架会带来构建依赖","evidence":["docs/specs/2026-12-04-board-demo.md#5-契约条款"],"reversible":true}],"patrol":[{"at":"2026-12-04T10:25:00+08:00","type":"patrol","by":"auditor","round":1,"members":["lead","builder","tester"],"abnormal":0,"last_active_at":"2026-12-04T10:25:00+08:00","_line":12}],"pauses":[],"reviews":[{"at":"2026-12-04T10:26:00+08:00","type":"review","by":"referee","role":"referee","stage":"J2","verdict":"PASS","report":"docs/reviews/gate-start.log","_line":13}],"tests":[{"at":"2026-12-04T10:27:00+08:00","type":"test","by":"tester","clauses":["C1","C2"],"cases":12,"pass":11,"fail":1,"skip":0,"report":"docs/reviews/gate-docs.log","_line":14}],"blocks":[{"id":"K-1","desc":"check_docs 红：team-mode 有旧口径","since":"2026-12-04T10:21:00+08:00","rounds":1,"state":"open","evidence":[]}],"blocks_closed":[],"backlog":[{"id":"B-1","desc":"看板支持按环折叠历史","severity":"P2","source":"2026-12-04 讨论","state":"open","evidence":[]}],"backlog_closed":[],"stats":{"events":15,"done":2,"total":9,"gates":5,"decisions":2},"recent":[{"at":"2026-12-04T09:00:00+08:00","type":"gate","by":"gate","name":"check_spec","stage":"draft","step":1,"exit":0,"log":"docs/reviews/gate-draft.log"},{"at":"2026-12-04T09:05:00+08:00","type":"ring","by":"lead","id":1,"state":"done","gate":"check_spec draft","elapsed":"9m","note":"四零件齐"},{"at":"2026-12-04T09:10:00+08:00","type":"gate","by":"gate","name":"check_spec","stage":"spec","step":2,"exit":0,"log":"docs/reviews/gate-spec.log"},{"at":"2026-12-04T09:20:00+08:00","type":"decision","by":"user","id":"D-001","step":2,"question":"看板数据源用 JSON 还是 Markdown","options":["A board.json（机器可读）","B board.md（人手写）"],"chosen":"A","rationale":"要能被 check_board.py 机器校验，Markdown 解析不可靠","evidence":["docs/specs/2026-12-04-board-demo.md#1-背景与目标"],"reversible":true},{"at":"2026-12-04T09:25:00+08:00","type":"gate","by":"gate","name":"check_roles","stage":"sign","step":2,"exit":0,"log":"docs/reviews/gate-sign.log"},{"at":"2026-12-04T09:30:00+08:00","type":"ring","by":"lead","id":2,"state":"done","gate":"check_roles sign","elapsed":"21m","note":"sign_hash 已写"},{"at":"2026-12-04T09:44:00+08:00","type":"decision","by":"lead","id":"D-002","step":2,"question":"看板生成器要不要引入前端框架","options":["A 零依赖单文件","B React + Vite"],"chosen":"A","rationale":"要能离线双击打开、能进 git 审计，框架会带来构建依赖","evidence":["docs/specs/2026-12-04-board-demo.md#5-契约条款"],"reversible":true},{"at":"2026-12-04T10:05:00+08:00","type":"gate","by":"gate","name":"check_roles","stage":"start","step":3,"exit":0,"log":"docs/reviews/gate-start.log"},{"at":"2026-12-04T10:10:00+08:00","type":"ring","by":"lead","id":3,"state":"active","gate":"check_roles start","elapsed":"18m","note":""},{"at":"2026-12-04T10:20:00+08:00","type":"backlog","by":"lead","id":"B-1","desc":"看板支持按环折叠历史","severity":"P2","source":"2026-12-04 讨论"},{"at":"2026-12-04T10:21:00+08:00","type":"block","by":"lead","id":"K-1","desc":"check_docs 红：team-mode 有旧口径","rounds":1},{"at":"2026-12-04T10:25:00+08:00","type":"patrol","by":"auditor","round":1,"members":["lead","builder","tester"],"abnormal":0,"last_active_at":"2026-12-04T10:25:00+08:00"},{"at":"2026-12-04T10:26:00+08:00","type":"review","by":"referee","role":"referee","stage":"J2","verdict":"PASS","report":"docs/reviews/gate-start.log"},{"at":"2026-12-04T10:27:00+08:00","type":"test","by":"tester","clauses":["C1","C2"],"cases":12,"pass":11,"fail":1,"skip":0,"report":"docs/reviews/gate-docs.log"},{"at":"2026-12-04T10:28:00+08:00","type":"gate","by":"gate","name":"check_docs","stage":"verify","step":3,"exit":1,"log":"docs/reviews/gate-docs.log"}]};
+const BOARD = {"schema":2,"meta":{"project":"example","spec":"docs/specs/2026-12-04-board-demo.md","revision":"1","sign_hash":"3a7f5c9e2b8d4f6a1c0e7b3d9a5f2e8c4b1d6a9e7c3f0b5d8a2e6c1f4b7d0a93","status":"signed","track":"","mode":"","issue":"","updated":"2026-12-04T10:28:00+08:00"},"current":{"step":3,"name":"编码 + 自检","gate":"check_roles start","gate_state":"FAIL","elapsed":"18m","next":"测试两支柱"},"conflicts":[],"rings":[{"id":1,"name":"需求分析","state":"done","gate":"check_spec draft","elapsed":"9m","note":"四零件齐"},{"id":2,"name":"spec 契约 + 签约","state":"done","gate":"check_roles sign","elapsed":"21m","note":"sign_hash 已写"},{"id":3,"name":"编码 + 自检","state":"active","gate":"check_roles start","elapsed":"18m","note":""},{"id":4,"name":"测试两支柱","state":"pending","gate":"","elapsed":"","note":""},{"id":5,"name":"契约核销","state":"pending","gate":"","elapsed":"","note":""},{"id":6,"name":"用户验收","state":"pending","gate":"","elapsed":"","note":""},{"id":7,"name":"版本 + PR","state":"pending","gate":"","elapsed":"","note":""},{"id":8,"name":"发布正式系统","state":"pending","gate":"","elapsed":"","note":""},{"id":9,"name":"清理 + 记录","state":"pending","gate":"","elapsed":"","note":""}],"gates":[{"name":"check_spec","stage":"draft","step":1,"exit":0,"at":"2026-12-04T09:00:00+08:00","log":"docs/reviews/gate-draft.log","result":"PASS"},{"name":"check_spec","stage":"spec","step":2,"exit":0,"at":"2026-12-04T09:10:00+08:00","log":"docs/reviews/gate-spec.log","result":"PASS"},{"name":"check_roles","stage":"sign","step":2,"exit":0,"at":"2026-12-04T09:25:00+08:00","log":"docs/reviews/gate-sign.log","result":"PASS"},{"name":"check_roles","stage":"start","step":3,"exit":0,"at":"2026-12-04T10:05:00+08:00","log":"docs/reviews/gate-start.log","result":"PASS"},{"name":"check_docs","stage":"verify","step":3,"exit":1,"at":"2026-12-04T10:28:00+08:00","log":"docs/reviews/gate-docs.log","result":"FAIL"}],"decisions":[{"id":"D-001","at":"2026-12-04T09:20:00+08:00","step":2,"question":"看板数据源用 JSON 还是 Markdown","options":["A board.json（机器可读）","B board.md（人手写）"],"chosen":"A","decided_by":"user","rationale":"要能被 check_board.py 机器校验，Markdown 解析不可靠","evidence":["docs/specs/2026-12-04-board-demo.md#1-背景与目标"],"reversible":true},{"id":"D-002","at":"2026-12-04T09:44:00+08:00","step":2,"question":"看板生成器要不要引入前端框架","options":["A 零依赖单文件","B React + Vite"],"chosen":"A","decided_by":"agent","rationale":"要能离线双击打开、能进 git 审计，框架会带来构建依赖","evidence":["docs/specs/2026-12-04-board-demo.md#5-契约条款"],"reversible":true}],"patrol":[{"at":"2026-12-04T10:25:00+08:00","type":"patrol","by":"auditor","round":1,"members":["lead","builder","tester"],"abnormal":0,"last_active_at":"2026-12-04T10:25:00+08:00","_line":12}],"pauses":[],"reviews":[{"at":"2026-12-04T10:26:00+08:00","type":"review","by":"referee","role":"referee","stage":"J2","verdict":"PASS","report":"docs/reviews/gate-start.log","_line":13}],"tests":[{"at":"2026-12-04T10:27:00+08:00","type":"test","by":"tester","clauses":["C1","C2"],"cases":12,"pass":11,"fail":1,"skip":0,"report":"docs/reviews/gate-docs.log","_line":14}],"blocks":[{"id":"K-1","desc":"check_docs 红：team-mode 有旧口径","since":"2026-12-04T10:21:00+08:00","rounds":1,"state":"open","evidence":[]}],"blocks_closed":[],"backlog":[{"id":"B-1","desc":"看板支持按环折叠历史","severity":"P2","source":"2026-12-04 讨论","state":"open","evidence":[]}],"backlog_closed":[],"stats":{"events":15,"done":2,"total":9,"gates":5,"decisions":2},"recent":[{"at":"2026-12-04T09:00:00+08:00","type":"gate","by":"gate","name":"check_spec","stage":"draft","step":1,"exit":0,"log":"docs/reviews/gate-draft.log"},{"at":"2026-12-04T09:05:00+08:00","type":"ring","by":"lead","id":1,"state":"done","gate":"check_spec draft","elapsed":"9m","note":"四零件齐"},{"at":"2026-12-04T09:10:00+08:00","type":"gate","by":"gate","name":"check_spec","stage":"spec","step":2,"exit":0,"log":"docs/reviews/gate-spec.log"},{"at":"2026-12-04T09:20:00+08:00","type":"decision","by":"user","id":"D-001","step":2,"question":"看板数据源用 JSON 还是 Markdown","options":["A board.json（机器可读）","B board.md（人手写）"],"chosen":"A","rationale":"要能被 check_board.py 机器校验，Markdown 解析不可靠","evidence":["docs/specs/2026-12-04-board-demo.md#1-背景与目标"],"reversible":true},{"at":"2026-12-04T09:25:00+08:00","type":"gate","by":"gate","name":"check_roles","stage":"sign","step":2,"exit":0,"log":"docs/reviews/gate-sign.log"},{"at":"2026-12-04T09:30:00+08:00","type":"ring","by":"lead","id":2,"state":"done","gate":"check_roles sign","elapsed":"21m","note":"sign_hash 已写"},{"at":"2026-12-04T09:44:00+08:00","type":"decision","by":"lead","id":"D-002","step":2,"question":"看板生成器要不要引入前端框架","options":["A 零依赖单文件","B React + Vite"],"chosen":"A","rationale":"要能离线双击打开、能进 git 审计，框架会带来构建依赖","evidence":["docs/specs/2026-12-04-board-demo.md#5-契约条款"],"reversible":true},{"at":"2026-12-04T10:05:00+08:00","type":"gate","by":"gate","name":"check_roles","stage":"start","step":3,"exit":0,"log":"docs/reviews/gate-start.log"},{"at":"2026-12-04T10:10:00+08:00","type":"ring","by":"lead","id":3,"state":"active","gate":"check_roles start","elapsed":"18m","note":""},{"at":"2026-12-04T10:20:00+08:00","type":"backlog","by":"lead","id":"B-1","desc":"看板支持按环折叠历史","severity":"P2","source":"2026-12-04 讨论"},{"at":"2026-12-04T10:21:00+08:00","type":"block","by":"lead","id":"K-1","desc":"check_docs 红：team-mode 有旧口径","rounds":1},{"at":"2026-12-04T10:25:00+08:00","type":"patrol","by":"auditor","round":1,"members":["lead","builder","tester"],"abnormal":0,"last_active_at":"2026-12-04T10:25:00+08:00"},{"at":"2026-12-04T10:26:00+08:00","type":"review","by":"referee","role":"referee","stage":"J2","verdict":"PASS","report":"docs/reviews/gate-start.log"},{"at":"2026-12-04T10:27:00+08:00","type":"test","by":"tester","clauses":["C1","C2"],"cases":12,"pass":11,"fail":1,"skip":0,"report":"docs/reviews/gate-docs.log"},{"at":"2026-12-04T10:28:00+08:00","type":"gate","by":"gate","name":"check_docs","stage":"verify","step":3,"exit":1,"log":"docs/reviews/gate-docs.log"}]};
 window.__boardExport = () => JSON.parse(JSON.stringify(BOARD));
 
 const tabs = document.getElementById('tabs');
@@ -431,29 +534,30 @@ df?.addEventListener('click', (e) => {
     x.setAttribute('aria-pressed', String(x === b));
   });
   const f = b.dataset.filter;
-  document.querySelectorAll('.card').forEach((d) => { d.hidden = f !== 'all' && d.dataset.by !== f; });
+  document.querySelectorAll('.grid2 .card').forEach((d) => {
+    const folded = d.dataset.folded === '1';
+    d.hidden = folded || (f !== 'all' && d.dataset.by !== f);
+  });
 });
 
-const cp = document.getElementById('copy');
-cp?.addEventListener('click', () => {
-  const text = JSON.stringify(window.__boardExport(), null, 2);
-  if (navigator.clipboard) navigator.clipboard.writeText(text);
-  const t = cp.textContent; cp.textContent = '已复制';
-  setTimeout(() => (cp.textContent = t), 1400);
-});
-
-// 时间线折叠：默认只展开最近 20 条，点一下展开更早的（C4）
-const tlToggle = document.getElementById('tl-toggle');
-if (tlToggle) {
-  const moreText = tlToggle.textContent;
+// C5（v6.3.0）：决策 / 测试 / 时间线默认各显示最近 5 条，点一下展开全部
+function bindFold(id, selector) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
   let expanded = false;
-  tlToggle.addEventListener('click', () => {
+  btn.addEventListener('click', () => {
     expanded = !expanded;
-    document.querySelectorAll('.tl-early').forEach((li) => { li.hidden = !expanded; });
-    tlToggle.setAttribute('aria-expanded', String(expanded));
-    tlToggle.textContent = expanded ? '收起更早的事件' : moreText;
+    document.querySelectorAll(selector).forEach((el) => {
+      el.hidden = !expanded;
+      if (el.dataset.folded) el.dataset.folded = expanded ? '0' : '1';
+    });
+    btn.setAttribute('aria-expanded', String(expanded));
+    btn.textContent = expanded ? '收起' : btn.dataset.label;
   });
 }
+bindFold('df-old', '.grid2 .card[data-folded]');
+bindFold('tf-old', '.test-row[data-folded]');
+bindFold('tl-toggle', '.tl-early');
 </script>
 </body>
 </html>

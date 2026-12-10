@@ -2,6 +2,15 @@
 
 > Step 2 里"验证无异常"跑完之后的两个必做项。返回：`SKILL.md` 的 Step 2。
 
+## 2.1 测试环境确认（v6.3.0 C12 / #78）
+
+测试员开工前必须先确认真实浏览器环境，再写用例；**未验证即降级 = FAIL**：
+
+- `python -c "import playwright"` 能导入；`PLAYWRIGHT_BROWSERS_PATH` 指向浏览器目录（本项目 `D:\project\ms-playwright`）；
+- 能真实启动 Chromium 并执行 `getBoundingClientRect`；把「配置尝试的命令 + 报错原文」记进测试报告；
+- 测试报告必须有「环境」节：Playwright 路径 / Playwright 版本 / 浏览器版本 / 是否降级（是 / 否）；降级要附尝试配置的证据并获用户确认；
+- `check_roles --stage verify` 会对新 spec（文件名日期 ≥ 2026-12-10）校验该节，缺项或未验证即降级判红。
+
 ## 2.2 UI 视觉自测（**坐标断言，不是属性断言**）
 
 凡涉及 CSS / 布局 / 定位 / 浮层 / 动画的改动，必做；纯后端/逻辑跳过。

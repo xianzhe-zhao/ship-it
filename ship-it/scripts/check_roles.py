@@ -105,6 +105,8 @@ LEAF_SUMMARY_TOKENS = ("无子代理报告", "叶子会话")
 C11_MIN_REVISION = 4
 C11_TOLERANCE = timedelta(minutes=5)
 V472_FROM = date(2026, 11, 21)
+# v6.3.0 C12：从这一天起的新 spec，测试报告必须声明真实测试环境（历史 spec 不重判）
+TESTER_ENV_FROM = date(2026, 12, 10)
 ROLE_DISPATCH_KEYS = ("dev", "tester", "security", "referee", "auditor")
 DISPATCH_SOURCES = ("reuse", "new_missing", "new_overflow", "new_independent", "new_replace")
 # v6.2.1 C3：复用现有开发角色；patrol 的 role_dispatch / 汇总来源允许用角色全名占 dev 槽位
@@ -162,6 +164,73 @@ def read_test_report_finished(root, report_raw, errors, warnings):
         errors.append("测试报告缺少 run_finished_at：%s（C11 需要运行窗口）" % report_raw)
         return None
     return max(values)
+
+
+def spec_name_date(spec):
+    """spec 文件名日期（YYYY-MM-DD）；解析不了返回 None。"""
+    name = Path(str(spec.get("rel") or spec.get("path") or "")).name
+    match = re.match(r"(\d{4})-(\d{2})-(\d{2})-", name)
+    if not match:
+        return None
+    try:
+        return date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    except ValueError:
+        return None
+
+
+def env_section(text):
+    """取测试报告里「环境」节正文：优先 markdown 标题，其次「环境：」字段行。"""
+    lines = normalize_newlines(text).split("\n")
+    for index, line in enumerate(lines):
+        match = re.match(r"^(#{1,6})\s*(.*)$", line)
+        if not match or "环境" not in match.group(2):
+            continue
+        level = len(match.group(1))
+        body = []
+        for later in lines[index + 1:]:
+            head = re.match(r"^(#{1,6})\s", later)
+            if head and len(head.group(1)) <= level:
+                break
+            body.append(later)
+        return "\n".join(body)
+    for line in lines:
+        if re.match(r"^\s*[-*]?\s*\**\s*环境\s*\**\s*[：:]", line):
+            return line
+    return ""
+
+
+def check_tester_environment(root, report_raw, spec, errors, warnings):
+    """v6.3.0 C12（#78）：测试报告必须声明真实测试环境。
+
+    必需项：Playwright 路径 / Playwright 版本 / 浏览器版本 / 是否降级；
+    「降级：是」但没写尝试配置的证据（命令 / 报错 / 日志）→ 判红（未验证即降级）。
+    只对文件名日期 >= 2026-12-10 的新 spec 生效；历史 spec 的测试报告不重判。
+    """
+    spec_date = spec_name_date(spec)
+    if spec_date is None or spec_date < TESTER_ENV_FROM:
+        return
+    path = resolve_in_root(report_raw, root, "test report", errors, must_exist=False)
+    if path is None or not path.is_file():
+        return  # 缺测试报告由 verify 既有校验判红，这里不重复报
+    text, read_error = read_utf8(path)
+    if read_error:
+        errors.append("测试报告读取失败：%s" % read_error)
+        return
+    body = env_section(text)
+    if not body.strip():
+        errors.append("%s 缺少「环境」节（C12：须写 Playwright 路径 / 版本 / 浏览器版本 / 是否降级）" % report_raw)
+        return
+    missing = [name for name in ("Playwright", "版本", "浏览器", "降级") if name not in body]
+    if not re.search(r"[A-Za-z]:[\\/][^\s`'\"]*|/[^\s`'\"]*playwright[^\s`'\"]*|ms-playwright", body, re.I):
+        missing.append("Playwright 路径")
+    if not re.search(r"\d+\.\d+(?:\.\d+)?", body):
+        missing.append("版本号")
+    if missing:
+        errors.append("%s 的「环境」节缺项：%s（C12）" % (report_raw, "、".join(missing)))
+        return
+    if re.search(r"降级\s*[：:]\s*(?:是|已降级|true|yes)|已降级|降级为", body, re.I):
+        if not re.search(r"尝试|证据|命令|实测|报错|失败|日志", body):
+            errors.append("%s 声明降级但未写尝试配置的证据（C12：未验证即降级判红）" % report_raw)
 
 
 def last_round_body(text):
@@ -1410,6 +1479,9 @@ def main(argv=None):
         if args.stage in ("verify", "accept"):
             # v6.2.1 C2：团队模式实现写入必须有开发角色派发（非团队/无实现变更自动 SKIP）
             check_team_writes_gate(root, spec, errors, warnings)
+            # v6.3.0 C12（#78）：测试报告必须声明真实测试环境（新 spec 生效）
+            report_raw = args.test_report or "docs/reviews/%s-test-report.md" % args.date
+            check_tester_environment(root, report_raw, spec, errors, warnings)
             first_commit, first_time = first_impl_commit(root, spec["rel"])
             require_c11 = _require_c11(spec)
             require_v472 = _require_v472(spec)
@@ -1417,7 +1489,6 @@ def main(argv=None):
             c12_threshold = None
             if require_c11 or require_v472:
                 first_write_time = read_first_write_time(args.first_write, root, errors, warnings)
-                report_raw = args.test_report or "docs/reviews/%s-test-report.md" % args.date
                 test_finished = read_test_report_finished(root, report_raw, errors, warnings)
                 if first_write_time is not None and test_finished is not None:
                     anchor = max(first_write_time, test_finished)

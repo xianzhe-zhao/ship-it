@@ -518,8 +518,9 @@ class C6RemediationVersionTest(unittest.TestCase):
             self.assertIn(marker, patch, "C6：patch 必须包含 v6.2.0 主脑实现 " + marker)
         self.assertNotIn("allDone", read_text(ROOT / "ship-it" / "board" / "gen-board.mjs"),
                          "C6：v6.2.0 主脑实现必须已回滚（gen-board.mjs 不得留 v6.2.0 改动）")
-        self.assertIn('(1, "需求澄清")', read_text(ROOT / "ship-it" / "board" / "ledger.py"),
-                      "C6：ledger.py 的 v6.2.0 改名必须已回滚")
+        # v6.3.0 C11 合法取代：环 1 现为「需求分析」（v6.2.0 回滚证据由上一行 allDone 断言保留）
+        self.assertIn('(1, "需求分析")', read_text(ROOT / "ship-it" / "board" / "ledger.py"),
+                      "C6：v6.2.0 改名已回滚；环 1 现为 v6.3.0 C11 的「需求分析」")
 
         self.assertTrue(FAILURE_LOG.is_file(), "C6：缺少 docs/reviews/2026-12-10-failure-log.md")
         failure = read_text(FAILURE_LOG)
@@ -531,14 +532,18 @@ class C6RemediationVersionTest(unittest.TestCase):
         for keyword in ("12:13:02", "首写标记", "mtime"):
             self.assertIn(keyword, round_log, "C6：failure-log 必须记录 lead 提前落首写标记的整改")
 
+        # v6.3.0 C17 合法取代「当前版本 = 6.2.1」：6.2.1 转为历史版本块保留，当前版本必须与 README 两处一致
         skill = read_text(ROOT / "ship-it" / "SKILL.md")
-        self.assertRegex(skill, r"(?m)^version:\s*6\.2\.1\s*$", "C6：SKILL frontmatter 版本必须 6.2.1")
+        current = re.search(r"(?m)^version:\s*(\d+\.\d+\.\d+)\s*$", skill)
+        self.assertIsNotNone(current, "C6：SKILL frontmatter 缺 version")
+        current_version = current.group(1)
         ship_changelog = read_text(ROOT / "ship-it" / "CHANGELOG.md")
-        self.assertRegex(ship_changelog, r"(?m)^##\s*6\.2\.1", "C6：ship-it/CHANGELOG 顶部必须是 6.2.1")
+        self.assertIn("## 6.2.1", ship_changelog, "C6：ship-it/CHANGELOG 的 6.2.1 版本块必须保留（历史不改）")
         root_changelog = read_text(ROOT / "CHANGELOG.md")
-        self.assertRegex(root_changelog, r"(?m)^##\s*6\.2\.1", "C6：根 CHANGELOG 顶部必须是 6.2.1")
+        self.assertIn("## 6.2.1", root_changelog, "C6：根 CHANGELOG 的 6.2.1 版本块必须保留（历史不改）")
         readme = read_text(ROOT / "README.md")
-        self.assertGreaterEqual(readme.count("6.2.1"), 2, "C6：README 两处版本必须 6.2.1")
+        self.assertGreaterEqual(readme.count(current_version), 2,
+                                "C6：README 两处版本必须与当前 SKILL 一致（%s）" % current_version)
 
         manifest = read_text(ROOT / "docs" / "manifest.yaml")
         self.assertIn('"generated_at": "%s' % bj_today().isoformat(), manifest,

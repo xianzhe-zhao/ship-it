@@ -12,8 +12,8 @@
 //   · Tabs：激活 = 主色文字 + 2px 下划线，无背景填充
 //   · Steps：圆形序号；Alert：浅色底 + 图标 + 正常文字色
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
-import { dirname, join, resolve, relative } from 'node:path'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, realpathSync } from 'node:fs'
+import { dirname, join, resolve, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
@@ -219,8 +219,8 @@ if (blocks.length || backlog.length || blocksClosed.length || backlogClosed.leng
   md.push('## 待办与阻塞')
   for (const x of backlog) md.push(`- [待办] ${x.id}（${x.severity ?? '—'}）${x.desc}`)
   for (const x of blocks) md.push(`- [阻塞] ${x.id} ${x.desc}（自 ${x.since ?? '—'}，第 ${x.rounds ?? 0} 轮）`)
-  for (const x of backlogClosed) md.push(`- [已完成] ${x.id} ${x.desc}`)
-  for (const x of blocksClosed) md.push(`- [已解除] ${x.id} ${x.desc}`)
+  for (const x of backlogClosed) md.push(`- [已完成] ${x.id} ${x.desc ?? ''}`)
+  for (const x of blocksClosed) md.push(`- [已解除] ${x.id} ${x.desc ?? ''}`)
   md.push('')
 }
 const mdText = md.join('\n')
@@ -229,9 +229,43 @@ const mdText = md.join('\n')
 const tag = (text, type) => `<span class="tag tag-${esc(type)}">${esc(text)}</span>`
 
 // ---------------- v6.1.0 C8/C9：任务树 / 四段进度 / 定时摘要 / 交付物 ----------------
-const repoRoot = process.cwd()
+// C15（v6.3.0）：路径 containment —— 所有文件读写与 href 都必须落在仓库根内。
+// 越界（含 ../ 与指向仓库外的符号链接）一律按「缺失」处理：不读、不给链接。
+const repoRoot = (() => {
+  try {
+    return realpathSync(process.cwd())
+  } catch {
+    return resolve(process.cwd())
+  }
+})()
+const inRepo = (p) => {
+  const raw = String(p ?? '').trim()
+  if (!raw) return null
+  let abs = resolve(repoRoot, raw)
+  try {
+    abs = realpathSync(abs)
+  } catch {
+    abs = resolve(abs)
+  }
+  return abs === repoRoot || abs.startsWith(repoRoot + sep) ? abs : null
+}
+const existsInRepo = (p) => {
+  const abs = inRepo(p)
+  return Boolean(abs) && existsSync(abs)
+}
+const readInRepo = (p) => {
+  const abs = inRepo(p)
+  if (!abs) return ''
+  try {
+    return readFileSync(abs, 'utf8')
+  } catch {
+    return ''
+  }
+}
 const ringWeight = 1
 const isDone = (r) => r.state === 'done' || r.state === 'skip'
+// C4（v6.3.0）：9 环全部 done/skip（skip 视为完成）= 交付完成
+const isDelivered = rings.length > 0 && rings.every(isDone)
 const segCounts = {
   done: rings.filter(isDone).length,
   active: rings.filter((r) => ['active', 'concerns', 'stale', 'fail'].includes(r.state)).length,
@@ -253,45 +287,125 @@ const summaryRows = windowRows
   })
   .join('')
 
-// 交付物发现（C9）：spec / 分析页 / preview / 测试报告 / 最近 gate 日志
-let specText = ''
-try {
-  if (meta.spec) specText = readFileSync(resolve(repoRoot, String(meta.spec)), 'utf8')
-} catch {
-  specText = ''
-}
+// 交付物发现（C2 v6.3.0：恰好六项；C15：路径全部走 containment）
+const specText = readInRepo(meta.spec)
 const pickArtifact = (re) => {
   const m = specText.match(re)
   return m ? m[1] : ''
 }
 const analysisPath = pickArtifact(/(docs\/reviews\/[^\s`"')\]]+\.html)/)
 const previewPath = pickArtifact(/(docs\/specs\/[^\s`"')\]]*preview[^\s`"')\]]*\.html)/)
-let testReportPath = ''
-try {
-  const reports = readdirSync(resolve(repoRoot, 'docs/reviews')).filter((f) => /-test-report\.md$/.test(f)).sort()
-  if (reports.length) testReportPath = `docs/reviews/${reports[reports.length - 1]}`
-} catch {
-  testReportPath = ''
+const specDate = (String(meta.spec || '').match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || ''
+// 证据目录按批次分子目录（如 r3/），必须递归扫
+const walkFiles = (relDir) => {
+  const base = inRepo(relDir)
+  const found = []
+  if (!base || !existsSync(base)) return found
+  const walk = (abs, rel) => {
+    let entries = []
+    try {
+      entries = readdirSync(abs, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const ent of entries) {
+      const childRel = `${rel}/${ent.name}`
+      if (ent.isDirectory()) walk(join(abs, ent.name), childRel)
+      else found.push(childRel)
+    }
+  }
+  walk(base, relDir.replace(/\/+$/, ''))
+  return found
 }
+const fileDate = (f) => {
+  const m = String(f).split('/').pop().match(/^(\d{4}-\d{2}-\d{2})/)
+  return m ? m[1] : ''
+}
+// 「最新」= 文件名日期最大；优先与 spec 同日期前缀（避免取到上一轮旧报告）；
+// 同日期按路径升序取最后一个 —— 批次目录 r3/ 排在 r2/ 之后，天然优先当前批次。
+const pickLatest = (files, re) => {
+  let list = files.filter((f) => re.test(f))
+  if (specDate) {
+    const sameDay = list.filter((f) => fileDate(f) === specDate)
+    if (sameDay.length) list = sameDay
+  }
+  list.sort((a, b) => (fileDate(a) + '|' + a).localeCompare(fileDate(b) + '|' + b))
+  return list.length ? list[list.length - 1] : ''
+}
+const reviewFiles = walkFiles('docs/reviews')
+const discoveryPath = pickLatest(reviewFiles, /-discovery\.md$/)
+const testReportPath = pickLatest(reviewFiles, /-test-report\.md$/)
+const lastGateLog = gates.length ? String(gates[gates.length - 1].log || '') : ''
 const artifactEntries = [
   { label: '契约 spec', path: String(meta.spec || '') },
+  { label: '立项记录', path: discoveryPath },
   { label: '方案分析', path: analysisPath },
   { label: '前端演示', path: previewPath },
   { label: '测试报告', path: testReportPath },
-  ...gates.slice(-5).map((g) => ({ label: `门禁日志 ${g.name || ''}`, path: String(g.log || '') })),
+  { label: '门禁日志', path: lastGateLog },
 ]
 const relHref = (p) => {
-  let rel = relative(out, resolve(repoRoot, p)).replace(/\\/g, '/')
+  const abs = inRepo(p)
+  if (!abs) return ''
+  let rel = relative(out, abs).replace(/\\/g, '/')
   if (!rel.startsWith('.')) rel = './' + rel
   return rel
 }
+const artifactState = (a) => {
+  const abs = inRepo(a.path)
+  const exists = Boolean(abs) && existsSync(abs)
+  return { exists, inside: Boolean(abs), href: exists ? relHref(a.path) : '' }
+}
 const artifactRowHtml = artifactEntries
   .map((a) => {
-    const exists = Boolean(a.path) && existsSync(resolve(repoRoot, a.path))
-    const cell = exists ? `<a href="${esc(relHref(a.path))}">${esc(a.path)}</a>` : esc(a.path || '未声明')
-    return `<tr><td>${esc(a.label)}</td><td class="mono path">${cell}</td><td>${exists ? tag('存在', 'green') : tag('缺失', 'gold')}</td></tr>`
+    const st = artifactState(a)
+    const cell = st.exists ? `<a href="${esc(st.href)}">${esc(a.path)}</a>` : st.inside ? esc(a.path) : '还没有'
+    return `<tr><td>${esc(a.label)}</td><td class="mono path">${cell}</td><td>${st.exists ? tag('存在', 'green') : tag('缺失', 'gold')}</td></tr>`
   })
   .join('')
+// C2（v6.3.0）：概览「交付物 · 快速链接」卡（两列）；缺失显示「还没有」且不生成 <a>
+const artifactItemsHtml = artifactEntries
+  .map((a) => {
+    const st = artifactState(a)
+    const body = st.exists
+      ? `<a class="art-path" href="${esc(st.href)}" target="_blank" rel="noopener" title="${esc(a.path)}">${esc(a.path)}</a>`
+      : '<span class="art-path is-missing">还没有</span>'
+    return `<li class="art"><span class="art-label">${esc(a.label)}</span>${body}</li>`
+  })
+  .join('')
+
+// ---------------- v6.3.0 C3：头部版本迭代标题（解析失败显示「—」，不抛异常） ----------------
+const skillText = readInRepo('ship-it/SKILL.md')
+const changelogText = readInRepo('ship-it/CHANGELOG.md')
+const curVersion = (skillText.match(/^version:\s*(\d+\.\d+\.\d+)\s*$/m) || [])[1] || ''
+const versionBlocks = []
+{
+  let block = null
+  for (const line of changelogText.split('\n')) {
+    const m = line.match(/^##\s+(\d+\.\d+\.\d+)/)
+    if (m) {
+      block = { version: m[1], body: [] }
+      versionBlocks.push(block)
+    } else if (block) {
+      block.body.push(line)
+    }
+  }
+}
+// 「当前版本块」= CHANGELOG 里与 SKILL frontmatter 同号的那块；还没写当前块时退回第一块。
+// 「上一版」= 当前块之后的那一块；当前块还没进 CHANGELOG 时退回第一块。
+const curBlockIdx = versionBlocks.findIndex((blk) => blk.version === curVersion)
+const curBlock = curBlockIdx >= 0 ? versionBlocks[curBlockIdx] : versionBlocks[0]
+const prevVersion = curBlockIdx >= 0
+  ? (versionBlocks[curBlockIdx + 1] || {}).version || ''
+  : (versionBlocks[0] || {}).version || ''
+const changeSummary = curBlock
+  ? (curBlock.body.map((s) => s.trim()).find(Boolean) || '')
+      .replace(/\*\*/g, '')
+      .replace(/[：:]\s*$/, '')
+      .trim()
+  : ''
+const headTitle = `ship-it ${prevVersion || '—'} → ${curVersion || '—'} · ${changeSummary || '—'}`
+const specHref = existsInRepo(meta.spec) ? relHref(meta.spec) : ''
 
 const alert = conflicts.length
   ? `<section class="alert alert-error" role="alert">
@@ -308,7 +422,8 @@ const alert = conflicts.length
 const steps = rings
   .map((r) => {
     const s = stepOf(r.state)
-    const isCur = Number(r.id) === Number(cur.step)
+    // C4（v6.3.0）：全部完成时不再有「当前」环
+    const isCur = !isDelivered && Number(r.id) === Number(cur.step)
     return `<li class="step" data-kind="${s.kind}${isCur ? ' is-current' : ''}">
   <span class="step-dot" aria-hidden="true">${s.icon ?? esc(r.id)}</span>
   <div class="step-body">
@@ -340,13 +455,17 @@ const segBar = `<div class="segbar" role="img" aria-label="分段进度：完成
 </div>
 <div class="seglegend"><span><i class="dot seg-done"></i>完成 ${segCounts.done}</span><span><i class="dot seg-active"></i>进行 ${segCounts.active}</span><span><i class="dot seg-pending"></i>待开始 ${segCounts.pending}</span><span><i class="dot seg-blocked"></i>阻塞 ${segCounts.blocked}</span></div>`
 
+const RECENT_LIMIT = 5 // C5（v6.3.0）：决策 / 测试 / 时间线默认各显示最近 5 条
+// C5/C6（v6.3.0）：渲染层倒序（最新在上）；board.json 的数据顺序不变
+const decisionsDesc = decisions.slice().reverse()
 const decisionCards = decisions.length
-  ? decisions
-      .map((d) => {
+  ? decisionsDesc
+      .map((d, idx) => {
         const ev = (d.evidence ?? [])
           .map((p) => {
-            const exists = existsSync(resolve(repoRoot, p))
-            return exists ? `<a class="path" href="${esc(relHref(p))}"><code>${esc(p)}</code></a>` : `<code class="path">${esc(p)}</code>`
+            if (existsInRepo(p)) return `<a class="path" href="${esc(relHref(p))}"><code>${esc(p)}</code></a>`
+            // C15：越界路径按「缺失」处理，不生成 href
+            return inRepo(p) ? `<code class="path">${esc(p)}</code>` : '<code class="path">还没有</code>'
           })
           .join(' ')
         const opts = (d.options ?? []).length
@@ -354,7 +473,8 @@ const decisionCards = decisions.length
               .map((o) => `<span class="opt${String(o).startsWith(String(d.chosen)) ? ' is-selected' : ''}">${esc(clip(o))}</span>`)
               .join('')}</div>`
           : ''
-        return `<article class="card">
+        const folded = idx >= RECENT_LIMIT
+        return `<article class="card" data-by="${d.decided_by === 'user' ? 'user' : 'agent'}"${folded ? ' hidden data-folded="1"' : ''}>
   <div class="card-head"><code class="card-id">${esc(d.id)}</code>${tag(KIND[d.decided_by] ?? '', d.decided_by === 'user' ? 'blue' : 'default')}</div>
   <p class="card-q">${esc(clip(d.question))}</p>
   ${opts}
@@ -364,13 +484,17 @@ const decisionCards = decisions.length
       })
       .join('')
   : '<p class="empty">还没有决策记录。</p>'
+const decisionFold = decisionsDesc.length > RECENT_LIMIT
+  ? `<div class="foldbar"><button type="button" id="df-old" aria-expanded="false" data-label="展开全部 ${decisionsDesc.length} 条">展开全部 ${decisionsDesc.length} 条</button></div>`
+  : ''
 
 const gateRows = gates.length
   ? gates
       .map(
         (g) => {
-          const logOk = Boolean(g.log) && existsSync(resolve(repoRoot, g.log))
-          const logCell = logOk ? `<a href="${esc(relHref(g.log))}">${esc(g.log)}</a>` : esc(g.log ?? '—')
+          const logOk = existsInRepo(g.log)
+          // C15：越界日志路径按「缺失」处理，不生成 href
+          const logCell = logOk ? `<a href="${esc(relHref(g.log))}">${esc(g.log)}</a>` : inRepo(g.log) ? esc(g.log ?? '—') : '还没有'
           return `<tr class="${g.result === 'FAIL' ? 'is-bad' : ''}">
   <td class="mono">${esc(g.name ?? '')}</td><td class="mono muted">${esc(g.stage ?? '')}</td><td class="num">${esc(g.step ?? '—')}</td>
   <td class="num">${esc(g.exit ?? '—')}</td><td>${tag(g.result ?? '—', tagType(g.result))}</td>
@@ -382,7 +506,7 @@ const gateRows = gates.length
   : ''
 
 // 时间线：全量事件 + 默认折叠更早的部分 + 环事件详细化（C1/C2/C4）
-const TL_VISIBLE = 20
+const TL_VISIBLE = RECENT_LIMIT // C5（v6.3.0）：时间线默认只展开最近 5 条
 const ringNameOf = (id) => (rings.find((r) => r.id === id) || {}).name || `环 ${id}`
 // C1（v5.5.0）：round 事件渲染成轮次分隔线；第 N 个 round 事件 = 开第 N+1 轮
 const roundNumbers = new Map()
@@ -415,15 +539,16 @@ const renderEvent = (e) => {
   else if (k === 'round') what = `<b>── 第 ${roundNumbers.get(e) ?? 2} 轮 · ${esc(specShort(e.spec))} ──</b>${e.note ? ` <span class="muted">（${esc(e.note.length > 40 ? `${e.note.slice(0, 40)}…` : e.note)}）</span>` : ''}`
   return `<li data-kind="${esc(k)}"><time>${esc(short(e.at))}</time><span class="tl-kind">${esc(k)}</span><span>${what}</span></li>`
 }
-// recent 已是时间正序（追加序）；更早的部分默认折叠，展开后全部可见
-const tlOlder = recent.slice(0, Math.max(0, recent.length - TL_VISIBLE))
-const tlNewest = recent.slice(Math.max(0, recent.length - TL_VISIBLE))
+// C6（v6.3.0）：渲染层倒序（最新在上）；board.json 的 recent 仍是追加序（不变式）
+const tlDesc = recent.slice().reverse()
+const tlNewest = tlDesc.slice(0, TL_VISIBLE)
+const tlOlder = tlDesc.slice(TL_VISIBLE)
 const olderItems = tlOlder.map((e) => renderEvent(e).replace('<li ', '<li hidden class="tl-early" ')).join('')
 const toggleRow = tlOlder.length
-  ? `<li class="tl-toggle-row" data-toggle-row="1"><button type="button" id="tl-toggle" aria-expanded="false">展开更早的 ${tlOlder.length} 条</button></li>`
+  ? `<li class="tl-toggle-row" data-toggle-row="1"><button type="button" id="tl-toggle" aria-expanded="false" data-label="展开全部 ${recent.length} 条">展开全部 ${recent.length} 条</button></li>`
   : ''
 const timeline = recent.length
-  ? olderItems + toggleRow + tlNewest.map(renderEvent).join('')
+  ? tlNewest.map(renderEvent).join('') + toggleRow + olderItems
   : '<li class="empty">还没有事件。</li>'
 
 const closedRow = (x) => `<li><s>${esc(x.id)}</s> ${esc(x.desc ?? '')}</li>`
@@ -451,15 +576,19 @@ const reviewRows = reviews.length
       .join('')
   : ''
 
+const testsDesc = tests.slice().reverse()
 const testRows = tests.length
-  ? tests
+  ? testsDesc
       .map(
-        (t) => `<tr><td class="mono muted">${esc(fmt(t.at))}</td><td class="mono">${esc((t.clauses ?? []).join(' '))}</td>
+        (t, idx) => `<tr class="test-row"${idx >= RECENT_LIMIT ? ' hidden data-folded="1"' : ''}><td class="mono muted">${esc(fmt(t.at))}</td><td class="mono">${esc((t.clauses ?? []).join(' '))}</td>
   <td class="num">${esc(t.cases ?? '—')}</td><td class="num">${esc(t.pass ?? '—')}</td>
   <td class="num is-error">${esc(t.fail ?? '—')}</td><td class="num">${esc(t.skip ?? '—')}</td>
   <td class="mono muted path">${esc(t.report ?? '—')}</td></tr>`,
       )
       .join('')
+  : ''
+const testFold = testsDesc.length > RECENT_LIMIT
+  ? `<div class="foldbar"><button type="button" id="tf-old" aria-expanded="false" data-label="展开全部 ${testsDesc.length} 条">展开全部 ${testsDesc.length} 条</button></div>`
   : ''
 
 const listHtml = (items, empty) => (items.length ? items.join('') : `<li class="empty">${empty}</li>`)
@@ -476,10 +605,16 @@ const pauseItems = listHtml(
   '没有暂停记录。',
 )
 
-const embedded = degraded
+const embeddedRaw = degraded
   ? JSON.stringify({ schema: b.schema, meta, current: cur, rings, conflicts, stats, recent,
       degraded: { dropped: droppedCount, limit_kb: SIZE_LIMIT_KB, full: 'docs/board/board.json' } })
   : JSON.stringify({ ...b, meta, current: cur, rings, gates, decisions, patrol, pauses, reviews, tests, blocks, backlog, conflicts })
+// C14（v6.3.0）：JSON.stringify 之后再转义 < 与 U+2028/2029，避免备注里的 </script> 截断脚本块。
+// 用 JSON 的 \uXXXX 转义（不用 HTML 实体——实体写进 JSON 字面量会破坏数据）。
+const embedded = embeddedRaw
+  .replace(/</g, '\\u003c')
+  .replace(/\u2028/g, '\\u2028')
+  .replace(/\u2029/g, '\\u2029')
 
 // ---------------- 页面 ----------------
 const html = `<!doctype html>
@@ -508,6 +643,31 @@ ${CSS}
 .tree-dot{display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;border-radius:9999px;background:var(--fill-2);font-size:12px}
 .tree-sub{margin-top:4px;font-size:12px;color:var(--text-3)}
 .artifact-table td{padding:8px}
+/* C1（v6.3.0）：图例整项换行，不拆词 */
+.seglegend{flex-wrap:wrap;row-gap:4px}
+.seglegend>span{white-space:nowrap}
+/* C8（v6.3.0）：概览首屏 = 48px 状态条 + 三卡（样式只在本内联块里加，不动 board.css） */
+.ov-top{margin-top:24px}
+.ov-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px;padding:4px 16px;
+  background:var(--bg-container);border:1px solid var(--border-2);border-radius:var(--radius-lg);font-size:var(--fs-md)}
+.ov-status .ov-step{font-weight:600}
+.ov-status .ov-sep{color:var(--text-4)}
+.ov-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;align-items:stretch}
+.ov-cards>.panel{padding:16px;min-width:0}
+.ov-cards .segbar{margin-top:8px}
+.ov-cards .seglegend{margin-top:8px;font-size:var(--fs-xs);line-height:20px}
+.artlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:4px}
+.art{display:flex;flex-direction:column;min-width:0;line-height:20px}
+.art-label{font-size:var(--fs-xs);color:var(--text-3)}
+.art-path{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.art-path{color:var(--color-primary)}
+.art-path.is-missing{color:var(--text-4)}
+.foldbar{margin-top:12px}
+.toolbar .btn{display:inline-flex;align-items:center;height:32px;padding:0 15px;border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);text-decoration:none;font-size:var(--fs-md)}
+.toolbar .btn:hover{color:var(--color-primary-hover);border-color:var(--color-primary-hover)}
+@media (max-width:820px){.ov-cards{grid-template-columns:1fr}}
+@media (max-width:600px){.artlist{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -515,10 +675,12 @@ ${CSS}
 <header>
   <div class="head-row">
     <div>
-      <h1>ship-it 看板 <span class="light">· ${esc(meta.project ?? '未命名')}</span></h1>
+      <h1>${esc(headTitle)}</h1>
       <div class="meta-line">
-        ${meta.spec
-          ? `<span>spec <b class="mono">${esc(meta.spec)}</b></span>
+        ${meta.spec && inRepo(meta.spec)
+          ? `<span>spec ${specHref
+              ? `<a class="mono" href="${esc(specHref)}" target="_blank" rel="noopener">${esc(meta.spec)}</a>`
+              : `<b class="mono">${esc(meta.spec)}</b>`}</span>
         <span>状态 <b>${esc(meta.status || '—')}</b></span>
         <span>修订 <b>${esc(meta.revision ?? '—')}</b></span>`
           : '<span>未关联 spec（本看板只记事件，不做契约联动）</span>'}
@@ -531,8 +693,7 @@ ${CSS}
       </div>
     </div>
     <div class="toolbar">
-      <button type="button" onclick="window.print()">打印 / PDF</button>
-      <button type="button" id="copy">复制 __boardExport()</button>
+      <a class="btn" href="BOARD.md" target="_blank" rel="noopener">导出 MD</a>
     </div>
   </div>
   <div class="tabs" id="tabs" role="tablist">
@@ -547,34 +708,39 @@ ${CSS}
 ${alert}
 
 <section data-views="overview" id="panel-overview" role="tabpanel">
-  <div class="overview">
-    <div class="panel">
-      <div class="k">现在在哪</div>
-      <div class="big">Step ${esc(cur.step ?? '—')} <small>${esc(cur.name ?? '')}</small></div>
-      <div class="now-line"><span class="muted">门禁</span><code>${esc(cur.gate || '—')}</code>
-        ${tag(cur.gate_state ?? 'PENDING', tagType(cur.gate_state))}
-        ${cur.elapsed ? `<span class="muted">已用 ${esc(cur.elapsed)}</span>` : ''}</div>
+  <div class="ov-top" id="ov-top">
+    <div class="ov-status" id="ov-status">
+      <span class="ov-step">${isDelivered ? '交付完成' : `Step ${esc(cur.step ?? '—')} ${esc(cur.name ?? '')}`}</span>
+      <span class="ov-sep" aria-hidden="true">｜</span>
+      <span>门禁 <code>${esc(cur.gate || '—')}</code> ${tag(cur.gate_state ?? 'PENDING', tagType(cur.gate_state))}</span>
+      <span class="ov-sep" aria-hidden="true">｜</span>
+      <span>下一步 ${esc(cur.next ?? '—')}</span>
     </div>
-    <div class="panel">
-      <div class="k">进度</div>
-      <div class="big">${doneCount}<small>/ ${rings.length} 步</small></div>
-      ${segBar}
-      <div class="stat stat-inset"><span class="muted">已完成</span><span>${doneCount} / ${rings.length} 步（${pct}%）</span></div>
-      <div class="stat"><span class="muted">当前第</span><span>${esc(cur.step ?? '—')} 步 · ${esc(cur.name ?? '')}</span></div>
-      <div class="stat"><span class="muted">下一步</span><span>${esc(cur.next ?? '—')}</span></div>
-    </div>
-    <div class="panel">
-      <div class="k">记录量</div>
-      <div class="stat"><span class="muted">事件</span><span>${esc(stats.events ?? 0)} 条</span></div>
-      <div class="stat"><span class="muted">决策</span><span>${esc(stats.decisions ?? 0)} 条</span></div>
-      <div class="stat"><span class="muted">门禁</span><span>${esc(stats.gates ?? 0)} 次</span></div>
+    <div class="ov-cards">
+      <div class="panel ov-progress" id="ov-progress">
+        <div class="k">进度</div>
+        <div class="big">${doneCount}<small>/ ${rings.length} 步</small></div>
+        ${segBar}
+        <div class="stat stat-inset"><span class="muted">已完成</span><span>${doneCount} / ${rings.length} 步（${pct}%）</span></div>
+        <div class="stat"><span class="muted">当前第</span><span>${isDelivered ? '—' : `${esc(cur.step ?? '—')} 步 · ${esc(cur.name ?? '')}`}</span></div>
+      </div>
+      <div class="panel ov-artifacts" id="ov-artifacts">
+        <div class="k">交付物 · 快速链接</div>
+        <ul class="artlist" id="artlist">${artifactItemsHtml}</ul>
+      </div>
+      <div class="panel ov-records" id="ov-records">
+        <div class="k">记录量</div>
+        <div class="stat"><span class="muted">事件</span><span>${esc(stats.events ?? 0)} 条</span></div>
+        <div class="stat"><span class="muted">决策</span><span>${esc(stats.decisions ?? 0)} 条</span></div>
+        <div class="stat"><span class="muted">门禁</span><span>${esc(stats.gates ?? 0)} 次</span></div>
+      </div>
     </div>
   </div>
 
   <h2 class="section">环进度 <span class="n">${rings.length} 步</span></h2>
   <ul class="steps">${steps}</ul>
 
-  <h2 class="section">事件时间线 <span class="n">最近 ${recent.length} 条</span></h2>
+  <h2 class="section">事件时间线 <span class="n">最近 ${Math.min(TL_VISIBLE, recent.length)} 条 / 共 ${recent.length} 条</span></h2>
   <ul class="tl">${timeline}</ul>
 </section>
 
@@ -594,6 +760,7 @@ ${alert}
     <button type="button" data-filter="agent" aria-pressed="false">agent 自主</button>
   </div>
   <div class="grid2">${decisionCards}</div>
+  ${decisionFold}
 
   <h2 class="section">交付物 <span class="n">${artifactEntries.length} 项</span></h2>
   <table class="artifact-table"><thead><tr><th scope="col">产物</th><th scope="col">路径</th><th scope="col">状态</th></tr></thead><tbody>${artifactRowHtml}</tbody></table>
@@ -604,7 +771,7 @@ ${alert}
 
 <section data-views="test" id="panel-test" role="tabpanel">
   <h2 class="section">测试记录 <span class="n">${tests.length} 条</span></h2>
-  ${tests.length ? `<table><thead><tr><th scope="col">时间</th><th scope="col">条款</th><th scope="col">用例</th><th scope="col">通过</th><th scope="col">失败</th><th scope="col">跳过</th><th scope="col">报告</th></tr></thead><tbody>${testRows}</tbody></table>` : '<p class="empty">还没有测试记录。</p>'}
+  ${tests.length ? `<table><thead><tr><th scope="col">时间</th><th scope="col">条款</th><th scope="col">用例</th><th scope="col">通过</th><th scope="col">失败</th><th scope="col">跳过</th><th scope="col">报告</th></tr></thead><tbody>${testRows}</tbody></table>${testFold}` : '<p class="empty">还没有测试记录。</p>'}
 
   <h2 class="section">门禁留痕 <span class="n">${gates.length} 次</span></h2>
   ${gates.length ? `<table><thead><tr><th scope="col">检查</th><th scope="col">阶段</th><th scope="col">步</th><th scope="col">退出码</th><th scope="col">结果</th><th scope="col">时间</th><th scope="col">日志</th></tr></thead><tbody>${gateRows}</tbody></table>` : '<p class="empty">还没有跑过闸门。</p>'}
@@ -662,29 +829,30 @@ df?.addEventListener('click', (e) => {
     x.setAttribute('aria-pressed', String(x === b));
   });
   const f = b.dataset.filter;
-  document.querySelectorAll('.card').forEach((d) => { d.hidden = f !== 'all' && d.dataset.by !== f; });
+  document.querySelectorAll('.grid2 .card').forEach((d) => {
+    const folded = d.dataset.folded === '1';
+    d.hidden = folded || (f !== 'all' && d.dataset.by !== f);
+  });
 });
 
-const cp = document.getElementById('copy');
-cp?.addEventListener('click', () => {
-  const text = JSON.stringify(window.__boardExport(), null, 2);
-  if (navigator.clipboard) navigator.clipboard.writeText(text);
-  const t = cp.textContent; cp.textContent = '已复制';
-  setTimeout(() => (cp.textContent = t), 1400);
-});
-
-// 时间线折叠：默认只展开最近 20 条，点一下展开更早的（C4）
-const tlToggle = document.getElementById('tl-toggle');
-if (tlToggle) {
-  const moreText = tlToggle.textContent;
+// C5（v6.3.0）：决策 / 测试 / 时间线默认各显示最近 5 条，点一下展开全部
+function bindFold(id, selector) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
   let expanded = false;
-  tlToggle.addEventListener('click', () => {
+  btn.addEventListener('click', () => {
     expanded = !expanded;
-    document.querySelectorAll('.tl-early').forEach((li) => { li.hidden = !expanded; });
-    tlToggle.setAttribute('aria-expanded', String(expanded));
-    tlToggle.textContent = expanded ? '收起更早的事件' : moreText;
+    document.querySelectorAll(selector).forEach((el) => {
+      el.hidden = !expanded;
+      if (el.dataset.folded) el.dataset.folded = expanded ? '0' : '1';
+    });
+    btn.setAttribute('aria-expanded', String(expanded));
+    btn.textContent = expanded ? '收起' : btn.dataset.label;
   });
 }
+bindFold('df-old', '.grid2 .card[data-folded]');
+bindFold('tf-old', '.test-row[data-folded]');
+bindFold('tl-toggle', '.tl-early');
 </script>
 </body>
 </html>

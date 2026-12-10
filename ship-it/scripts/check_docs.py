@@ -1144,14 +1144,15 @@ def check_role_hard_attributes(documents, errors, warnings):
 # C17 需求分析师 grill-me 四机制校验（扫描 team-mode.md 需求分析师卡）
 # ---------------------------------------------------------------------------
 
-# C17 四机制关键词：决策树 + 分轮追问 + 推荐答案 + 事实/决策分离 + 澄清完成判据。
+# C17 四机制关键词：决策树 + 分轮追问 + 推荐答案 + 事实/决策分离 + 需求分析完成判据。
+# v6.3.0 C11：术语「需求澄清 → 需求分析」后，末项同时接受新词「需求分析完成」与旧词「澄清完成」。
 # 缺任一即 FAIL（C17 失败行为：check_docs.py FAIL）。
 C17_MECHANISM_KEYWORDS = (
-    "决策树",
-    "分轮追问",
-    "推荐答案",
-    "事实",
-    "澄清完成",
+    ("决策树", ("决策树",)),
+    ("分轮追问", ("分轮追问",)),
+    ("推荐答案", ("推荐答案",)),
+    ("事实", ("事实",)),
+    ("需求分析完成", ("需求分析完成", "澄清完成")),
 )
 
 
@@ -1184,10 +1185,11 @@ def check_analyst_grill_mechanisms(documents, errors, warnings):
             end = index
             break
     card_body = "\n".join(lines[start:end])
-    missing = [kw for kw in C17_MECHANISM_KEYWORDS if kw not in card_body]
+    missing = [label for label, alternatives in C17_MECHANISM_KEYWORDS
+               if not any(alt in card_body for alt in alternatives)]
     if missing:
         errors.append(
-            "C17 需求分析师卡缺 grill-me 四机制关键词：%s（需含 决策树/分轮追问/推荐答案/事实/澄清完成）"
+            "C17 需求分析师卡缺 grill-me 四机制关键词：%s（需含 决策树/分轮追问/推荐答案/事实/需求分析完成）"
             % "、".join(missing)
         )
 

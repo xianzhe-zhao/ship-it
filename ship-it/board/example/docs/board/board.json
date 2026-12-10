@@ -23,7 +23,7 @@
   "rings": [
     {
       "id": 1,
-      "name": "需求澄清",
+      "name": "需求分析",
       "state": "done",
       "gate": "check_spec draft",
       "elapsed": "9m",

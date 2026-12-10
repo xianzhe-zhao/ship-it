@@ -52,6 +52,9 @@ if hasattr(sys.stdout, "reconfigure"):
 NEW_RULES_FROM = _date(2026, 11, 19)
 # C4（v6.2.1，issue #76）：从这一天起的新 spec 文件名日期必须 = 北京时间当天
 NEW_SPEC_DATE_FROM = _date(2026, 12, 10)
+SPEC_NAME_DATE = ""  # 当前 spec 文件名日期（YYYY-MM-DD）；C10 立项闸门只对 >= 2026-12-10 的新 spec 生效
+# C11（v6.3.0）：§1 标题新旧都认——新文档用「需求分析记录」，历史 spec 仍可能是「需求澄清记录」
+ANALYSIS_HEADINGS = ("需求分析记录", "需求澄清记录")
 STATUS_VALUES = ("draft", "signed", "paused", "accepted")
 
 REQUIRED_SECTIONS = {
@@ -281,6 +284,22 @@ def check_spec_date(root, spec_real, errors, warnings):
         errors.append(
             "C4 新 spec 文件名日期必须 = 北京时间今天 %s（Asia/Shanghai），实际 %s（%s）；"
             "同日多轮用 -r2 等后缀，不得提前/顺延" % (today.isoformat(), spec_date.isoformat(), rel))
+
+
+def is_new_spec_name():
+    """当前 spec 文件名日期 >= 2026-12-10（新规则只对新 spec 生效，历史 spec 不重判）。"""
+    try:
+        return _date.fromisoformat(SPEC_NAME_DATE) >= NEW_SPEC_DATE_FROM
+    except ValueError:
+        return False
+
+
+def analysis_heading_index(lines):
+    """C11：§1 中「需求分析记录 / 需求澄清记录」标题所在行号；找不到返回 None。"""
+    for index, line in enumerate(lines):
+        if any(keyword in line for keyword in ANALYSIS_HEADINGS):
+            return index
+    return None
 
 
 def parse_number_set(value, prefix):
@@ -796,24 +815,16 @@ def check_new_specific(text, sections, clauses, stage, root, errors, warnings):
             errors.append("§2 不得出现 **C%s 标签（流程规则用 P1..Pn，产品条款用 C1..Cn）" % match.group(1))
     if 1 in sections:
         background = sections[1][1].split("\n")
-        stop = None
-        for index, line in enumerate(background):
-            if "需求澄清记录" in line:
-                stop = index
-                break
+        stop = analysis_heading_index(background)
         if stop is not None:
             background = background[:stop]
         line_count = len([line for line in background if line.strip()])
         if line_count > 5:
-            errors.append("§1 背景不得超过 5 行（需求澄清记录之前），实际 %d 行" % line_count)
-    # C7：§1 需求澄清记录分轮校验（draft 阶段）
+            errors.append("§1 背景不得超过 5 行（需求分析记录之前），实际 %d 行" % line_count)
+    # C7：§1 需求分析记录分轮校验（draft 阶段；C11 兼容旧标题「需求澄清记录」）
     if stage == "draft" and 1 in sections:
         section1 = sections[1][1]
-        clar_start = None
-        for index, line in enumerate(section1.split("\n")):
-            if "需求澄清记录" in line:
-                clar_start = index
-                break
+        clar_start = analysis_heading_index(section1.split("\n"))
         if clar_start is not None:
             clar_text = section1.split("\n")[clar_start:]
             # 找分轮序号 R1/R2/...
@@ -822,7 +833,7 @@ def check_new_specific(text, sections, clauses, stage, root, errors, warnings):
                 for m in re.finditer(r"\bR(\d+)\b", line):
                     round_nums.append(int(m.group(1)))
             if not round_nums:
-                errors.append("C7：§1 需求澄清记录无分轮序号（须 R1/R2/…，≥1 轮）")
+                errors.append("C7：§1 需求分析记录无分轮序号（须 R1/R2/…，≥1 轮）")
             else:
                 nums = sorted(set(round_nums))
                 # 序号连续不跳跃（从 1 开始）
@@ -854,6 +865,12 @@ def check_new_specific(text, sections, clauses, stage, root, errors, warnings):
                     q_markers = len(re.findall(r"\bQ\d+\b", block))
                     if question_marks > 1 or q_markers > 1:
                         errors.append("C7[B10]：R%d '据此提问'栏含 %d 个问号/%d 个 Q 标记，每轮只问一个最关键问题" % (rn, question_marks, q_markers))
+    # C10（v6.3.0）：立项闸门——新 spec 的 §1 必须含「立项」关键词（用户严格说「立项」后才写 spec）
+    if stage == "draft" and is_new_spec_name():
+        if 1 not in sections:
+            errors.append("C10：§1 缺立项记录（须含「立项」关键词）")
+        elif "立项" not in sections[1][1]:
+            errors.append("C10：§1 缺立项记录（须含「立项」关键词；用户严格说「立项」后才写 spec、才派团队）")
     for number, _title, clause_body in clauses:
         length = len(clause_body)
         if length > 800:
@@ -1853,6 +1870,9 @@ def main(argv=None):
     result["spec"] = str(spec_real)
     # C4（v6.2.1）：新 spec 文件名日期必须 = 北京时间今天（已入库历史 spec 不改判）
     check_spec_date(root, spec_real, errors, warnings)
+    global SPEC_NAME_DATE
+    _name_date = parse_name_date(spec_real.name)
+    SPEC_NAME_DATE = _name_date.isoformat() if _name_date else ""
     text, read_error = read_utf8(spec_real)
     if read_error:
         errors.append("spec 读取失败：%s" % read_error)

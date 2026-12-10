@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-10T15:07:05+08:00",
+  "generated_at": "2026-12-10T17:28:28+08:00",
   "docs": [
     {
       "id": "docs-archive",
@@ -66,7 +66,7 @@
     {
       "id": "docs-deploy-runbook",
       "path": "docs/deploy-runbook.md",
-      "bytes": 26103,
+      "bytes": 26109,
       "lines": 240,
       "headings": [
         "deploy-runbook — ship-it 源码仓库",
@@ -94,8 +94,8 @@
       "links": [],
       "inbound": 2,
       "orphan": false,
-      "sha256": "5b121acb394e8f6df19aa5d50f3b7d37f6a973ce4ddb9d5a587ff565fb046cce",
-      "mtime": "2026-12-08T07:45:16+00:00"
+      "sha256": "4500ee37117bc1413c1db7d1f03c038d7bc2b9b8906dc7d232984e95ff1d114f",
+      "mtime": "2026-12-10T08:26:02+00:00"
     },
     {
       "id": "docs-readme",
@@ -4700,27 +4700,31 @@
     {
       "id": "docs-reviews-r3-2026-12-10-auditor-patrol",
       "path": "docs/reviews/r3/2026-12-10-auditor-patrol.md",
-      "bytes": 9147,
-      "lines": 99,
+      "bytes": 15516,
+      "lines": 166,
       "headings": [
         "2026-12-10 监察员巡视记录（v6.3.0 第 7 轮，r3）",
         "第 1 轮 2026-12-10T15:00:21+08:00",
         "第 2 轮 2026-12-10T15:01:50+08:00",
         "第 3 轮 2026-12-10T15:03:09+08:00",
-        "结论"
+        "第 4 轮 2026-12-10T15:09:16+08:00",
+        "结论",
+        "备注（追加说明，不改已有轮次）",
+        "第 5 轮 2026-12-10T17:24:02+08:00",
+        "第 6 轮 2026-12-10T17:25:17+08:00"
       ],
       "frontmatter": {},
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "7e2e2d64ff1d55389490c24592dd2260524bb850b4e3da7d379b8e1f00d29e17",
-      "mtime": "2026-12-10T07:03:53+00:00"
+      "sha256": "528eed0d91ae2ed25027cbb56f2ecf08888946999ff684bd184cc4545760c520",
+      "mtime": "2026-12-10T09:25:46+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-auditor-start",
       "path": "docs/reviews/r3/2026-12-10-auditor-start.md",
-      "bytes": 6551,
-      "lines": 68,
+      "bytes": 7069,
+      "lines": 70,
       "headings": [
         "2026-12-10 监察员开工记录（v6.3.0 第 7 轮，r3）",
         "基本信息",
@@ -4735,8 +4739,27 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "780f90a6d295c9f448e63dd20451ba67a3b1b476d9794185bc4931db28f763e2",
-      "mtime": "2026-12-10T07:00:12+00:00"
+      "sha256": "d5aabbea3c12643f77deef7985ce3780baafb6d765490048f83fb14678ed031d",
+      "mtime": "2026-12-10T07:08:47+00:00"
+    },
+    {
+      "id": "docs-reviews-r3-2026-12-10-auditor",
+      "path": "docs/reviews/r3/2026-12-10-auditor.md",
+      "bytes": 5959,
+      "lines": 45,
+      "headings": [
+        "2026-12-10 监察员终审报告（v6.3.0 第 7 轮，r3）",
+        "巡视结论",
+        "证据",
+        "异常记录",
+        "越权检查"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "77cf1f76f7ed6fdb0e90956f2b39767aec17ac763eabaa549608098244e0753e",
+      "mtime": "2026-12-10T09:26:11+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-discovery",
@@ -4767,26 +4790,58 @@
       "mtime": "2026-12-10T06:20:41+00:00"
     },
     {
+      "id": "docs-reviews-r3-2026-12-10-failure-log",
+      "path": "docs/reviews/r3/2026-12-10-failure-log.md",
+      "bytes": 2461,
+      "lines": 34,
+      "headings": [
+        "2026-12-10 失败日志（r3，v6.3.0 第 7 轮）"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "ecd28d92c4cf547424bbfb9e63dd83e9f6e6d8ce0a0c39c6fc1f4419fd6761f5",
+      "mtime": "2026-12-10T09:26:19+00:00"
+    },
+    {
       "id": "docs-reviews-r3-2026-12-10-referee-j1",
       "path": "docs/reviews/r3/2026-12-10-referee-J1.md",
-      "bytes": 16917,
-      "lines": 139,
+      "bytes": 10015,
+      "lines": 88,
       "headings": [
-        "2026-12-10 J1 签约前契约审计报告（r3，v6.3.0，BLOCK）",
+        "2026-12-10 J1 签约前契约审计报告（r3，v6.3.0，v2 PASS）",
         "证据",
-        "逐条审查（C1–C17 可机器验证性）",
-        "逐项审查（任务 4 点）",
-        "1. C1–C17 可机器验证性 — 基本 PASS（C2/C11 见 P1）",
-        "2. A1–A17 覆盖 — PASS（A2/A11 受 P1 影响）",
-        "3. §2 文件清单与边界 — BLOCK（P1-2）",
-        "4. C11 与 spec 自身 §1 标题 — 自洽，但有实现口径风险",
-        "5. C6 时间线方向与既有测试 — 例外已写，建议更精确",
-        "6. C2/C15 六项 — C2 缺立项取值规则（P1-1）",
-        "最危险的 3 个假设与验证方式",
+        "逐条复核 7 项修复",
+        "C1–C17 可机器验证性（复核后）",
+        "A1–A17 覆盖",
+        "剩余 P3（不阻断签约）",
+        "放行建议",
+        "非最终裁定声明"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "b513aaee043f61b2f78540661411c58925281cbcf8f1f431b28806e4de99a0f0",
+      "mtime": "2026-12-10T07:10:26+00:00"
+    },
+    {
+      "id": "docs-reviews-r3-2026-12-10-referee-j3",
+      "path": "docs/reviews/r3/2026-12-10-referee-J3.md",
+      "bytes": 12052,
+      "lines": 94,
+      "headings": [
+        "2026-12-10 J3 核销前契约审计报告（r3，v6.3.0，PASS）",
+        "证据",
+        "逐项审查（任务 5 点）",
+        "1. §9 17 行真实性 — PASS",
+        "2. 既有断言改向合法性 — PASS（4 项均合法取代）",
+        "3. C12 环境声明真实性 — PASS（P3-1 提示 fixture 常量）",
+        "4. A1–A17 证据 — PASS",
+        "5. 最危险的假设与验证",
         "风险与偏差",
-        "P0（BLOCK）",
-        "P1（BLOCK）",
-        "P2（建议同轮修）",
+        "P2（建议同轮/下轮补）",
         "P3（不阻断）",
         "放行建议",
         "非最终裁定声明"
@@ -4795,14 +4850,14 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "0fd2d1084f71ef7e9af5ae5c82ac50812f0289ad13759bd8afbc24c571bd084a",
-      "mtime": "2026-12-10T07:03:06+00:00"
+      "sha256": "537e7859fd1e2e967f2d87cc51b7a270681020dd02d90f33530c31a931c4c65f",
+      "mtime": "2026-12-10T09:25:11+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-referee-start",
       "path": "docs/reviews/r3/2026-12-10-referee-start.md",
-      "bytes": 2680,
-      "lines": 41,
+      "bytes": 3220,
+      "lines": 42,
       "headings": [
         "2026-12-10 裁判员开工记录（r3，referee-j1，v6.3.0）",
         "只读边界声明",
@@ -4813,14 +4868,14 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "b97b924f8c062de1b6bddf1a61faf760215266d8ab69be2f5eb00d6c3ce48f8e",
-      "mtime": "2026-12-10T07:02:37+00:00"
+      "sha256": "b1c2da8f19852d89d3c25e9d13f2f1308956692ecd7a5eda5b47c51b5e827fb9",
+      "mtime": "2026-12-10T07:09:59+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-security-start",
       "path": "docs/reviews/r3/2026-12-10-security-start.md",
-      "bytes": 12879,
-      "lines": 102,
+      "bytes": 13190,
+      "lines": 103,
       "headings": [
         "2026-12-10 v6.3.0 看板可读性 + Discovery + 术语统一 + 测试真实环境（#72/#73/#74/#78）代码安全员开工记录（start artifact · r3）",
         "1. 本轮范围与启动时点",
@@ -4839,8 +4894,59 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "29df01106b39766421c7bf3f6574f21113984a414f80b66992bbb9d1584a733f",
-      "mtime": "2026-12-10T07:01:00+00:00"
+      "sha256": "10e186a4549683e682b9f1c434c27a3a6b515dea05143ab81318d3982e54da08",
+      "mtime": "2026-12-10T07:08:17+00:00"
+    },
+    {
+      "id": "docs-reviews-r3-2026-12-10-security",
+      "path": "docs/reviews/r3/2026-12-10-security.md",
+      "bytes": 10955,
+      "lines": 105,
+      "headings": [
+        "2026-12-10 v6.3.0 看板可读性 + Discovery + 术语统一 + 测试真实环境 代码安全审查报告（终审 · r3）",
+        "1. 结论",
+        "2. P0 / P1 / P2 计数表",
+        "3. 开工时点 5 条复查点（命令 + 结果 + 退出码）",
+        "3.1 C14 注入转义（✅ 关闭 C-S20）",
+        "3.2 C15 路径 containment（✅ 关闭 C-S21）",
+        "3.3 C10 立项闸门（✅）",
+        "3.4 C13 `read_spec` 兼容 `spec_revision`（✅）",
+        "3.5 写面 / 凭据 / 编译（✅）",
+        "4. 增量结论",
+        "5. 残余风险（P3，非阻断）",
+        "6. 证据（命令 + 结果 + 退出码）",
+        "7. 只读声明"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "0a34c1e648ef47d37dbbaf5ad7c0e300530d1ec31370220126f27683777ccd6f",
+      "mtime": "2026-12-10T09:26:49+00:00"
+    },
+    {
+      "id": "docs-reviews-r3-2026-12-10-v6-3-0-test-report",
+      "path": "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md",
+      "bytes": 12117,
+      "lines": 152,
+      "headings": [
+        "2026-12-10 v6.3.0 测试报告（看板可读性 + Discovery + 术语统一 + #78）",
+        "一、结论",
+        "二、环境（C12 硬要求）",
+        "三、全量套件（支柱 1：核心功能没修坏）",
+        "四、新增用例（支柱 2：新功能达标，18 条逐条）",
+        "五、Playwright 实测数值（C1 / C5 / C8 坐标断言）",
+        "六、测试窗口与文件哈希（核销真实性）",
+        "七、异常路径（仅 spec §7 声明场景）",
+        "八、发现的问题 / 观察（哪怕很小）",
+        "九、边界与未做项"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "3a7b6ebb495bb8c8771b41b666e2539d30662a25ecbd40d9c83e4f2951a8f17d",
+      "mtime": "2026-12-10T09:17:42+00:00"
     },
     {
       "id": "docs-security-review-log",
@@ -6146,8 +6252,8 @@
     {
       "id": "docs-specs-2026-12-10-v6-3-0-board-discovery",
       "path": "docs/specs/2026-12-10-v6.3.0-board-discovery.md",
-      "bytes": 27036,
-      "lines": 331,
+      "bytes": 29984,
+      "lines": 336,
       "headings": [
         "2026-12-10 v6.3.0 看板可读性 + Discovery 模式 + 术语统一 + 测试真实环境（#72 / #73 / #74 / #78）— spec 契约",
         "1. 背景与目标（what & why）",
@@ -6176,15 +6282,15 @@
         "spec_revision": "1",
         "#看板兼容别名：ledger.read_spec 目前只解析 revision": "（B-50 本轮修复）；须与 spec_revision 保持一致",
         "revision": "1",
-        "status": "draft",
-        "sign_prompt": "",
-        "sign_requested_at": "",
-        "signed_by": "",
-        "signed_at": "",
-        "sign_quote": "",
-        "sign_hash": "",
-        "confirmed_clauses": "",
-        "decisions": "",
+        "status": "signed",
+        "sign_prompt": "刚才的说明可能造成误解：是否要签约？如果需要签约，请发送“签约”两个字才可以；不发送“签约”两个字，我不会开始编码。只发送这两个字，不要加标点、引号或其他内容。 spec：docs/specs/2026-12-10-v6.3.0-board-discovery.md；请核对条款与决策。继续/同意/可以/确认/通过/按这个做/没问题/OK 均不算签约；“签约，按这个做”也不算。",
+        "sign_requested_at": "2026-12-10T16:12:00+08:00",
+        "signed_by": "lead",
+        "signed_at": "2026-12-10T16:12:54+08:00",
+        "sign_quote": "签约",
+        "sign_hash": "1c067a0f4e99b5ce6a6cfa89d645d7cf807e79b32c1cca4b1c606fae45b39dc6",
+        "confirmed_clauses": "C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C16,C17",
+        "decisions": "轨道=feature; 形态=团队 + 前端开发 + 后端开发; issue=记录并跟进（#72/#73/#74/#78）; 版本=6.3.0 minor; 分支=feature/v6.3.0-board-discovery; 范围=#72 看板 9 项 + #73 Discovery + #74 术语统一 + #78 测试真实环境 + B-50/B-52/B-53/B-38",
         "accept_prompt": "",
         "accept_requested_at": "",
         "accepted_by": "",
@@ -6196,8 +6302,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "f9e7cfa10a244527852225f18165af30c8425fd9d4ec60a491c56b0353fe3385",
-      "mtime": "2026-12-10T07:05:13+00:00"
+      "sha256": "c774961eb0a59c3aa95c701c51327ffdce3417e1b8c1f6907b330cc2c3d305a3",
+      "mtime": "2026-12-10T09:22:04+00:00"
     },
     {
       "id": "docs-specs-2026-12-11-v6-2-0-discovery-and-board",
@@ -6315,8 +6421,8 @@
       ],
       "inbound": 1,
       "orphan": false,
-      "sha256": "33f313e0ed5d78fcbfa54d2da2013b81a1e0709f7f65649eefdee6ef2a2a442d",
-      "mtime": "2026-12-10T05:36:47+00:00"
+      "sha256": "fe0c21863f356c408107e97b272928a8f514e6b088e061f29c07a29c37dccac7",
+      "mtime": "2026-12-10T08:26:16+00:00"
     }
   ],
   "duplicates": [],

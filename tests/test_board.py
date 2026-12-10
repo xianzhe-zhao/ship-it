@@ -258,14 +258,16 @@ class ExpressLayerTest(BoardCase):
 
     # ---------------- C1
 
-    def test_c1_timeline_is_ascending(self) -> None:
+    def test_c1_timeline_is_descending(self) -> None:
+        """C6（v6.3.0）：时间线最新在上（渲染层倒序；board.json 的 recent 仍是追加序）。"""
         for step in (1, 2, 3):
             at = "2026-12-04T0%d:00:00+08:00" % (step + 1)
             self.assertEqual(self.gate(step, at=at).returncode, 0)
         html = self.render_html()
         times = re.findall(r"<time>(\d{2}:\d{2})</time>", html)
         self.assertGreaterEqual(len(times), 3)
-        self.assertEqual(times, sorted(times), "时间线必须从上往下 = 时间正序")
+        self.assertEqual(times, sorted(times, reverse=True), "时间线必须从上往下 = 时间倒序（最新在上）")
+        self.assertEqual(times[0], "04:00", "首条必须是最后发生的事件")
 
     # ---------------- C2
 
@@ -274,7 +276,7 @@ class ExpressLayerTest(BoardCase):
         r = self.emit("ring", "--id", "1", "--state", "done", "--gate", "check_roles start", "--elapsed", "18m")
         self.assertEqual(r.returncode, 0, r.stdout)
         html = self.render_html()
-        self.assertIn("环 1 需求澄清", html, "环事件必须带环名")
+        self.assertIn("环 1 需求分析", html, "环事件必须带环名")
         self.assertIn("check_roles start", html, "环事件必须带门禁名")
         self.assertIn("18m", html, "环事件必须带用时")
         self.assertNotIn("undefined", html)
@@ -331,7 +333,7 @@ class ExpressLayerTest(BoardCase):
         self.assertEqual(len(re.findall(r"<time>\d{2}:\d{2}</time>", html)), 25,
                          "全量事件都要在 HTML 里")
         self.assertIn('data-toggle-row="1"', html, "超过 20 条要有「展开更早」控件")
-        self.assertEqual(html.count('class="tl-early"'), 5, "默认折叠 25-20=5 条")
+        self.assertEqual(html.count('class="tl-early"'), 20, "默认折叠 25-5=20 条（C5：默认只展开最近 5 条）")
 
     def test_c10_progress_matches_current_step(self) -> None:
         """C10：进度卡同时给「已完成 N/9」与「当前第 M 步」，且 M ∈ {N, N+1}。"""
