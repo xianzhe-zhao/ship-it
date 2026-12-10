@@ -11,6 +11,9 @@ permissions:
 jobs:
   spec-first:
     runs-on: ubuntu-latest
+    env:
+      # C4（v6.2.1）：日期口径统一为北京时间；文件名日期校验与本地一致
+      TZ: Asia/Shanghai
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2

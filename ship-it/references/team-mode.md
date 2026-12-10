@@ -283,6 +283,13 @@
 
 ## 派发协议
 
+### 开发角色派发与写入边界（v6.2.1 C1 / C3）
+
+- 六个实现目录（`ship-it/scripts/`、`ship-it/board/`、`tests/`、`src/`、`lib/`、`app/`）只允许前端开发 / 后端开发落笔；主脑只读 review、只做编排与汇总。
+- 派发留痕命令：`python ship-it/board/ledger.py emit role_dispatch --role 后端开发 --scope "<条款与文件>" --source new_missing --reason "<派发理由>"`；事件必带 role / at / scope / source / reason。
+- 首个开发写任务落 `tmp/first-write.json`（`first_write_at` + `path`），作为「首次实现写入」时间锚点；派发时间必须早于它。
+- 主脑若已自行改实现：先按 C6 存 patch 再回滚，改派开发角色重写，并在 failure-log 记一条。
+
 ### subagent prompt 模板（所有一次性角色统一格式）
 
 ```

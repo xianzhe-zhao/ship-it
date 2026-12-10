@@ -96,11 +96,13 @@ class C9EvidenceNav(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_c9_board_evidence_nav(self):
-        """C9：交付物区可点击，契约/分析页/preview 链接存在。"""
+        """C9：交付物区可点击，契约/分析页/前端演示入口存在（按看板当前契约派生，不写死某一轮路径）。"""
+        board = json.loads(BOARD_JSON.read_text(encoding="utf-8"))
+        spec = str(board["meta"]["spec"])
         self.assertIn("交付物", self.html)
-        self.assertIn("2026-12-10-v6.1.0-gates-board-fusion.md", self.html)
-        self.assertIn("2026-12-10-v602-analysis.html", self.html)
-        self.assertIn("preview", self.html)
+        self.assertIn(spec, self.html, "C9：契约链接必须指向看板当前 spec")
+        self.assertRegex(self.html, r"docs/reviews/[^\s\"<>]+\.html", "C9：分析页链接必须存在")
+        self.assertIn("前端演示", self.html, "C9：前端演示入口必须存在（无 UI 变更时显示未声明）")
         hrefs = re.findall(r'href="([^"]+)"', self.html)
         self.assertTrue(hrefs, "C9：应有可点击链接")
         self.assertTrue(any(h.startswith("..") or h.startswith("./") for h in hrefs), "C9：链接应为相对路径")

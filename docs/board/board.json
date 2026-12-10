@@ -2,23 +2,23 @@
   "schema": 2,
   "meta": {
     "project": "ship-it",
-    "spec": "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md",
-    "revision": "2",
-    "sign_hash": "91426df8aa1818884b43c974cec6c0074eb7adc618715fd5f0239ff7c23633a2",
+    "spec": "docs/specs/2026-12-10-v6.2.1-process-guardrails.md",
+    "revision": "1",
+    "sign_hash": "8a89cda49ab68bff22b4d55303e506c6bf5dc74c3d34a343fdbf501ac1d8d48b",
     "status": "accepted",
-    "track": "feature",
+    "track": "bug",
     "mode": "3 大改（团队）",
-    "issue": "记录并跟进",
-    "updated": "2026-12-09T16:25:32+08:00",
-    "rounds": 4
+    "issue": "记录并跟进（#75/#76）",
+    "updated": "2026-12-10T13:26:46+08:00",
+    "rounds": 6
   },
   "current": {
-    "step": 9,
-    "name": "清理 + 记录",
-    "gate": "cleanup",
-    "gate_state": "PASS",
+    "step": 7,
+    "name": "版本 + PR",
+    "gate": "check_roles accept",
+    "gate_state": "PENDING",
     "elapsed": "",
-    "next": "交付完成"
+    "next": "发布正式系统"
   },
   "conflicts": [],
   "rings": [
@@ -28,23 +28,23 @@
       "state": "done",
       "gate": "check_spec draft",
       "elapsed": "",
-      "note": "需求澄清 + 文档审计 + 分析页完成"
+      "note": "Discovery R1 + 立项；分析页与契约落盘"
     },
     {
       "id": 2,
       "name": "spec 契约 + 签约",
       "state": "done",
-      "gate": "check_spec spec + 签约",
+      "gate": "check_spec spec",
       "elapsed": "",
-      "note": "用户严格「签约」；J1 PASS"
+      "note": "签约：用户严格「签约」"
     },
     {
       "id": 3,
       "name": "编码 + 自检",
       "state": "done",
-      "gate": "check_docs + check_text + scan_docs + check_board",
+      "gate": "check_roles start",
       "elapsed": "",
-      "note": "C1–C9 实现完成；15 条新用例"
+      "note": "编码完成：后端开发实现 C1–C6，主脑未写实现"
     },
     {
       "id": 4,
@@ -52,15 +52,15 @@
       "state": "done",
       "gate": "test-report",
       "elapsed": "",
-      "note": "全量 263/0/0/1；15 条新用例"
+      "note": "测试：新增 6/6，全量 269/0/0/1"
     },
     {
       "id": 5,
       "name": "契约核销",
       "state": "done",
-      "gate": "check_spec verify + check_roles verify",
+      "gate": "check_spec verify",
       "elapsed": "",
-      "note": "核销 9/9；审查报告 9 份 PASS"
+      "note": "核销 6/6；J2/J3 PASS；安全 PASS"
     },
     {
       "id": 6,
@@ -68,31 +68,31 @@
       "state": "done",
       "gate": "check_spec accept",
       "elapsed": "",
-      "note": "用户重新验收通过：A1–A14 全勾"
+      "note": "用户严格「验收」"
     },
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "done",
+      "state": "active",
       "gate": "check_roles accept",
       "elapsed": "",
-      "note": "PR #69 已创建并由用户合并（merge 45330fa）"
+      "note": "版本 6.2.1 + PR 准备"
     },
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "done",
-      "gate": "main-ci",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "main CI success；本仓库无生产部署"
+      "note": ""
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "done",
-      "gate": "cleanup",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "清理完成：tmp 27->0、分支删除、issue #59/#60 关闭"
+      "note": ""
     }
   ],
   "gates": [
@@ -1148,6 +1148,96 @@
       "at": "2026-12-09T16:25:32+08:00",
       "log": "docs/reviews/2026-12-10-gate-step9-cleanup.log",
       "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step1-draft",
+      "step": 1,
+      "exit": 0,
+      "at": "2026-12-10T09:12:41+08:00",
+      "log": "docs/reviews/2026-12-11-gate-step1-draft.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step2-spec",
+      "step": 2,
+      "exit": 0,
+      "at": "2026-12-10T10:19:01+08:00",
+      "log": "docs/reviews/2026-12-11-gate-step2-spec.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step3-start",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-10T10:19:02+08:00",
+      "log": "docs/reviews/2026-12-11-gate-step3-start.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step1-draft",
+      "step": 1,
+      "exit": 0,
+      "at": "2026-12-10T12:10:43+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step1-draft.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step2-spec",
+      "step": 2,
+      "exit": 0,
+      "at": "2026-12-10T12:13:06+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step2-spec.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step3-start",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-10T12:13:08+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step3-start.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-10T13:18:57+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step5-spec-verify.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "at": "2026-12-10T13:18:57+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step5-roles-verify.log",
+      "result": "PASS"
+    },
+    {
+      "name": "test-report",
+      "stage": "step4",
+      "step": 4,
+      "exit": 0,
+      "at": "2026-12-10T13:19:15+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step4-suite.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "step6-accept",
+      "step": 6,
+      "exit": 0,
+      "at": "2026-12-10T13:26:44+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step6-accept.log",
+      "result": "PASS"
     }
   ],
   "decisions": [
@@ -1933,6 +2023,91 @@
         "docs/reviews/2026-12-10-v6.1.0-test-report.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-050",
+      "at": "2026-12-10T09:12:40+08:00",
+      "step": 1,
+      "question": "是否立项（Discovery 模式 + 看板修复）",
+      "options": [
+        "立项",
+        "暂不"
+      ],
+      "chosen": "立项（2026-12-10T09:00，strip 后严格等于「立项」）",
+      "decided_by": "user",
+      "rationale": "Discovery 11 项/按需轮次/立项闸门/大白话；范围 #73+#72；版本 6.2.0",
+      "evidence": [
+        "docs/reviews/2026-12-11-discovery.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-051",
+      "at": "2026-12-10T09:16:50+08:00",
+      "step": 2,
+      "question": "术语统一 #74 是否并入本轮",
+      "options": [
+        "并入本轮（全局统一）",
+        "下一轮"
+      ],
+      "chosen": "并入本轮（全局统一：看板+SKILL+references+runbook+模板+校验兼容）",
+      "decided_by": "user",
+      "rationale": "用户看板截图反馈环 1 改名；未签约前并入，避免下一轮再动契约",
+      "evidence": [
+        "docs/reviews/2026-12-11-v620-analysis.html"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-052",
+      "at": "2026-12-10T12:10:42+08:00",
+      "step": 1,
+      "question": "流程修复轮是否立项（#75/#76）",
+      "options": [
+        "立项",
+        "暂不"
+      ],
+      "chosen": "立项（2026-12-10T11:57，strip 后严格等于「立项」）",
+      "decided_by": "user",
+      "rationale": "主脑禁止编码 + 时间口径；版本 6.2.1；团队+前端/后端开发",
+      "evidence": [
+        "docs/reviews/2026-12-10-r2-discovery.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-053",
+      "at": "2026-12-10T12:13:07+08:00",
+      "step": 2,
+      "question": "v6.2.1 流程护栏是否签约",
+      "options": [
+        "签约",
+        "打回"
+      ],
+      "chosen": "签约（2026-12-10T12:14，strip 后严格等于「签约」）",
+      "decided_by": "user",
+      "rationale": "C1–C6/A1–A6；主脑职责边界 + 日期口径 + 机器校验",
+      "evidence": [
+        "docs/specs/2026-12-10-v6.2.1-process-guardrails.md"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-054",
+      "at": "2026-12-10T13:26:44+08:00",
+      "step": 6,
+      "question": "v6.2.1 是否验收",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-10T13:2x，strip 后严格等于「验收」）",
+      "decided_by": "user",
+      "rationale": "A1–A6 全勾；J1/J2/J3/安全/监察 PASS",
+      "evidence": [
+        "docs/reviews/r2/2026-12-10-v6.2.1-test-report.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -1946,7 +2121,7 @@
       "stage": "J1",
       "verdict": "PASS",
       "report": "docs/reviews/2026-12-08-referee-J1.md",
-      "_line": 226
+      "_line": 223
     },
     {
       "at": "2026-12-08T15:09:10+08:00",
@@ -1956,7 +2131,7 @@
       "stage": "J4",
       "verdict": "PASS",
       "report": "docs/reviews/2026-12-08-referee-J4.md",
-      "_line": 254
+      "_line": 250
     }
   ],
   "tests": [
@@ -1972,7 +2147,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-08-test-report.md",
       "pass": 14,
-      "_line": 240
+      "_line": 237
     },
     {
       "at": "2026-12-08T13:57:10+08:00",
@@ -1986,7 +2161,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-08-test-report.md",
       "pass": 16,
-      "_line": 241
+      "_line": 238
     },
     {
       "at": "2026-12-08T14:06:34+08:00",
@@ -2000,7 +2175,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-08-test-report.md",
       "pass": 17,
-      "_line": 242
+      "_line": 239
     },
     {
       "at": "2026-12-08T14:37:40+08:00",
@@ -2014,7 +2189,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-08-test-report.md",
       "pass": 18,
-      "_line": 251
+      "_line": 247
     },
     {
       "at": "2026-12-08T14:54:35+08:00",
@@ -2028,7 +2203,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-08-test-report.md",
       "pass": 18,
-      "_line": 252
+      "_line": 248
     },
     {
       "at": "2026-12-08T15:02:08+08:00",
@@ -2042,7 +2217,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-08-test-report.md",
       "pass": 18,
-      "_line": 253
+      "_line": 249
     },
     {
       "at": "2026-12-09T09:07:32+08:00",
@@ -2056,7 +2231,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-09-test-report.md",
       "pass": 14,
-      "_line": 278
+      "_line": 274
     },
     {
       "at": "2026-12-09T09:17:22+08:00",
@@ -2070,7 +2245,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-09-test-report.md",
       "pass": 15,
-      "_line": 279
+      "_line": 275
     },
     {
       "at": "2026-12-09T14:43:36+08:00",
@@ -2092,7 +2267,7 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-10-v6.1.0-test-report.md",
       "pass": 14,
-      "_line": 328
+      "_line": 322
     },
     {
       "at": "2026-12-09T14:49:33+08:00",
@@ -2114,7 +2289,26 @@
       "skip": 0,
       "report": "docs/reviews/2026-12-10-v6.1.0-test-report.md",
       "pass": 15,
-      "_line": 329
+      "_line": 323
+    },
+    {
+      "at": "2026-12-10T13:15:43+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "cases": 6,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/r2/2026-12-10-v6.2.1-test-report.md",
+      "pass": 6,
+      "_line": 360
     }
   ],
   "blocks": [
@@ -2493,11 +2687,11 @@
     }
   ],
   "stats": {
-    "events": 344,
-    "done": 9,
+    "events": 371,
+    "done": 6,
     "total": 9,
-    "gates": 117,
-    "decisions": 49
+    "gates": 127,
+    "decisions": 54
   },
   "recent": [
     {
@@ -2882,16 +3076,6 @@
       "step": 4,
       "exit": 2,
       "log": "docs/reviews/2026-12-04-gate-step4-suite.log"
-    },
-    {
-      "at": "2026-12-04T13:56:17+08:00",
-      "type": "ring",
-      "by": "lead",
-      "id": 4,
-      "state": "done",
-      "gate": "tests.test_board",
-      "elapsed": "19m",
-      "note": "157 条全量 0 失败；看板 32 条全绿"
     },
     {
       "at": "2026-12-04T13:56:18+08:00",
@@ -3694,16 +3878,6 @@
     },
     {
       "at": "2026-12-04T15:28:29+08:00",
-      "type": "ring",
-      "by": "lead",
-      "id": 4,
-      "state": "done",
-      "gate": "tests.test_board",
-      "elapsed": "20m",
-      "note": "看板 48 条 + 全量 173 条 0 失败；C1-C10 各有用例"
-    },
-    {
-      "at": "2026-12-04T15:28:29+08:00",
       "type": "gate",
       "by": "gate",
       "name": "check_spec",
@@ -4340,16 +4514,6 @@
       "step": 4,
       "exit": 0,
       "log": "docs/reviews/2026-12-05-v550-gate-step4-evidence.log"
-    },
-    {
-      "at": "2026-12-05T13:45:53+08:00",
-      "type": "ring",
-      "by": "lead",
-      "id": 4,
-      "state": "done",
-      "gate": "tests.run_suite 215/0/0/4 + protect-evidence",
-      "elapsed": "6m",
-      "note": "测试报告落盘（哈希窗口 13:39:48-13:40:17）；两支柱全绿"
     },
     {
       "at": "2026-12-05T13:45:54+08:00",
@@ -5263,16 +5427,6 @@
       "log": "docs/reviews/2026-12-08-test-report.md"
     },
     {
-      "at": "2026-12-08T14:14:28+08:00",
-      "type": "ring",
-      "by": "lead",
-      "id": 4,
-      "state": "done",
-      "gate": "test-suite",
-      "elapsed": "",
-      "note": "测试完成：17 条新增全过；全量 232/0/0/1（SKIP 放行）"
-    },
-    {
       "at": "2026-12-08T14:14:29+08:00",
       "type": "gate",
       "by": "gate",
@@ -5739,16 +5893,6 @@
       "at": "2026-12-09T09:28:11+08:00",
       "type": "ring",
       "by": "lead",
-      "id": 4,
-      "state": "done",
-      "gate": "test-suite",
-      "elapsed": "",
-      "note": "Step 4 完成：15 条用例 + 全量 248/0/0/1"
-    },
-    {
-      "at": "2026-12-09T09:28:11+08:00",
-      "type": "ring",
-      "by": "lead",
       "id": 5,
       "state": "done",
       "gate": "check_spec + check_roles + check_docs + check_text + scan_docs + check_board",
@@ -6156,16 +6300,6 @@
       "log": "docs/reviews/2026-12-10-gate-step5-board.log"
     },
     {
-      "at": "2026-12-09T14:43:03+08:00",
-      "type": "ring",
-      "by": "lead",
-      "id": 4,
-      "state": "done",
-      "gate": "test-report",
-      "elapsed": "",
-      "note": "全量 263/0/0/1；15 条新用例"
-    },
-    {
       "at": "2026-12-09T14:43:04+08:00",
       "type": "ring",
       "by": "lead",
@@ -6390,6 +6524,377 @@
       "gate": "cleanup",
       "elapsed": "",
       "note": "清理完成：tmp 27->0、分支删除、issue #59/#60 关闭"
+    },
+    {
+      "at": "2026-12-10T09:12:39+08:00",
+      "type": "round",
+      "by": "lead",
+      "spec": "docs/specs/2026-12-11-v6.2.0-discovery-and-board.md",
+      "note": "v6.2.0 Discovery 模式 + 看板可读性（#72/#73）"
+    },
+    {
+      "at": "2026-12-10T09:12:40+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-050",
+      "step": 1,
+      "question": "是否立项（Discovery 模式 + 看板修复）",
+      "options": [
+        "立项",
+        "暂不"
+      ],
+      "chosen": "立项（2026-12-10T09:00，strip 后严格等于「立项」）",
+      "rationale": "Discovery 11 项/按需轮次/立项闸门/大白话；范围 #73+#72；版本 6.2.0",
+      "evidence": [
+        "docs/reviews/2026-12-11-discovery.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-10T09:12:41+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step1-draft",
+      "step": 1,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-11-gate-step1-draft.log"
+    },
+    {
+      "at": "2026-12-10T09:12:42+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 1,
+      "state": "done",
+      "gate": "check_spec draft",
+      "elapsed": "",
+      "note": "Discovery 11 轮 + 立项；分析页与契约落盘"
+    },
+    {
+      "at": "2026-12-10T09:12:43+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 2,
+      "state": "active",
+      "gate": "check_spec draft",
+      "elapsed": "",
+      "note": "spec 定稿，J1 PASS，等待签约"
+    },
+    {
+      "at": "2026-12-10T09:16:50+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-051",
+      "step": 2,
+      "question": "术语统一 #74 是否并入本轮",
+      "options": [
+        "并入本轮（全局统一）",
+        "下一轮"
+      ],
+      "chosen": "并入本轮（全局统一：看板+SKILL+references+runbook+模板+校验兼容）",
+      "rationale": "用户看板截图反馈环 1 改名；未签约前并入，避免下一轮再动契约",
+      "evidence": [
+        "docs/reviews/2026-12-11-v620-analysis.html"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-10T10:19:01+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step2-spec",
+      "step": 2,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-11-gate-step2-spec.log"
+    },
+    {
+      "at": "2026-12-10T10:19:01+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 2,
+      "state": "done",
+      "gate": "check_spec spec",
+      "elapsed": "",
+      "note": "签约：用户 2026-12-10T10:14:58 严格「签约」"
+    },
+    {
+      "at": "2026-12-10T10:19:02+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step3-start",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/2026-12-11-gate-step3-start.log"
+    },
+    {
+      "at": "2026-12-10T10:19:03+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "active",
+      "gate": "check_roles start",
+      "elapsed": "",
+      "note": "开工：分支 feature/v6.2.0-discovery-and-board，首写标记已落"
+    },
+    {
+      "at": "2026-12-10T12:10:40+08:00",
+      "type": "round",
+      "by": "lead",
+      "spec": "docs/specs/2026-12-10-v6.2.1-process-guardrails.md",
+      "note": "v6.2.1 流程护栏（#75/#76）"
+    },
+    {
+      "at": "2026-12-10T12:10:42+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-052",
+      "step": 1,
+      "question": "流程修复轮是否立项（#75/#76）",
+      "options": [
+        "立项",
+        "暂不"
+      ],
+      "chosen": "立项（2026-12-10T11:57，strip 后严格等于「立项」）",
+      "rationale": "主脑禁止编码 + 时间口径；版本 6.2.1；团队+前端/后端开发",
+      "evidence": [
+        "docs/reviews/2026-12-10-r2-discovery.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-10T12:10:43+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step1-draft",
+      "step": 1,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step1-draft.log"
+    },
+    {
+      "at": "2026-12-10T12:10:44+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 1,
+      "state": "done",
+      "gate": "check_spec draft",
+      "elapsed": "",
+      "note": "Discovery R1 + 立项；分析页与契约落盘"
+    },
+    {
+      "at": "2026-12-10T12:10:44+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 2,
+      "state": "active",
+      "gate": "check_spec draft",
+      "elapsed": "",
+      "note": "J1 PASS，等待签约"
+    },
+    {
+      "at": "2026-12-10T12:13:06+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step2-spec",
+      "step": 2,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step2-spec.log"
+    },
+    {
+      "at": "2026-12-10T12:13:07+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-053",
+      "step": 2,
+      "question": "v6.2.1 流程护栏是否签约",
+      "options": [
+        "签约",
+        "打回"
+      ],
+      "chosen": "签约（2026-12-10T12:14，strip 后严格等于「签约」）",
+      "rationale": "C1–C6/A1–A6；主脑职责边界 + 日期口径 + 机器校验",
+      "evidence": [
+        "docs/specs/2026-12-10-v6.2.1-process-guardrails.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-10T12:13:08+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 2,
+      "state": "done",
+      "gate": "check_spec spec",
+      "elapsed": "",
+      "note": "签约：用户严格「签约」"
+    },
+    {
+      "at": "2026-12-10T12:13:08+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step3-start",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step3-start.log"
+    },
+    {
+      "at": "2026-12-10T12:13:09+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "active",
+      "gate": "check_roles start",
+      "elapsed": "",
+      "note": "开工：分支 fix/v6.2.1-process-guardrails；开发角色待派"
+    },
+    {
+      "at": "2026-12-10T12:13:30+08:00",
+      "type": "role_dispatch",
+      "by": "lead",
+      "role": "后端开发",
+      "scope": "C1–C6 实现",
+      "source": "new_missing",
+      "reason": "团队模式主脑禁止编码，派后端开发写实现"
+    },
+    {
+      "at": "2026-12-10T13:15:43+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "cases": 6,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/r2/2026-12-10-v6.2.1-test-report.md",
+      "pass": 6
+    },
+    {
+      "at": "2026-12-10T13:18:57+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step5-spec-verify.log"
+    },
+    {
+      "at": "2026-12-10T13:18:57+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step5-verify",
+      "step": 5,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step5-roles-verify.log"
+    },
+    {
+      "at": "2026-12-10T13:18:58+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 5,
+      "state": "done",
+      "gate": "check_spec verify",
+      "elapsed": "",
+      "note": "核销 6/6；J2/J3 PASS；安全 PASS"
+    },
+    {
+      "at": "2026-12-10T13:18:59+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "active",
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "等待用户验收"
+    },
+    {
+      "at": "2026-12-10T13:19:15+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "test-report",
+      "stage": "step4",
+      "step": 4,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step4-suite.log"
+    },
+    {
+      "at": "2026-12-10T13:19:16+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 4,
+      "state": "done",
+      "gate": "test-report",
+      "elapsed": "",
+      "note": "测试：新增 6/6，全量 269/0/0/1"
+    },
+    {
+      "at": "2026-12-10T13:19:44+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "done",
+      "gate": "check_roles start",
+      "elapsed": "",
+      "note": "编码完成：后端开发实现 C1–C6，主脑未写实现"
+    },
+    {
+      "at": "2026-12-10T13:26:44+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "step6-accept",
+      "step": 6,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step6-accept.log"
+    },
+    {
+      "at": "2026-12-10T13:26:44+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-054",
+      "step": 6,
+      "question": "v6.2.1 是否验收",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "验收（2026-12-10T13:2x，strip 后严格等于「验收」）",
+      "rationale": "A1–A6 全勾；J1/J2/J3/安全/监察 PASS",
+      "evidence": [
+        "docs/reviews/r2/2026-12-10-v6.2.1-test-report.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-10T13:26:45+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 6,
+      "state": "done",
+      "gate": "check_spec accept",
+      "elapsed": "",
+      "note": "用户严格「验收」"
+    },
+    {
+      "at": "2026-12-10T13:26:46+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "active",
+      "gate": "check_roles accept",
+      "elapsed": "",
+      "note": "版本 6.2.1 + PR 准备"
     }
   ]
 }

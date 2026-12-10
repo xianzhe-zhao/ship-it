@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>2026-12-10 v6.2.1 流程护栏 · 方案分析</title>
+<style>
+body{font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;max-width:900px;margin:32px auto;padding:0 16px;color:#1f2329;background:#f7f8fa}
+h1{font-size:24px}h2{font-size:18px;margin-top:28px;border-bottom:1px solid #e5e6eb;padding-bottom:6px}
+.card{background:#fff;border:1px solid #e5e6eb;border-radius:10px;padding:16px 20px;margin:12px 0}
+.tree{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.9;background:#fafbfc;border:1px solid #e5e6eb;border-radius:8px;padding:14px 16px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#e8f3ff;color:#3370ff;margin-right:6px}
+</style></head>
+<body>
+<h1>v6.2.1 流程护栏 · 方案分析</h1>
+<p>批次日期：2026-12-10 ｜ 范围：#75 主脑职责边界 ｜ #76 时间口径统一 ｜ 轨道：bug（patch 6.2.1） ｜ 形态：团队 + 开发 subagent</p>
+
+<h2>一、需求清单（#75 / #76）</h2>
+<div class="card">
+<p><span class="tag">#75</span>团队模式下主脑直接改 12 个实现文件，无开发执行者；用户明确主脑禁止编码。</p>
+<p><span class="tag">#76</span>文件名用 2026-12-11，实际北京时间 2026-12-10；同日多轮与 pause 闸门文件名冲突。</p>
+</div>
+
+<h2>二、决策树</h2>
+<div class="tree">
+D1 主脑职责边界
+├─ 选项 A：SKILL 硬规则 + 机器校验 + patrol/J2 拦截  ← 推荐
+├─ 选项 B：只写 SKILL 规则
+└─ 选项 C：只靠人工检查
+   理由：只写规则会再次违反；必须机器可查。
+
+D2 编码执行者
+├─ 选项 A：团队模式必须派 dev 子代理，主脑只读 review  ← 推荐
+├─ 选项 B：主脑可写文档类实现
+└─ 选项 C：主脑可写
+   理由：用户明确禁止；执行者 ≠ 裁定者。
+
+D3 时间口径
+├─ 选项 A：北京时间当天 + 同日多轮后缀 + 机器校验  ← 推荐
+├─ 选项 B：只改 SKILL 文案
+└─ 选项 C：继续批次日期顺延
+   理由：12-11 已实际出错；同日多轮必须有后缀且工具支持。
+
+D4 同日多轮工具兼容
+├─ 选项 A：check_roles 接受带后缀 pause/start，或 --reviews 子目录  ← 推荐
+├─ 选项 B：覆盖旧文件
+└─ 选项 C：不改工具
+   理由：pause 闸门已实测读不到 2026-12-10-pause-v620.md。
+</div>
+
+<h2>三、推荐方案</h2>
+<div class="card">
+<p>SKILL 增加「主脑职责边界」与「日期口径」硬规则；新增 <code>check_team_writes.py</code>（团队模式实现变更必须有 dev 派发记录）；<code>check_docs</code>/<code>check_spec</code> 校验新 spec 日期 = 北京时间今天；<code>check_roles</code> 接受带后缀的 pause/start；本轮用 <code>docs/reviews/r2/</code> 子目录避免同日冲突。版本 6.2.1。</p>
+</div>
+
+<h2>四、危险假设</h2>
+<div class="card">
+<p>H1：dev 子代理可稳定派发（失败按失败分类换新）。</p>
+<p>H2：ledger 能记录 dev 派发（新增 role_dispatch 事件）。</p>
+<p>H3：同日多轮后缀不会破坏历史证据。</p>
+</div>
+</body>
+</html>

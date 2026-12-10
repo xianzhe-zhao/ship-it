@@ -1,0 +1,11 @@
+spec   : D:\project\ship-it\docs\specs\2026-12-10-v6.2.1-process-guardrails.md
+stage  : accept
+mode   : new
+条款   : C1, C2, C3, C4, C5, C6
+验收   : A1, A2, A3, A4, A5, A6
+sign   : 8a89cda49ab68bff22b4d55303e506c6bf5dc74c3d34a343fdbf501ac1d8d48b
+scope  : sections_1_8_a_normalized
+WARN   : C16：未提供 --base，无法校验文件边界（需 --git-check --base <ref>）
+结果   : PASS（0 错误 / 1 警告）
+提示   : PR 前先同步看板：python ship-it/board/ledger.py derive && node ship-it/board/gen-board.mjs && python ship-it/board/check_board.py --root .
+EXIT=0

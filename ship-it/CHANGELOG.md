@@ -1,5 +1,13 @@
 # Changelog — ship-it
 
+## 6.2.1（2026-12-10）
+
+**流程护栏（#75 / #76）**：
+
+- #75 主脑职责边界：SKILL 硬规则 + 实现文件禁用清单；团队模式实现由前端开发 / 后端开发写；新增 `check_team_writes.py`（pre-commit 与 verify 调用）；ledger 新增 `role_dispatch` 事件。
+- #76 日期口径：新 spec 文件名日期 = Asia/Shanghai 当天（允许 `-r2` 后缀），`check_docs` / `check_spec` 校验；CI 固定 `TZ: Asia/Shanghai`；`check_roles` 兼容带后缀 pause 与 `--reviews-dir` 子目录。
+- 整改：v6.2.0 主脑实现作废入 patch 并回滚，failure-log 记录违规；新增 C1–C6 / A1–A6 用例。
+
 ## 6.1.0（2026-12-10）
 
 **门禁统一 + 看板融合**：

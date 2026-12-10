@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v6.2.0 看板可读性 · 静态演示</title>
+<style>
+  :root{--color-primary:#1677ff;--color-success:#52c41a;--color-error:#ff4d4f;--bg-layout:#f5f5f5;--bg-container:#fff;--text:#1f1f1f;--text-2:#595959;--text-3:#8c8c8c;--border:#d9d9d9;--border-2:#f0f0f0;--radius:6px;--radius-lg:8px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px}
+  *{box-sizing:border-box}
+  body{margin:0;padding:var(--sp-5);background:var(--bg-layout);color:var(--text);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1000px;margin:0 auto}
+  .card{background:var(--bg-container);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:var(--sp-4);margin-bottom:var(--sp-4)}
+  h1{font-size:24px;font-weight:600;margin:0 0 var(--sp-2)}
+  .meta{display:flex;flex-wrap:wrap;gap:var(--sp-3);font-size:13px;color:var(--text-2)}
+  .meta b{color:var(--text)}
+  .segbar{display:flex;height:12px;border-radius:9999px;overflow:hidden;background:var(--border-2)}
+  .seg{display:block;height:100%}
+  .seg-done{background:var(--color-success)} .seg-active{background:var(--color-primary)} .seg-pending{background:var(--border)} .seg-blocked{background:var(--color-error)}
+  .seglegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:var(--sp-2);font-size:12px;color:var(--text-3)}
+  .seglegend span{white-space:nowrap}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:9999px;margin-right:4px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border-2)}
+  th{color:var(--text-2);font-weight:600}
+  a{color:var(--color-primary);text-decoration:none}
+  .tag{display:inline-block;padding:0 8px;border-radius:4px;font-size:12px;line-height:20px;background:#f6ffed;color:#389e0d}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>ship-it 看板 · ship-it</h1>
+    <div class="meta">
+      <span>spec <b>docs/specs/2026-12-11-v6.2.0-board-readability.md</b></span>
+      <span>状态 <b>accepted</b></span>
+      <span>版本 <b>6.1.0 → 6.2.0</b></span>
+      <span>摘要 <b>看板可读性修复（#72）</b></span>
+      <span>issue <b>#72</b></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-3)">现在在哪</div>
+    <div style="font-size:24px;font-weight:600;margin:4px 0">交付完成</div>
+    <div style="font-size:13px;color:var(--text-2)">9 / 9 步 · 100% · 门禁 cleanup PASS</div>
+    <div style="margin-top:12px">
+      <div class="segbar" aria-label="分段进度">
+        <i class="seg seg-done" style="width:100%"></i>
+        <i class="seg seg-active" style="width:0%"></i>
+        <i class="seg seg-pending" style="width:0%"></i>
+        <i class="seg seg-blocked" style="width:0%"></i>
+      </div>
+      <div class="seglegend">
+        <span><i class="dot seg-done"></i>完成 9</span>
+        <span><i class="dot seg-active"></i>进行 0</span>
+        <span><i class="dot seg-pending"></i>待开始 0</span>
+        <span><i class="dot seg-blocked"></i>阻塞 0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:17px;font-weight:600;margin:0 0 var(--sp-3)">交付物 / 快速链接</h2>
+    <table>
+      <tr><th>产物</th><th>路径</th><th>状态</th></tr>
+      <tr><td>契约 spec</td><td><a href="2026-12-11-v6.2.0-board-readability.md">docs/specs/2026-12-11-v6.2.0-board-readability.md</a></td><td><span class="tag">存在</span></td></tr>
+      <tr><td>方案分析</td><td><a href="../reviews/2026-12-11-v620-analysis.html">docs/reviews/2026-12-11-v620-analysis.html</a></td><td><span class="tag">存在</span></td></tr>
+      <tr><td>前端演示</td><td><a href="2026-12-11-v6.2.0-preview.html">docs/specs/2026-12-11-v6.2.0-preview.html</a></td><td><span class="tag">存在</span></td></tr>
+      <tr><td>测试报告</td><td><a href="../reviews/2026-12-11-v6.2.0-test-report.md">docs/reviews/2026-12-11-v6.2.0-test-report.md</a></td><td><span class="tag">存在</span></td></tr>
+      <tr><td>门禁日志</td><td><a href="../reviews/2026-12-11-gate-step5-board.log">docs/reviews/2026-12-11-gate-step5-board.log</a></td><td><span class="tag">存在</span></td></tr>
+    </table>
+    <div style="font-size:12px;color:var(--text-3);margin-top:8px">缺失目标显示「缺失」且不生成链接。</div>
+  </div>
+</div>
+</body>
+</html>

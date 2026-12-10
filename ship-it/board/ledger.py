@@ -33,8 +33,8 @@
     # 一行自检
     python ship-it/board/ledger.py status
 
-事件类型（10 类 = 8 核心 + 2 辅助）:
-    ring / gate / decision / patrol / pause / review / test / block / backlog / round
+事件类型（11 类 = 9 核心 + 2 辅助）:
+    ring / gate / decision / patrol / pause / review / test / block / backlog / round / role_dispatch
 
 写入权限（由 check_board 校验）:
     gate      → 只允许 by=gate（闸门脚本），agent 不得伪造
@@ -45,6 +45,7 @@
     decision  → 用户（chosen）或主脑（agent 自主）
     block/backlog → 主脑
     round     → 主脑（new-round 命令）或用户
+    role_dispatch → 主脑（团队模式派发前端开发/后端开发；v6.2.1 C3）
 """
 
 from __future__ import annotations
@@ -91,6 +92,9 @@ GATE_BY = ("gate",)
 PATROL_BY = ("auditor",)
 REVIEW_BY = ("referee", "security")
 TEST_BY = ("tester",)
+# v6.2.1 C3：复用现有开发角色（不新增角色卡）；派发来源与 check_roles 的 DISPATCH_SOURCES 同口径
+DEV_ROLES = ("前端开发", "后端开发")
+DISPATCH_SOURCES = ("reuse", "new_missing", "new_overflow", "new_independent", "new_replace")
 EVIDENCE_PREFIX = ("docs/specs/", "docs/reviews/")
 
 
@@ -555,7 +559,8 @@ def validate_event(ev: dict) -> list[str]:
     errs: list[str] = []
     t = ev.get("type")
     by = ev.get("by")
-    if t not in ("ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog", "round"):
+    if t not in ("ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog",
+                 "round", "role_dispatch"):
         return [f"未知事件类型：{t!r}"]
     if t == "gate" and by != "gate":
         errs.append("gate 事件只允许 by=gate（闸门脚本），agent 不得伪造")
@@ -602,6 +607,19 @@ def validate_event(ev: dict) -> list[str]:
             errs.append("round 只允许 by ∈ (lead, user)")
         if not str(ev.get("spec") or "").strip():
             errs.append("round 事件必须带 spec（新轮锁定的契约路径）")
+    if t == "role_dispatch":
+        # v6.2.1 C3：开发角色派发留痕（角色名 + 时间 + 范围 + 来源 + 理由），check_team_writes 据此判时序
+        if by not in ("lead", "user"):
+            errs.append("role_dispatch 只允许 by ∈ (lead, user)")
+        if ev.get("role") not in DEV_ROLES:
+            errs.append(f"role_dispatch 的 role 必须是 {DEV_ROLES}，收到：{ev.get('role')!r}")
+        if not str(ev.get("scope") or "").strip():
+            errs.append("role_dispatch 必须带 scope（派发范围：改哪些条款/文件）")
+        source = str(ev.get("source") or "").strip()
+        if source not in DISPATCH_SOURCES:
+            errs.append(f"role_dispatch 的 source 必须是 {DISPATCH_SOURCES}，收到：{source!r}")
+        if not str(ev.get("reason") or "").strip():
+            errs.append("role_dispatch 必须带 reason（为什么派这个开发角色）")
     return errs
 
 
@@ -742,6 +760,9 @@ def cmd_emit(args) -> int:
             print("emit 被拒绝：round 事件的 spec 不存在：%r" % (args.spec,))
             return 1
         ev.update(spec=_rel(sp, root), note=args.note or "")
+    elif args.type == "role_dispatch":
+        ev.update(role=args.role or "", scope=args.scope or "", source=args.source or "",
+                  reason=args.reason or "")
 
     errs = validate_event(ev)
     if errs:
@@ -902,7 +923,8 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--project", default=None)
     e.add_argument("--spec", default=None)
     e.add_argument("type", nargs="?", default=None,
-                   choices=["ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog", "round"])
+                   choices=["ring", "gate", "decision", "patrol", "pause", "review", "test", "block", "backlog",
+                            "round", "role_dispatch"])
     e.add_argument("--args-file", default=None,
                    help="C8（v5.5.0）：JSON 单对象文件路径，承载全部事件字段；彻底绕开 shell 引号，冲突时以文件为准")
     e.add_argument("--by", default="lead", help="写入者：gate/lead/user/auditor/referee/security/tester")
@@ -941,6 +963,8 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--severity", default=None)
     e.add_argument("--source", default=None)
     e.add_argument("--rounds", type=int, default=None)
+    e.add_argument("--scope", default=None, help="role_dispatch 派发范围（v6.2.1 C3）")
+    e.add_argument("--reason", default=None, help="role_dispatch 派发理由（v6.2.1 C3）")
 
     d = sub.add_parser("derive", help="从 ledger + spec 派生 board.json")
     add_common(d)

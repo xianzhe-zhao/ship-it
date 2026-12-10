@@ -27,8 +27,17 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+try:  # C4（v6.2.1）：日期口径唯一时区 = 北京时间
+    from zoneinfo import ZoneInfo
+
+    BEIJING_TZ = ZoneInfo("Asia/Shanghai")
+except Exception:  # pragma: no cover - 无 tzdata 的极端环境兜底为固定 +08:00
+    BEIJING_TZ = timezone(timedelta(hours=8))
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -54,6 +63,7 @@ SCAN_FILES = [
 DEFAULT_SPEC = "<SPEC>"  # 占位符；resolve_spec 动态选取文件名版本号最高者
 CHANGELOG_FILES = ("ship-it/CHANGELOG.md", "CHANGELOG.md")
 EXPECTED_VERSION = None  # C4（v5.5.0）：哨兵值，不得再赋版本字面量。版本单一事实源 = ship-it/SKILL.md frontmatter，main() 启动时动态赋值；SKILL.md 缺失或格式非法即 fail closed，哨兵不会被消费。
+SPEC_TARGET_VERSION = ""  # v6.2.1：当前 spec 文件名里的目标版本；CHANGELOG 只校验与它一致的版本块
 EXPECTED_STEPS = 9
 DEFAULT_MAX_LINE = 500
 SPEC_MAX_LINE = 800  # C11：每条条款 ≤800 字符；已签约 spec 不再改行
@@ -63,6 +73,8 @@ CORE_PAIR_FILES = ("ship-it/SKILL.md", "ship-it/references/team-mode.md", "ship-
 CHANGELOG_47_LIMIT = 300
 CHANGELOG_MAJOR_LIMIT = 600  # major 版本（主版本号变更，如 5.0.0）变更多，放宽到 600
 CANONICAL_MARKER = "刚才的说明可能造成误解"
+# C4（v6.2.1，issue #76）：从这一天起的新 spec 文件名日期必须 = 北京时间当天
+NEW_SPEC_DATE_FROM = date(2026, 12, 10)
 
 HEADING_RE = re.compile(r"^(#{1,6})\s")
 FENCE_RE = re.compile(r"^\s*(`{3}|~~~)")
@@ -293,6 +305,58 @@ def resolve_spec(root, spec_arg, errors, warnings):
     return rel_posix(real, root)
 
 
+def beijing_today():
+    """C4（v6.2.1）：文件名/记录日期口径 = Asia/Shanghai 当天。"""
+    return datetime.now(BEIJING_TZ).date()
+
+
+def git_tracked(root, rel):
+    """rel 是否已被 git 跟踪：True/False；git 不可用或不在仓库返回 None。"""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "--error-unmatch", "--", rel],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            encoding="utf-8", errors="replace",
+        )
+    except OSError:
+        return None
+    if proc.returncode == 0:
+        return True
+    if proc.returncode == 1:
+        return False
+    return None
+
+
+def check_spec_date(root, spec_rel, errors, warnings):
+    """C4（v6.2.1，issue #76）：新 spec 文件名日期必须 = 北京时间今天。
+
+    「新 spec」= 文件名日期 >= 2026-12-10 且尚未被 git 跟踪（本轮新建、还没入库）；
+    已入库 spec 属历史文件，不改判（不变式：历史文件不改）。同日多轮用 -r2 等后缀。
+    """
+    if not spec_rel:
+        return
+    match = re.search(r"(\d{4})-(\d{2})-(\d{2})", Path(spec_rel).name)
+    if not match:
+        return
+    try:
+        spec_date = date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    except ValueError:
+        return
+    if spec_date < NEW_SPEC_DATE_FROM:
+        return
+    tracked = git_tracked(root, spec_rel)
+    if tracked is None:
+        warnings.append("C4 日期口径：git 不可用，跳过新 spec 日期校验（%s）" % spec_rel)
+        return
+    if tracked:
+        return
+    today = beijing_today()
+    if spec_date != today:
+        errors.append(
+            "C4 新 spec 文件名日期必须 = 北京时间今天 %s（Asia/Shanghai），实际 %s（%s）；"
+            "同日多轮用 -r2 等后缀，不得提前/顺延" % (today.isoformat(), spec_date.isoformat(), spec_rel))
+
+
 def load_documents(root, spec_rel, errors, warnings, allowlist):
     documents = []
     scan_list = []
@@ -387,10 +451,33 @@ def detect_script(line, start, end):
     return None
 
 
+def changelog_historical_lines(doc, current_version):
+    """v6.2.1（回滚后门禁配套）：CHANGELOG 里非当前版本块属历史记录，不参与 C/A 过期计数。
+
+    历史版本块写的是当时的条款数（如 v6.1.0 的 C1–C9），当前 spec 条款数变少时
+    不得把历史记录判成「过期计数」；否则每轮都会因 CHANGELOG 历史块误红。
+    """
+    if not doc["rel"].upper().endswith("CHANGELOG.MD"):
+        return set()
+    target = SPEC_TARGET_VERSION or current_version
+    if not target:
+        return set()
+    skip = set()
+    current = None
+    for index, line in enumerate(doc["lines"], start=1):
+        match = re.match(r"^##\s+v?(\d+\.\d+\.\d+)", line)
+        if match:
+            current = match.group(1)
+        if current and current != target:
+            skip.add(index)
+    return skip
+
+
 def scan_document(doc, clause_count, acceptance_count, max_line, stale, long_items, contradictions):
     rel = doc["rel"]
     lines = doc["lines"]
     regions = doc["regions"]
+    skip_ca = changelog_historical_lines(doc, EXPECTED_VERSION)
     policy = {
         "self_do_pos": False,
         "self_do_neg": False,
@@ -430,8 +517,8 @@ def scan_document(doc, clause_count, acceptance_count, max_line, stale, long_ite
                     "text": line.strip()[:160],
                 })
 
-        # 2) 过期 C-A 全量计数
-        if clause_count:
+        # 2) 过期 C-A 全量计数（历史 CHANGELOG 版本块豁免：历史记录不改写）
+        if clause_count and index not in skip_ca:
             for match in CLAUSE_RANGE_RE.finditer(line):
                 if int(match.group(1)) != clause_count:
                     stale.append({
@@ -440,7 +527,7 @@ def scan_document(doc, clause_count, acceptance_count, max_line, stale, long_ite
                         "pattern": "过期 C 计数 %s（当前 C1–C%d）" % (match.group(0), clause_count),
                         "text": line.strip()[:160],
                     })
-        if acceptance_count:
+        if acceptance_count and index not in skip_ca:
             for match in ACCEPT_RANGE_RE.finditer(line):
                 if int(match.group(1)) != acceptance_count:
                     stale.append({
@@ -1228,6 +1315,11 @@ def main(argv=None):
 
     spec_rel = resolve_spec(root, args.spec, errors, warnings)
     result["spec"] = spec_rel or ""
+    global SPEC_TARGET_VERSION
+    match = re.search(r"v(\d+\.\d+\.\d+)", Path(spec_rel).name) if spec_rel else None
+    SPEC_TARGET_VERSION = match.group(1) if match else ""
+    # C4（v6.2.1）：新 spec 文件名日期必须 = 北京时间今天（已入库历史 spec 不改判）
+    check_spec_date(root, spec_rel, errors, warnings)
     documents = load_documents(root, spec_rel, errors, warnings, allowlist)
     result["files"] = [doc["rel"] for doc in documents]
 
