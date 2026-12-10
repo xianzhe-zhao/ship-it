@@ -1,0 +1,9 @@
+spec   : D:\project\ship-it\docs\specs\2026-12-10-v6.2.1-process-guardrails.md
+stage  : verify
+mode   : new
+条款   : C1, C2, C3, C4, C5, C6
+验收   : A1, A2, A3, A4, A5, A6
+sign   : 8a89cda49ab68bff22b4d55303e506c6bf5dc74c3d34a343fdbf501ac1d8d48b
+scope  : sections_1_8_a_normalized
+结果   : PASS（0 错误 / 0 警告）
+EXIT=0
