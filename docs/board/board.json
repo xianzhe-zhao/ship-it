@@ -9,16 +9,16 @@
     "track": "bug",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进（#75/#76）",
-    "updated": "2026-12-10T13:26:46+08:00",
+    "updated": "2026-12-10T13:38:33+08:00",
     "rounds": 6
   },
   "current": {
-    "step": 7,
-    "name": "版本 + PR",
-    "gate": "check_roles accept",
+    "step": 9,
+    "name": "清理 + 记录",
+    "gate": "cleanup",
     "gate_state": "PENDING",
     "elapsed": "",
-    "next": "发布正式系统"
+    "next": "交付完成"
   },
   "conflicts": [],
   "rings": [
@@ -73,26 +73,26 @@
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "active",
+      "state": "done",
       "gate": "check_roles accept",
       "elapsed": "",
-      "note": "版本 6.2.1 + PR 准备"
+      "note": "PR #77 已创建并由用户合并（merge 14dc426）"
     },
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "main-ci",
       "elapsed": "",
-      "note": ""
+      "note": "main CI success；无生产部署"
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "cleanup",
       "elapsed": "",
-      "note": ""
+      "note": "清理完成：tmp 53→0、分支删除、#75/#76 关闭"
     }
   ],
   "gates": [
@@ -1237,6 +1237,33 @@
       "exit": 0,
       "at": "2026-12-10T13:26:44+08:00",
       "log": "docs/reviews/r2/2026-12-10-gate-step6-accept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "at": "2026-12-10T13:38:01+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step8-main-ci.log",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-10T13:38:04+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step9-cleanup.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "step7-accept",
+      "step": 7,
+      "exit": 0,
+      "at": "2026-12-10T13:38:31+08:00",
+      "log": "docs/reviews/r2/2026-12-10-gate-step7-roles-accept.log",
       "result": "PASS"
     }
   ],
@@ -2687,10 +2714,10 @@
     }
   ],
   "stats": {
-    "events": 371,
-    "done": 6,
+    "events": 377,
+    "done": 9,
     "total": 9,
-    "gates": 127,
+    "gates": 130,
     "decisions": 54
   },
   "recent": [
@@ -6895,6 +6922,66 @@
       "gate": "check_roles accept",
       "elapsed": "",
       "note": "版本 6.2.1 + PR 准备"
+    },
+    {
+      "at": "2026-12-10T13:38:01+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step8-main-ci.log"
+    },
+    {
+      "at": "2026-12-10T13:38:03+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 8,
+      "state": "done",
+      "gate": "main-ci",
+      "elapsed": "",
+      "note": "main CI success；无生产部署"
+    },
+    {
+      "at": "2026-12-10T13:38:04+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step9-cleanup.log"
+    },
+    {
+      "at": "2026-12-10T13:38:06+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 9,
+      "state": "done",
+      "gate": "cleanup",
+      "elapsed": "",
+      "note": "清理完成：tmp 53→0、分支删除、#75/#76 关闭"
+    },
+    {
+      "at": "2026-12-10T13:38:31+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "step7-accept",
+      "step": 7,
+      "exit": 0,
+      "log": "docs/reviews/r2/2026-12-10-gate-step7-roles-accept.log"
+    },
+    {
+      "at": "2026-12-10T13:38:33+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "done",
+      "gate": "check_roles accept",
+      "elapsed": "",
+      "note": "PR #77 已创建并由用户合并（merge 14dc426）"
     }
   ]
 }
