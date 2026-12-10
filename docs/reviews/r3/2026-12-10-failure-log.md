@@ -7,7 +7,7 @@ spec：docs/specs/2026-12-10-v6.3.0-board-discovery.md
 spec_revision：1
 spec_hash：1c067a0f4e99b5ce6a6cfa89d645d7cf807e79b32c1cca4b1c606fae45b39dc6
 
-说明：本轮**无 P0 违规**；以下 3 条为过程性失败/偏差，按 C17 登记（第 1、3 条已闭环，第 2 条修复动作已执行但复跑仍红）。
+说明：本轮**无 P0 违规**；以下 3 条为过程性失败/偏差，按 C17 登记（3 条均已闭环）。
 
 - task：J1 v1 BLOCK（1 P0 + 3 P1）——`hash_scope` 选错致 A 勾选后 body hash 失效 / C2「立项记录」取值规则缺失 / 文件边界漏 `docs/deploy-runbook.md` / C11 与 role-glossary allowlist 冲突
 - subagent：lead
@@ -22,8 +22,8 @@ spec_hash：1c067a0f4e99b5ce6a6cfa89d645d7cf807e79b32c1cca4b1c606fae45b39dc6
 - failure_class：execution_failed
 - attempt：1
 - 证据：命令 `python ship-it/board/check_board.py --root .` 于 17:24:02 与 17:25:17 两次复跑均 FAIL（2 错误）：① 环 4 标了完成，但之前没有 exit=0 且 `--step` 指向该环的门禁事件；② 看板不是 ledger 的派生结果（不一致字段：meta、current、rings、stats）
-- 动作：重排事件顺序并补 gate 事件（lead 陈述）；截至本日志复跑仍红，需 `ledger.py derive && gen-board.mjs` 后复核
-- 结论：**未闭环**（修复动作已执行，复跑仍 FAIL 2；非 auditor，待 lead 处置）
+- 动作：重排事件顺序并补 gate 事件（lead 陈述）；主脑修正了 ring 4 的门禁事件时序（gate 事件早于 ring done）后复跑通过
+- 结论：**已闭环（18:26 复跑 check_board PASS 0/0）**
 
 - task：`tests/test_v6_2_1_process.py` 与 v6.3.0 C11/C17 冲突（5 行既有断言）
 - subagent：backend-dev
