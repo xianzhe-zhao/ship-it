@@ -395,3 +395,4 @@
 {"at": "2026-12-10T17:21:00+08:00", "type": "gate", "by": "gate", "name": "check_spec", "stage": "step5-verify", "step": 5, "exit": 0, "log": "docs/reviews/r3/2026-12-10-gate-step5-spec-verify.log"}
 {"at": "2026-12-10T17:22:00+08:00", "type": "ring", "by": "lead", "id": 5, "state": "done", "gate": "check_spec verify", "elapsed": "", "note": "核销 17/17；J3/安全/监察全 PASS"}
 {"at": "2026-12-10T17:23:00+08:00", "type": "ring", "by": "lead", "id": 6, "state": "active", "gate": "check_spec accept", "elapsed": "", "note": "等待用户严格「验收」"}
+{"at": "2026-12-10T17:55:00+08:00", "type": "decision", "by": "user", "id": "D-056", "step": 6, "question": "v6.3.0 是否验收", "options": ["验收", "打回"], "chosen": "待用户确认（等严格「验收」）", "rationale": "17/17 核销 + J3/安全/监察 PASS + 全量 287/0/0/1", "evidence": ["docs/reviews/r3/2026-12-10-v6.3.0-test-report.md"], "reversible": true}

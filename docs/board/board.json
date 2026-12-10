@@ -9,7 +9,7 @@
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进（#72/#73/#74/#78）",
-    "updated": "2026-12-10T17:23:00+08:00",
+    "updated": "2026-12-10T17:55:00+08:00",
     "rounds": 7
   },
   "current": {
@@ -2197,6 +2197,23 @@
         "docs/specs/2026-12-10-v6.3.0-board-discovery.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-056",
+      "at": "2026-12-10T17:55:00+08:00",
+      "step": 6,
+      "question": "v6.3.0 是否验收",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "待用户确认（等严格「验收」）",
+      "decided_by": "user",
+      "rationale": "17/17 核销 + J3/安全/监察 PASS + 全量 287/0/0/1",
+      "evidence": [
+        "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -2786,11 +2803,11 @@
     }
   ],
   "stats": {
-    "events": 397,
+    "events": 398,
     "done": 5,
     "total": 9,
     "gates": 135,
-    "decisions": 55
+    "decisions": 56
   },
   "recent": [
     {
@@ -7264,6 +7281,24 @@
       "gate": "check_spec accept",
       "elapsed": "",
       "note": "等待用户严格「验收」"
+    },
+    {
+      "at": "2026-12-10T17:55:00+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-056",
+      "step": 6,
+      "question": "v6.3.0 是否验收",
+      "options": [
+        "验收",
+        "打回"
+      ],
+      "chosen": "待用户确认（等严格「验收」）",
+      "rationale": "17/17 核销 + J3/安全/监察 PASS + 全量 287/0/0/1",
+      "evidence": [
+        "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md"
+      ],
+      "reversible": true
     }
   ]
 }
