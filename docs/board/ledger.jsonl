@@ -365,3 +365,7 @@
 {"at": "2026-12-10T13:19:15+08:00", "type": "gate", "by": "gate", "name": "test-report", "stage": "step4", "step": 4, "exit": 0, "log": "docs/reviews/r2/2026-12-10-gate-step4-suite.log"}
 {"at": "2026-12-10T13:19:16+08:00", "type": "ring", "by": "lead", "id": 4, "state": "done", "gate": "test-report", "elapsed": "", "note": "测试：新增 6/6，全量 269/0/0/1"}
 {"at": "2026-12-10T13:19:44+08:00", "type": "ring", "by": "lead", "id": 3, "state": "done", "gate": "check_roles start", "elapsed": "", "note": "编码完成：后端开发实现 C1–C6，主脑未写实现"}
+{"at": "2026-12-10T13:26:44+08:00", "type": "gate", "by": "gate", "name": "check_spec", "stage": "step6-accept", "step": 6, "exit": 0, "log": "docs/reviews/r2/2026-12-10-gate-step6-accept.log"}
+{"at": "2026-12-10T13:26:44+08:00", "type": "decision", "by": "user", "id": "D-054", "step": 6, "question": "v6.2.1 是否验收", "options": ["验收", "打回"], "chosen": "验收（2026-12-10T13:2x，strip 后严格等于「验收」）", "rationale": "A1–A6 全勾；J1/J2/J3/安全/监察 PASS", "evidence": ["docs/reviews/r2/2026-12-10-v6.2.1-test-report.md"], "reversible": true}
+{"at": "2026-12-10T13:26:45+08:00", "type": "ring", "by": "lead", "id": 6, "state": "done", "gate": "check_spec accept", "elapsed": "", "note": "用户严格「验收」"}
+{"at": "2026-12-10T13:26:46+08:00", "type": "ring", "by": "lead", "id": 7, "state": "active", "gate": "check_roles accept", "elapsed": "", "note": "版本 6.2.1 + PR 准备"}

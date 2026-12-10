@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-10T13:18:50+08:00",
+  "generated_at": "2026-12-10T13:28:52+08:00",
   "docs": [
     {
       "id": "docs-archive",
@@ -4380,6 +4380,26 @@
       "mtime": "2026-12-10T05:17:06+00:00"
     },
     {
+      "id": "docs-reviews-r2-2026-12-10-cleanup-plan",
+      "path": "docs/reviews/r2/2026-12-10-cleanup-plan.md",
+      "bytes": 2131,
+      "lines": 41,
+      "headings": [
+        "2026-12-10 v6.2.1 清理计划（Step 9）",
+        "一、tmp/ 清理（Step 9 删除）",
+        "二、分支",
+        "三、issue",
+        "四、证据保护（不删）",
+        "五、Step 9 收尾校验"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "8606039cca94bf2a9c3420e5ffa61a856ff5f1f57c65b44bdb31eb7510c654b8",
+      "mtime": "2026-12-10T05:27:04+00:00"
+    },
+    {
       "id": "docs-reviews-r2-2026-12-10-failure-log",
       "path": "docs/reviews/r2/2026-12-10-failure-log.md",
       "bytes": 3854,
@@ -4394,6 +4414,25 @@
       "orphan": false,
       "sha256": "8531921ad3be9b645d11d8726d91512a444c4f71cdb2f7d17b85f96ccecf2c12",
       "mtime": "2026-12-10T04:51:12+00:00"
+    },
+    {
+      "id": "docs-reviews-r2-2026-12-10-pr-body",
+      "path": "docs/reviews/r2/2026-12-10-pr-body.md",
+      "bytes": 1947,
+      "lines": 29,
+      "headings": [
+        "v6.2.1 流程护栏（#75 / #76）",
+        "一、版本号 + 变更摘要",
+        "二、spec 契约",
+        "三、测试情况",
+        "四、影响范围 / 兼容性 / 回滚"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "4158f406c3f408c24bccfe009529fb6f71a382a5f1d864ed49946803165afa7a",
+      "mtime": "2026-12-10T05:28:51+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-referee-j1",
@@ -4471,6 +4510,32 @@
       "orphan": false,
       "sha256": "823d933e040ad25d0f865161405437d8c97aa83437a6685239a9ee23c07a28ad",
       "mtime": "2026-12-10T05:18:16+00:00"
+    },
+    {
+      "id": "docs-reviews-r2-2026-12-10-referee-j4",
+      "path": "docs/reviews/r2/2026-12-10-referee-J4.md",
+      "bytes": 7180,
+      "lines": 78,
+      "headings": [
+        "2026-12-10 J4 验收后/PR 前交付合规复核报告（r2，v6.2.1，重出 PASS）",
+        "证据",
+        "逐项审查（6 点）",
+        "① 版本三处 + README 两处 — PASS",
+        "② §9 6/6 与测试报告/用例真实 — PASS",
+        "③ PR 四块说明 — PASS",
+        "④ 清理计划 — PASS",
+        "⑤ 未代合并 PR — PASS",
+        "⑥ A1–A6 与 C1–C6 对应 — PASS",
+        "剩余 P3（不阻断 PR）",
+        "放行建议",
+        "非最终裁定声明"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "08d94a16988f97721f1ef454f623ffdfb584c451e8f3d366c9915cbf034cf232",
+      "mtime": "2026-12-10T05:27:58+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-referee-start",
@@ -5840,7 +5905,7 @@
     {
       "id": "docs-specs-2026-12-10-v6-2-1-process-guardrails",
       "path": "docs/specs/2026-12-10-v6.2.1-process-guardrails.md",
-      "bytes": 14000,
+      "bytes": 14484,
       "lines": 193,
       "headings": [
         "2026-12-10 v6.2.1 流程护栏（#75 / #76）— spec 契约",
@@ -5868,7 +5933,7 @@
         "hash_scope": "sections_1_8_a_normalized",
         "spec_revision": "1",
         "revision": "1",
-        "status": "signed",
+        "status": "accepted",
         "sign_prompt": "刚才的说明可能造成误解：是否要签约？如果需要签约，请发送“签约”两个字才可以；不发送“签约”两个字，我不会开始编码。只发送这两个字，不要加标点、引号或其他内容。 spec：\\docs/specs/2026-12-10-v6.2.1-process-guardrails.md\\；请核对条款与决策。继续/同意/可以/确认/通过/按这个做/没问题/OK 均不算签约；“签约，按这个做”也不算。",
         "sign_requested_at": "2026-12-10T12:08:00+08:00",
         "signed_by": "lead",
@@ -5877,19 +5942,19 @@
         "sign_hash": "8a89cda49ab68bff22b4d55303e506c6bf5dc74c3d34a343fdbf501ac1d8d48b",
         "confirmed_clauses": "C1,C2,C3,C4,C5,C6",
         "decisions": "轨道=bug; 形态=团队+前端/后端开发; issue=记录并跟进（#75/#76）; 版本=6.2.1 patch; 分支=fix/v6.2.1-process-guardrails",
-        "accept_prompt": "",
-        "accept_requested_at": "",
-        "accepted_by": "",
-        "accepted_at": "",
-        "accept_quote": "",
-        "accept_commit": "",
-        "accepted_items": ""
+        "accept_prompt": "刚才的说明可能造成误解：是否需要验收？如果需要验收，请发送“验收”两个字才可以；不发送“验收”两个字，我不会进入 PR。只发送这两个字，不要加标点、引号或其他内容。 请按 A1–A6 验收。没问题/测试通过/提交 PR/发吧/可以/同意 均不算验收；“验收，可以发”也不算。",
+        "accept_requested_at": "2026-12-10T13:20:00+08:00",
+        "accepted_by": "lead",
+        "accepted_at": "2026-12-10T13:22:43+08:00",
+        "accept_quote": "验收",
+        "accept_commit": "58d0d21d6d841ff90f54d24b0d51224c1753f759",
+        "accepted_items": "A1,A2,A3,A4,A5,A6"
       },
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "d2fbe2ce4a9d3f377eed5d49f87972dbc063ff09faae856ced652479658490a0",
-      "mtime": "2026-12-10T05:15:23+00:00"
+      "sha256": "7d0db360289597433cf059472f0c673ec41c1e6d5231ec77ac6b11daa9f46a7b",
+      "mtime": "2026-12-10T05:23:21+00:00"
     },
     {
       "id": "docs-specs-2026-12-11-v6-2-0-discovery-and-board",

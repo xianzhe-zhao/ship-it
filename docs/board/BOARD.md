@@ -1,13 +1,13 @@
 # 看板 · ship-it
 
-更新：2026-12-10T13:19:44+08:00 ｜ spec：docs/specs/2026-12-10-v6.2.1-process-guardrails.md ｜ 状态：signed ｜ 修订：1
+更新：2026-12-10T13:26:46+08:00 ｜ spec：docs/specs/2026-12-10-v6.2.1-process-guardrails.md ｜ 状态：accepted ｜ 修订：1
 
 ## 现在在哪
-Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜ 下一步：版本 + PR
+Step 7 版本 + PR ｜ 门禁：check_roles accept（PENDING）｜ 已用： ｜ 下一步：发布正式系统
 
-进度：已完成 5/9 步（56%）· 当前第 6 步 用户验收 ｜ 第 6 轮 ｜ 事件 367 条 ｜ 决策 53 条 ｜ 门禁 126 次
+进度：已完成 6/9 步（67%）· 当前第 7 步 版本 + PR ｜ 第 6 轮 ｜ 事件 371 条 ｜ 决策 54 条 ｜ 门禁 127 次
 
-> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 167 条未嵌入；全量见 docs/board/board.json。
+> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 171 条未嵌入；全量见 docs/board/board.json。
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -17,8 +17,8 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | 3 | 编码 + 自检 | 完成 | check_roles start |  | 编码完成：后端开发实现 C1–C6，主脑未写实现 |
 | 4 | 测试两支柱 | 完成 | test-report |  | 测试：新增 6/6，全量 269/0/0/1 |
 | 5 | 契约核销 | 完成 | check_spec verify |  | 核销 6/6；J2/J3 PASS；安全 PASS |
-| 6 | 用户验收 | 进行中 | check_spec accept |  | 等待用户验收 |
-| 7 | 版本 + PR | 未开始 |  |  |  |
+| 6 | 用户验收 | 完成 | check_spec accept |  | 用户严格「验收」 |
+| 7 | 版本 + PR | 进行中 | check_roles accept |  | 版本 6.2.1 + PR 准备 |
 | 8 | 发布正式系统 | 未开始 |  |  |  |
 | 9 | 清理 + 记录 | 未开始 |  |  |  |
 
@@ -28,18 +28,18 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 - 编码 + 自检 · 权重 1 · 100% · 完成（二级：check_roles start）
 - 测试两支柱 · 权重 1 · 100% · 完成（二级：test-report）
 - 契约核销 · 权重 1 · 100% · 完成（二级：check_spec verify）
-- 用户验收 · 权重 1 · 40% · 进行中（二级：check_spec accept）
-- 版本 + PR · 权重 1 · 0% · 未开始
+- 用户验收 · 权重 1 · 100% · 完成（二级：check_spec accept）
+- 版本 + PR · 权重 1 · 40% · 进行中（二级：check_roles accept）
 - 发布正式系统 · 权重 1 · 0% · 未开始
 - 清理 + 记录 · 权重 1 · 0% · 未开始
 
 ## 定时摘要
 | 窗口 | 门禁 | 决策 | 最近 3 条 |
 |---|---|---|---|
-| 最近 15m | 3 | 0 | check_spec · check_roles · test-report |
-| 最近 1h | 3 | 0 | check_spec · check_roles · test-report |
+| 最近 15m | 4 | 1 | test-report · check_spec · v6.2.1 是否验收 |
+| 最近 1h | 4 | 1 | test-report · check_spec · v6.2.1 是否验收 |
 
-分段进度：完成 5 / 进行 1 / 待开始 3 / 阻塞 0
+分段进度：完成 6 / 进行 1 / 待开始 2 / 阻塞 0
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 讨论 | 依据 |
@@ -97,6 +97,7 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | D-051 | 2 | 术语统一 #74 是否并入本轮 | 并入本轮（全局统一：看板+SKILL+references+runbook+模板+校验兼容） | 我拍的板 | — | docs/reviews/2026-12-11-v620-analysis.html |
 | D-052 | 1 | 流程修复轮是否立项（#75/#76） | 立项（2026-12-10T11:57，strip 后严格等于「立项」） | 我拍的板 | — | docs/reviews/2026-12-10-r2-discovery.md |
 | D-053 | 2 | v6.2.1 流程护栏是否签约 | 签约（2026-12-10T12:14，strip 后严格等于「签约」） | 我拍的板 | — | docs/specs/2026-12-10-v6.2.1-process-guardrails.md |
+| D-054 | 6 | v6.2.1 是否验收 | 验收（2026-12-10T13:2x，strip 后严格等于「验收」） | 我拍的板 | — | docs/reviews/r2/2026-12-10-v6.2.1-test-report.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -227,6 +228,7 @@ Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜
 | check_spec | step5-verify | 5 | 0 | PASS | 2026-12-10T13:18:57+08:00 | docs/reviews/r2/2026-12-10-gate-step5-spec-verify.log |
 | check_roles | step5-verify | 5 | 0 | PASS | 2026-12-10T13:18:57+08:00 | docs/reviews/r2/2026-12-10-gate-step5-roles-verify.log |
 | test-report | step4 | 4 | 0 | PASS | 2026-12-10T13:19:15+08:00 | docs/reviews/r2/2026-12-10-gate-step4-suite.log |
+| check_spec | step6-accept | 6 | 0 | PASS | 2026-12-10T13:26:44+08:00 | docs/reviews/r2/2026-12-10-gate-step6-accept.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0
