@@ -9,7 +9,7 @@
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进（#72/#73/#74/#78）",
-    "updated": "2026-12-10T17:55:00+08:00",
+    "updated": "2026-12-10T18:28:30+08:00",
     "rounds": 7
   },
   "current": {
@@ -2248,6 +2248,26 @@
       "verdict": "PASS",
       "report": "docs/reviews/r3/2026-12-10-referee-J1.md",
       "_line": 379
+    },
+    {
+      "at": "2026-12-10T18:28:00+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J3",
+      "verdict": "PASS",
+      "report": "docs/reviews/r3/2026-12-10-referee-J3.md",
+      "_line": 400
+    },
+    {
+      "at": "2026-12-10T18:28:30+08:00",
+      "type": "review",
+      "by": "security",
+      "role": "security",
+      "stage": "final",
+      "verdict": "PASS",
+      "report": "docs/reviews/r3/2026-12-10-security.md",
+      "_line": 401
     }
   ],
   "tests": [
@@ -2425,6 +2445,36 @@
       "report": "docs/reviews/r2/2026-12-10-v6.2.1-test-report.md",
       "pass": 6,
       "_line": 360
+    },
+    {
+      "at": "2026-12-10T18:24:00+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ],
+      "cases": 19,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md",
+      "pass": 19,
+      "_line": 399
     }
   ],
   "blocks": [
@@ -2803,7 +2853,7 @@
     }
   ],
   "stats": {
-    "events": 398,
+    "events": 401,
     "done": 5,
     "total": 9,
     "gates": 135,
@@ -7299,6 +7349,53 @@
         "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md"
       ],
       "reversible": true
+    },
+    {
+      "at": "2026-12-10T18:24:00+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ],
+      "cases": 19,
+      "fail": 0,
+      "skip": 0,
+      "report": "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md",
+      "pass": 19
+    },
+    {
+      "at": "2026-12-10T18:28:00+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J3",
+      "verdict": "PASS",
+      "report": "docs/reviews/r3/2026-12-10-referee-J3.md"
+    },
+    {
+      "at": "2026-12-10T18:28:30+08:00",
+      "type": "review",
+      "by": "security",
+      "role": "security",
+      "stage": "final",
+      "verdict": "PASS",
+      "report": "docs/reviews/r3/2026-12-10-security.md"
     }
   ]
 }

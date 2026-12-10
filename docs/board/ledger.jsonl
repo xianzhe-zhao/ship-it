@@ -396,3 +396,6 @@
 {"at": "2026-12-10T17:22:00+08:00", "type": "ring", "by": "lead", "id": 5, "state": "done", "gate": "check_spec verify", "elapsed": "", "note": "核销 17/17；J3/安全/监察全 PASS"}
 {"at": "2026-12-10T17:23:00+08:00", "type": "ring", "by": "lead", "id": 6, "state": "active", "gate": "check_spec accept", "elapsed": "", "note": "等待用户严格「验收」"}
 {"at": "2026-12-10T17:55:00+08:00", "type": "decision", "by": "user", "id": "D-056", "step": 6, "question": "v6.3.0 是否验收", "options": ["验收", "打回"], "chosen": "待用户确认（等严格「验收」）", "rationale": "17/17 核销 + J3/安全/监察 PASS + 全量 287/0/0/1", "evidence": ["docs/reviews/r3/2026-12-10-v6.3.0-test-report.md"], "reversible": true}
+{"at": "2026-12-10T18:24:00+08:00", "type": "test", "by": "tester", "clauses": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17"], "cases": 19, "fail": 0, "skip": 0, "report": "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md", "pass": 19}
+{"at": "2026-12-10T18:28:00+08:00", "type": "review", "by": "referee", "role": "referee", "stage": "J3", "verdict": "PASS", "report": "docs/reviews/r3/2026-12-10-referee-J3.md"}
+{"at": "2026-12-10T18:28:30+08:00", "type": "review", "by": "security", "role": "security", "stage": "final", "verdict": "PASS", "report": "docs/reviews/r3/2026-12-10-security.md"}
