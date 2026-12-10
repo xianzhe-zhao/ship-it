@@ -2,97 +2,97 @@
   "schema": 2,
   "meta": {
     "project": "ship-it",
-    "spec": "docs/specs/2026-12-10-v6.2.1-process-guardrails.md",
+    "spec": "docs/specs/2026-12-10-v6.3.0-board-discovery.md",
     "revision": "1",
-    "sign_hash": "8a89cda49ab68bff22b4d55303e506c6bf5dc74c3d34a343fdbf501ac1d8d48b",
-    "status": "accepted",
-    "track": "bug",
+    "sign_hash": "",
+    "status": "draft",
+    "track": "feature",
     "mode": "3 大改（团队）",
-    "issue": "记录并跟进（#75/#76）",
-    "updated": "2026-12-10T13:38:33+08:00",
-    "rounds": 6
+    "issue": "记录并跟进（#72/#73/#74/#78）",
+    "updated": "2026-12-10T15:59:56+08:00",
+    "rounds": 7
   },
   "current": {
-    "step": 9,
-    "name": "清理 + 记录",
-    "gate": "cleanup",
+    "step": 1,
+    "name": "需求澄清",
+    "gate": "",
     "gate_state": "PENDING",
     "elapsed": "",
-    "next": "交付完成"
+    "next": "spec 契约 + 签约"
   },
   "conflicts": [],
   "rings": [
     {
       "id": 1,
       "name": "需求澄清",
-      "state": "done",
-      "gate": "check_spec draft",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "Discovery R1 + 立项；分析页与契约落盘"
+      "note": ""
     },
     {
       "id": 2,
       "name": "spec 契约 + 签约",
-      "state": "done",
-      "gate": "check_spec spec",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "签约：用户严格「签约」"
+      "note": ""
     },
     {
       "id": 3,
       "name": "编码 + 自检",
-      "state": "done",
-      "gate": "check_roles start",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "编码完成：后端开发实现 C1–C6，主脑未写实现"
+      "note": ""
     },
     {
       "id": 4,
       "name": "测试两支柱",
-      "state": "done",
-      "gate": "test-report",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "测试：新增 6/6，全量 269/0/0/1"
+      "note": ""
     },
     {
       "id": 5,
       "name": "契约核销",
-      "state": "done",
-      "gate": "check_spec verify",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "核销 6/6；J2/J3 PASS；安全 PASS"
+      "note": ""
     },
     {
       "id": 6,
       "name": "用户验收",
-      "state": "done",
-      "gate": "check_spec accept",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "用户严格「验收」"
+      "note": ""
     },
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "done",
-      "gate": "check_roles accept",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "PR #77 已创建并由用户合并（merge 14dc426）"
+      "note": ""
     },
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "done",
-      "gate": "main-ci",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "main CI success；无生产部署"
+      "note": ""
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "done",
-      "gate": "cleanup",
+      "state": "pending",
+      "gate": "",
       "elapsed": "",
-      "note": "清理完成：tmp 53→0、分支删除、#75/#76 关闭"
+      "note": ""
     }
   ],
   "gates": [
@@ -2135,6 +2135,23 @@
         "docs/reviews/r2/2026-12-10-v6.2.1-test-report.md"
       ],
       "reversible": true
+    },
+    {
+      "id": "D-055",
+      "at": "2026-12-10T15:59:56+08:00",
+      "step": 2,
+      "question": "v6.3.0 契约是否定稿（草稿复核）",
+      "options": [
+        "准确，可以签约",
+        "有地方要改"
+      ],
+      "chosen": "准确（2026-12-10T15:59，用户确认「准确」）",
+      "decided_by": "user",
+      "rationale": "17 条 C / 17 条 A，J1 v2 PASS，draft 闸门 0/0",
+      "evidence": [
+        "docs/specs/2026-12-10-v6.3.0-board-discovery.md"
+      ],
+      "reversible": true
     }
   ],
   "patrol": [],
@@ -2159,6 +2176,16 @@
       "verdict": "PASS",
       "report": "docs/reviews/2026-12-08-referee-J4.md",
       "_line": 250
+    },
+    {
+      "at": "2026-12-10T15:10:00+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J1",
+      "verdict": "PASS",
+      "report": "docs/reviews/r3/2026-12-10-referee-J1.md",
+      "_line": 379
     }
   ],
   "tests": [
@@ -2714,11 +2741,11 @@
     }
   ],
   "stats": {
-    "events": 377,
-    "done": 9,
+    "events": 381,
+    "done": 0,
     "total": 9,
     "gates": 130,
-    "decisions": 54
+    "decisions": 55
   },
   "recent": [
     {
@@ -6982,6 +7009,58 @@
       "gate": "check_roles accept",
       "elapsed": "",
       "note": "PR #77 已创建并由用户合并（merge 14dc426）"
+    },
+    {
+      "at": "2026-12-10T14:39:16+08:00",
+      "type": "round",
+      "by": "lead",
+      "spec": "docs/specs/2026-12-10-v6.3.0-board-discovery.md",
+      "note": "v6.3.0 看板恢复 + Discovery 模式 + 术语统一 + 测试真实环境"
+    },
+    {
+      "at": "2026-12-10T15:10:00+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J1",
+      "verdict": "PASS",
+      "report": "docs/reviews/r3/2026-12-10-referee-J1.md"
+    },
+    {
+      "at": "2026-12-10T15:12:00+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-055",
+      "step": 2,
+      "question": "v6.3.0 契约是否定稿（草稿复核）",
+      "options": [
+        "准确，可以签约",
+        "有地方要改"
+      ],
+      "chosen": "待用户确认",
+      "rationale": "17 条 C / 17 条 A，J1 v2 PASS，draft 闸门 0/0",
+      "evidence": [
+        "docs/specs/2026-12-10-v6.3.0-board-discovery.md"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-10T15:59:56+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-055",
+      "step": 2,
+      "question": "v6.3.0 契约是否定稿（草稿复核）",
+      "options": [
+        "准确，可以签约",
+        "有地方要改"
+      ],
+      "chosen": "准确（2026-12-10T15:59，用户确认「准确」）",
+      "rationale": "17 条 C / 17 条 A，J1 v2 PASS，draft 闸门 0/0",
+      "evidence": [
+        "docs/specs/2026-12-10-v6.3.0-board-discovery.md"
+      ],
+      "reversible": true
     }
   ]
 }
