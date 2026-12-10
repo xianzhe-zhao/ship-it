@@ -1,0 +1,10 @@
+spec   : D:\project\ship-it\docs\specs\2026-12-11-v6.2.0-discovery-and-board.md
+stage  : draft
+mode   : new
+条款   : C1, C2, C3, C4, C5, C6, C7, C8, C9
+验收   : A1, A2, A3, A4, A5, A6, A7, A8, A9
+sign   : a405925b220d55092e9059d0b453e2bf8cb52c8f30a9f3d75b5baf81ac600eca
+scope  : sections_1_8_a_normalized
+结果   : PASS（0 错误 / 0 警告）
+
+EXIT=0

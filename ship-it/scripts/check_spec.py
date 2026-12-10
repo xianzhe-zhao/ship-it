@@ -29,8 +29,15 @@ import os
 import re
 import subprocess
 import sys
-from datetime import date as _date, datetime, timezone
+from datetime import date as _date, datetime, timedelta, timezone
 from pathlib import Path
+
+try:  # C4（v6.2.1）：日期口径唯一时区 = 北京时间
+    from zoneinfo import ZoneInfo
+
+    BEIJING_TZ = ZoneInfo("Asia/Shanghai")
+except Exception:  # pragma: no cover - 无 tzdata 的极端环境兜底为固定 +08:00
+    BEIJING_TZ = timezone(timedelta(hours=8))
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from spec_hash import HASH_SCOPES, hash_for_scope, scope_for_text  # noqa: E402
@@ -43,6 +50,8 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 NEW_RULES_FROM = _date(2026, 11, 19)
+# C4（v6.2.1，issue #76）：从这一天起的新 spec 文件名日期必须 = 北京时间当天
+NEW_SPEC_DATE_FROM = _date(2026, 12, 10)
 STATUS_VALUES = ("draft", "signed", "paused", "accepted")
 
 REQUIRED_SECTIONS = {
@@ -217,6 +226,61 @@ def parse_name_date(name):
         return _date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
     except ValueError:
         return None
+
+
+def beijing_today():
+    """C4（v6.2.1）：文件名/记录日期口径 = Asia/Shanghai 当天。"""
+    return datetime.now(BEIJING_TZ).date()
+
+
+def git_tracked(root, rel):
+    """rel 是否已被 git 跟踪：True/False；git 不可用或不在仓库返回 None。"""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "--error-unmatch", "--", rel],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            encoding="utf-8", errors="replace",
+        )
+    except OSError:
+        return None
+    if proc.returncode == 0:
+        return True
+    if proc.returncode == 1:
+        return False
+    return None
+
+
+def check_spec_date(root, spec_real, errors, warnings):
+    """C4（v6.2.1，issue #76）：新 spec 文件名日期必须 = 北京时间今天。
+
+    「新 spec」= 文件名日期 >= 2026-12-10 且尚未被 git 跟踪（即本轮新建、还没入库）；
+    已入库 spec 属历史文件，不改判（不变式：历史文件不改）。同日多轮用 -r2 等后缀，
+    文件名日期部分仍必须是当天。
+    """
+    match = re.search(r"(\d{4})-(\d{2})-(\d{2})", Path(spec_real).name)
+    if not match:
+        return
+    try:
+        spec_date = _date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    except ValueError:
+        return
+    if spec_date < NEW_SPEC_DATE_FROM:
+        return
+    try:
+        rel = Path(os.path.realpath(str(spec_real))).relative_to(Path(os.path.realpath(str(root)))).as_posix()
+    except ValueError:
+        return
+    tracked = git_tracked(root, rel)
+    if tracked is None:
+        warnings.append("C4 日期口径：git 不可用，跳过新 spec 日期校验（%s）" % rel)
+        return
+    if tracked:
+        return
+    today = beijing_today()
+    if spec_date != today:
+        errors.append(
+            "C4 新 spec 文件名日期必须 = 北京时间今天 %s（Asia/Shanghai），实际 %s（%s）；"
+            "同日多轮用 -r2 等后缀，不得提前/顺延" % (today.isoformat(), spec_date.isoformat(), rel))
 
 
 def parse_number_set(value, prefix):
@@ -1787,6 +1851,8 @@ def main(argv=None):
     if spec_real is None:
         return emit(result, args.json)
     result["spec"] = str(spec_real)
+    # C4（v6.2.1）：新 spec 文件名日期必须 = 北京时间今天（已入库历史 spec 不改判）
+    check_spec_date(root, spec_real, errors, warnings)
     text, read_error = read_utf8(spec_real)
     if read_error:
         errors.append("spec 读取失败：%s" % read_error)

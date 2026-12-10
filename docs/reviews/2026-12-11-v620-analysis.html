@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-12-11 v6.2.0 看板可读性修复 · 方案分析</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --text:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#3370ff; --ok:#2ea121; --warn:#de7802; }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 20px 64px;background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  main{max-width:980px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:19px;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;margin-right:6px}
+  .tag.rec{background:#e8f3ff;color:var(--accent)} .tag.risk{background:#fff1e8;color:var(--warn)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#fafbfc;font-weight:600}
+  code{background:#f2f3f5;padding:1px 5px;border-radius:4px;font-size:13px}
+  .tree{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.9;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+  .ok{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>v6.2.0 看板可读性修复 · 方案分析</h1>
+  <p class="sub">批次日期：2026-12-11 ｜ 范围：#72（8 项）+ #73（Discovery 模式 + 前瞻性/可扩展性/性能）+ #74（术语统一） ｜ 轨道：feature（minor 6.2.0） ｜ 形态：团队模式</p>
+
+  <h2>一、需求清单（#72）</h2>
+  <table>
+    <tr><th>#</th><th>问题</th><th>现状证据</th></tr>
+    <tr><td>1</td><td>四段进度图例割裂：窄栏下「待开始」被拆成「待开 / 始」</td><td><code>ship-it/board/gen-board.mjs:501</code>：<code>.seglegend{display:flex;gap:16px}</code> 无 wrap/nowrap</td></tr>
+    <tr><td>2</td><td>概览看不到契约与产出物链接</td><td>交付物表只在「契约」页签（<code>gen-board.mjs:598</code>）；头部 spec 为纯文本（<code>:521</code>）</td></tr>
+    <tr><td>3</td><td>没有版本变更摘要（如 6.1.0 → 6.2.0 与整体变更标题）</td><td>头部无版本字段；<code>meta</code> 只有 spec/status/revision/sign_hash/track/mode/issue/rounds</td></tr>
+    <tr><td>4</td><td>9/9 完成时第 9 步仍显示「当前」徽标，与 100% 矛盾</td><td><code>gen-board.mjs</code> 的 <code>isCur = Number(r.id) === Number(cur.step)</code> 只看步号不看 state</td></tr>
+  </table>
+
+  <h2>二、决策树</h2>
+  <div class="tree">
+D1 四段图例布局
+├─ 选项 A：单行 nowrap + 允许横向滚动  <span class="ok">← 推荐</span>
+├─ 选项 B：两行整齐换行（flex-wrap + nowrap 文本）
+└─ 选项 C：只显示数值不显示标签
+   理由：A 保持单行信息密度；B 在窄栏更稳；C 丢失语义。A/B 可组合（默认 nowrap + wrap 兜底）。
+
+D2 契约与产出物链接位置
+├─ 选项 A：概览新增「交付物 / 快速链接」卡片 + 头部 spec 可点击  <span class="ok">← 推荐</span>
+├─ 选项 B：只把头部 spec 变成链接
+└─ 选项 C：保持只在「契约」页签
+   理由：A 让用户第一屏就能跳转；B 入口太少；C 与反馈不符。
+
+D3 版本与变更摘要数据源
+├─ 选项 A：读 <code>ship-it/SKILL.md</code> frontmatter + <code>ship-it/CHANGELOG.md</code> 当前版本块首行  <span class="ok">← 推荐</span>
+├─ 选项 B：手写进 <code>board.json</code>
+└─ 选项 C：读 spec §1 的「优化后需求」
+   理由：A 单一事实源、无手工同步；B 会漂移；C 只覆盖本轮。
+
+D4 完成态显示
+├─ 选项 A：全部完成时不显示「当前」；概览显示「交付完成」、「当前第」显示「—」  <span class="ok">← 推荐</span>
+├─ 选项 B：保留「当前」但文案改「已完成」
+└─ 选项 C：不改
+   理由：A 与 9/9、100% 一致；B 仍有歧义；C 与反馈不符。
+  </div>
+
+  <h2>三、推荐方案</h2>
+  <div class="card">
+    <p><span class="tag rec">推荐</span>在 <code>gen-board.mjs</code> 内做四处修改：图例单行 + nowrap 兜底；概览新增「交付物 / 快速链接」卡片并把头部 spec 变为链接；头部增加「版本 上一版 → 当前版」与变更摘要；全部完成时去掉「当前」徽标并显示「交付完成」。不改 <code>board.css</code> 与两把锁。</p>
+    <ul>
+      <li><strong>理由一</strong>：改动集中在一个生成器 + 测试，影响面小。</li>
+      <li><strong>理由二</strong>：版本/摘要从 SKILL 与 CHANGELOG 读取，避免手工双写。</li>
+      <li><strong>理由三</strong>：完成态用「全部 ring 都是 done/skip」判定，逻辑与 9/9 同源。</li>
+    </ul>
+  </div>
+
+  <h2>四、危险假设</h2>
+  <div class="card">
+    <p><span class="tag risk">需核验</span><b>H1</b>：<code>SKILL.md</code> 与 <code>CHANGELOG.md</code> 在 CI/其他机器上都存在；缺失时看板必须降级显示「—」，不能抛异常。</p>
+    <p><span class="tag risk">需核验</span><b>H2</b>：概览链接相对 <code>docs/board/</code>，在本地文件与 CI 产物里都成立；缺失目标显示「缺失」。</p>
+    <p><span class="tag risk">需核验</span><b>H3</b>：图例 nowrap 后窄栏可能横向溢出；必须加 <code>flex-wrap:wrap</code> 兜底并实测 4 项不拆词。</p>
+  </div>
+
+  <h2>五、影响面与成本</h2>
+  <table>
+    <tr><th>项</th><th>内容</th></tr>
+    <tr><td>脚本</td><td><code>ship-it/board/gen-board.mjs</code>（唯一实现改动）</td></tr>
+    <tr><td>测试</td><td>新增 <code>tests/test_v6_2_0_board.py</code>；回归 <code>tests/test_board.py</code>、<code>tests/run_suite.py</code></td></tr>
+    <tr><td>文档</td><td><code>ship-it/SKILL.md</code>、<code>ship-it/CHANGELOG.md</code>、<code>CHANGELOG.md</code>、<code>README.md</code>、<code>docs/manifest.yaml</code>、<code>docs/board/*</code></td></tr>
+    <tr><td>依赖</td><td>无新增依赖；无新增网络面</td></tr>
+    <tr><td>成本</td><td>全量套件约 210 秒（预算 360 秒）</td></tr>
+  </table>
+
+  <h2>六、结论</h2>
+  <p>按 D1-A（+B 兜底）/ D2-A / D3-A / D4-A 执行：<strong>一次 PR 修完 #72 的 4 项，版本 6.2.0（minor），团队模式</strong>。</p>
+
+  <h2>七、追加需求：Discovery 模式（#73）</h2>
+  <div class="card">
+    <p><span class="tag rec">已立项</span>用户 2026-12-09 反馈主脑「需求没聊清就立契约」，要求加 Discovery 模式；参考 issue 67 理念，不做 auto skill。11 轮对话定稿为「11 项内容清单 + 按需轮次」。</p>
+  </div>
+  <div class="tree">
+D5 Discovery 的形态
+├─ 选项 A：11 项内容清单 + 主脑按需决定轮次  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：固定 11 轮对话
+└─ 选项 C：不设清单，自由聊
+   理由：固定 11 轮负担过重；清单保证不漏，轮次按需。
+
+D6 立项闸门
+├─ 选项 A：严格「立项」两个字 + §1 记录（原话要点/时间/范围）  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：允许「立项：范围」
+└─ 选项 C：口头确认即可
+   理由：与「签约」「验收」同级，避免模糊授权。
+
+D7 需求分析师
+├─ 选项 A：仅团队模式、主脑判断需要时派；只读，整理需求 + 问题清单  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：所有需求都派
+└─ 选项 C：不派
+   理由：团队模式才有多角色成本；单干由主脑自填 11 项。
+
+D8 机器校验
+├─ 选项 A：`check_spec --stage draft` 只查 §1「立项」关键词  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：查立项行 + R 轮连续性
+└─ 选项 C：不查
+   理由：机器只做最低限度门禁，内容质量由裁判员与用户把关。
+  </div>
+  <div class="card">
+    <ul>
+      <li><strong>范围变化</strong>：本轮 = #72 看板 4 项 + #73 Discovery 模式；版本 6.2.0 minor；团队模式。</li>
+      <li><strong>落点</strong>：`ship-it/SKILL.md` 加 Discovery 节；`references/clarification.md` 写细则；`check_spec.py` draft 阶段查「立项」关键词；`gen-board.mjs` 做 #72 四项。</li>
+      <li><strong>边界</strong>：不做 issue 67 的 auto skill；不改 DSH 时间线插件；不改 board.css。</li>
+    </ul>
+  </div>
+
+  <h2>八、追加需求：术语统一（#74）</h2>
+  <div class="card">
+    <p><span class="tag rec">已并入</span>用户看板截图反馈环 1「需求澄清」应改为「需求分析」，并选择全局统一（看板 + SKILL + references + runbook + 模板 + check_spec 兼容），历史 spec 不改。</p>
+  </div>
+  <div class="tree">
+D9 改名范围
+├─ 选项 A：全局统一（看板 + SKILL + references + runbook + 模板 + 校验兼容）  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：只改看板显示
+└─ 选项 C：只改看板并加 Discovery 后缀
+   理由：只改看板会造成术语不一致；全局改一次性对齐，历史 spec 不动。
+
+D10 方案讨论必须覆盖的三项
+├─ 选项 A：前瞻性 + 可扩展性 + 性能 三项都写进方案自审  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：只写性能
+└─ 选项 C：不强制
+   理由：只看当下会欠技术债；三项写进 spec §2 与模板，后续每轮都查。
+
+D11 列表默认显示
+├─ 选项 A：决策/测试/时间线默认最近 5 条 + 折叠  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：默认 10 条
+└─ 选项 C：全量显示
+   理由：5 条够看当前状态；折叠保留全量，不丢历史。
+
+D12 时间线方向
+├─ 选项 A：最新在上（时间倒序）  <span class="ok">← 推荐（已选）</span>
+└─ 选项 B：保持旧在上
+   理由：先看最近发生了什么。
+
+D13 头部标题
+├─ 选项 A：版本迭代总结（6.1.0 → 6.2.0 · 变更摘要）  <span class="ok">← 推荐（已选）</span>
+└─ 选项 B：保留「ship-it 看板 · ship-it」
+   理由：标题直接告诉读者这版改了什么。
+
+D14 工具栏与产物
+├─ 选项 A：去打印/复制 JSON，加导出 MD + 关键产物入口  <span class="ok">← 推荐（已选）</span>
+├─ 选项 B：只加导出 MD
+└─ 选项 C：不改
+   理由：导出 MD 可离线审阅；产物入口让用户直接验契约/立项/分析。
+  </div>
+</main>
+</body>
+</html>

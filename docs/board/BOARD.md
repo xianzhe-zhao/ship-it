@@ -1,45 +1,45 @@
 # 看板 · ship-it
 
-更新：2026-12-09T16:25:32+08:00 ｜ spec：docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md ｜ 状态：accepted ｜ 修订：2
+更新：2026-12-10T13:19:44+08:00 ｜ spec：docs/specs/2026-12-10-v6.2.1-process-guardrails.md ｜ 状态：signed ｜ 修订：1
 
 ## 现在在哪
-Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步：交付完成
+Step 6 用户验收 ｜ 门禁：check_spec accept（PENDING）｜ 已用： ｜ 下一步：版本 + PR
 
-进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 4 轮 ｜ 事件 344 条 ｜ 决策 49 条 ｜ 门禁 117 次
+进度：已完成 5/9 步（56%）· 当前第 6 步 用户验收 ｜ 第 6 轮 ｜ 事件 367 条 ｜ 决策 53 条 ｜ 门禁 126 次
 
-> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 144 条未嵌入；全量见 docs/board/board.json。
+> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 167 条未嵌入；全量见 docs/board/board.json。
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
 |---|---|---|---|---|---|
-| 1 | 需求澄清 | 完成 | check_spec draft |  | 需求澄清 + 文档审计 + 分析页完成 |
-| 2 | spec 契约 + 签约 | 完成 | check_spec spec + 签约 |  | 用户严格「签约」；J1 PASS |
-| 3 | 编码 + 自检 | 完成 | check_docs + check_text + scan_docs + check_board |  | C1–C9 实现完成；15 条新用例 |
-| 4 | 测试两支柱 | 完成 | test-report |  | 全量 263/0/0/1；15 条新用例 |
-| 5 | 契约核销 | 完成 | check_spec verify + check_roles verify |  | 核销 9/9；审查报告 9 份 PASS |
-| 6 | 用户验收 | 完成 | check_spec accept |  | 用户重新验收通过：A1–A14 全勾 |
-| 7 | 版本 + PR | 完成 | check_roles accept |  | PR #69 已创建并由用户合并（merge 45330fa） |
-| 8 | 发布正式系统 | 完成 | main-ci |  | main CI success；本仓库无生产部署 |
-| 9 | 清理 + 记录 | 完成 | cleanup |  | 清理完成：tmp 27->0、分支删除、issue #59/#60 关闭 |
+| 1 | 需求澄清 | 完成 | check_spec draft |  | Discovery R1 + 立项；分析页与契约落盘 |
+| 2 | spec 契约 + 签约 | 完成 | check_spec spec |  | 签约：用户严格「签约」 |
+| 3 | 编码 + 自检 | 完成 | check_roles start |  | 编码完成：后端开发实现 C1–C6，主脑未写实现 |
+| 4 | 测试两支柱 | 完成 | test-report |  | 测试：新增 6/6，全量 269/0/0/1 |
+| 5 | 契约核销 | 完成 | check_spec verify |  | 核销 6/6；J2/J3 PASS；安全 PASS |
+| 6 | 用户验收 | 进行中 | check_spec accept |  | 等待用户验收 |
+| 7 | 版本 + PR | 未开始 |  |  |  |
+| 8 | 发布正式系统 | 未开始 |  |  |  |
+| 9 | 清理 + 记录 | 未开始 |  |  |  |
 
 ## 任务树（权重 1）
 - 需求澄清 · 权重 1 · 100% · 完成（二级：check_spec draft）
-- spec 契约 + 签约 · 权重 1 · 100% · 完成（二级：check_spec spec + 签约）
-- 编码 + 自检 · 权重 1 · 100% · 完成（二级：check_docs + check_text + scan_docs + check_board）
+- spec 契约 + 签约 · 权重 1 · 100% · 完成（二级：check_spec spec）
+- 编码 + 自检 · 权重 1 · 100% · 完成（二级：check_roles start）
 - 测试两支柱 · 权重 1 · 100% · 完成（二级：test-report）
-- 契约核销 · 权重 1 · 100% · 完成（二级：check_spec verify + check_roles verify）
-- 用户验收 · 权重 1 · 100% · 完成（二级：check_spec accept）
-- 版本 + PR · 权重 1 · 100% · 完成（二级：check_roles accept）
-- 发布正式系统 · 权重 1 · 100% · 完成（二级：main-ci）
-- 清理 + 记录 · 权重 1 · 100% · 完成（二级：cleanup）
+- 契约核销 · 权重 1 · 100% · 完成（二级：check_spec verify）
+- 用户验收 · 权重 1 · 40% · 进行中（二级：check_spec accept）
+- 版本 + PR · 权重 1 · 0% · 未开始
+- 发布正式系统 · 权重 1 · 0% · 未开始
+- 清理 + 记录 · 权重 1 · 0% · 未开始
 
 ## 定时摘要
 | 窗口 | 门禁 | 决策 | 最近 3 条 |
 |---|---|---|---|
-| 最近 15m | 4 | 1 | main-ci · cleanup · v6.1.0 重新验收（A1–A14，CI 修复后） |
-| 最近 1h | 4 | 2 | cleanup · CI 首跑暴露测试用例环境适配问题后是否撤销验收 · v6.1.0 重新验收（A1–A14，CI 修复后） |
+| 最近 15m | 3 | 0 | check_spec · check_roles · test-report |
+| 最近 1h | 3 | 0 | check_spec · check_roles · test-report |
 
-分段进度：完成 9 / 进行 0 / 待开始 0 / 阻塞 0
+分段进度：完成 5 / 进行 1 / 待开始 3 / 阻塞 0
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 讨论 | 依据 |
@@ -93,6 +93,10 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步
 | D-047 | 6 | v6.1.0 验收（A1–A14） | 验收（2026-12-09T15:14:24，strip 后严格等于「验收」） | 我拍的板 | — | docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md |
 | D-048 | 6 | CI 首跑暴露测试用例环境适配问题后是否撤销验收 | 撤销验收并重验：accept_commit 后含 tests/test_v6_0_2_gates.py 变更 | agent 自主 | — | docs/reviews/2026-12-10-v6.1.0-test-report.md |
 | D-049 | 6 | v6.1.0 重新验收（A1–A14，CI 修复后） | 验收（2026-12-09T16:15:15，strip 后严格等于「验收」） | 我拍的板 | — | docs/reviews/2026-12-10-v6.1.0-test-report.md |
+| D-050 | 1 | 是否立项（Discovery 模式 + 看板修复） | 立项（2026-12-10T09:00，strip 后严格等于「立项」） | 我拍的板 | — | docs/reviews/2026-12-11-discovery.md |
+| D-051 | 2 | 术语统一 #74 是否并入本轮 | 并入本轮（全局统一：看板+SKILL+references+runbook+模板+校验兼容） | 我拍的板 | — | docs/reviews/2026-12-11-v620-analysis.html |
+| D-052 | 1 | 流程修复轮是否立项（#75/#76） | 立项（2026-12-10T11:57，strip 后严格等于「立项」） | 我拍的板 | — | docs/reviews/2026-12-10-r2-discovery.md |
+| D-053 | 2 | v6.2.1 流程护栏是否签约 | 签约（2026-12-10T12:14，strip 后严格等于「签约」） | 我拍的板 | — | docs/specs/2026-12-10-v6.2.1-process-guardrails.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -214,6 +218,15 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步
 | check_roles | step7-reaccept | 7 | 0 | PASS | 2026-12-09T16:17:10+08:00 | docs/reviews/2026-12-10-gate-step7-reaccept.log |
 | main-ci | step8 | 8 | 0 | PASS | 2026-12-09T16:25:31+08:00 | docs/reviews/2026-12-10-gate-step8-main-ci.log |
 | cleanup | step9 | 9 | 0 | PASS | 2026-12-09T16:25:32+08:00 | docs/reviews/2026-12-10-gate-step9-cleanup.log |
+| check_spec | step1-draft | 1 | 0 | PASS | 2026-12-10T09:12:41+08:00 | docs/reviews/2026-12-11-gate-step1-draft.log |
+| check_spec | step2-spec | 2 | 0 | PASS | 2026-12-10T10:19:01+08:00 | docs/reviews/2026-12-11-gate-step2-spec.log |
+| check_roles | step3-start | 3 | 0 | PASS | 2026-12-10T10:19:02+08:00 | docs/reviews/2026-12-11-gate-step3-start.log |
+| check_spec | step1-draft | 1 | 0 | PASS | 2026-12-10T12:10:43+08:00 | docs/reviews/r2/2026-12-10-gate-step1-draft.log |
+| check_spec | step2-spec | 2 | 0 | PASS | 2026-12-10T12:13:06+08:00 | docs/reviews/r2/2026-12-10-gate-step2-spec.log |
+| check_roles | step3-start | 3 | 0 | PASS | 2026-12-10T12:13:08+08:00 | docs/reviews/r2/2026-12-10-gate-step3-start.log |
+| check_spec | step5-verify | 5 | 0 | PASS | 2026-12-10T13:18:57+08:00 | docs/reviews/r2/2026-12-10-gate-step5-spec-verify.log |
+| check_roles | step5-verify | 5 | 0 | PASS | 2026-12-10T13:18:57+08:00 | docs/reviews/r2/2026-12-10-gate-step5-roles-verify.log |
+| test-report | step4 | 4 | 0 | PASS | 2026-12-10T13:19:15+08:00 | docs/reviews/r2/2026-12-10-gate-step4-suite.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0
@@ -226,6 +239,7 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步
 - 2026-12-09T09:17:22+08:00 条款 C1-C9：用例 15，通过 15，失败 0，跳过 0
 - 2026-12-09T14:43:36+08:00 条款 C1/C2/C3/C4/C5/C6/C7/C8/C9：用例 15，通过 14，失败 1，跳过 0
 - 2026-12-09T14:49:33+08:00 条款 C1/C2/C3/C4/C5/C6/C7/C8/C9：用例 15，通过 15，失败 0，跳过 0
+- 2026-12-10T13:15:43+08:00 条款 C1/C2/C3/C4/C5/C6：用例 6，通过 6，失败 0，跳过 0
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）

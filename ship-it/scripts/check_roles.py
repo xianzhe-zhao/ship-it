@@ -107,6 +107,8 @@ C11_TOLERANCE = timedelta(minutes=5)
 V472_FROM = date(2026, 11, 21)
 ROLE_DISPATCH_KEYS = ("dev", "tester", "security", "referee", "auditor")
 DISPATCH_SOURCES = ("reuse", "new_missing", "new_overflow", "new_independent", "new_replace")
+# v6.2.1 C3：复用现有开发角色；patrol 的 role_dispatch / 汇总来源允许用角色全名占 dev 槽位
+DEV_ROLE_ALIASES = ("前端开发", "后端开发")
 
 
 def read_first_write_time(marker_raw, root, errors, warnings):
@@ -281,6 +283,12 @@ def check_patrol_v472(filename, text, spec, root, errors, warnings, c12_threshol
     non_reviewer_times = []
     for role in ROLE_DISPATCH_KEYS:
         item = role_data.get(role)
+        if role == "dev" and not isinstance(item, dict):
+            # v6.2.1 C3：patrol 可直接写「前端开发/后端开发」，等价于 dev 槽位
+            for alias in DEV_ROLE_ALIASES:
+                if isinstance(role_data.get(alias), dict):
+                    item = role_data[alias]
+                    break
         if not isinstance(item, dict):
             errors.append("%s 的 role_dispatch 缺角色或结构非法：%s" % (filename, role))
             continue
@@ -358,6 +366,12 @@ def check_patrol_v472(filename, text, spec, root, errors, warnings, c12_threshol
         else:
             for role in ROLE_DISPATCH_KEYS:
                 rel_path = summary_data.get(role)
+                if role == "dev" and not (isinstance(rel_path, str) and rel_path.strip()):
+                    for alias in DEV_ROLE_ALIASES:
+                        candidate = summary_data.get(alias)
+                        if isinstance(candidate, str) and candidate.strip():
+                            rel_path = candidate
+                            break
                 if not isinstance(rel_path, str) or not rel_path.strip():
                     errors.append("%s 的汇总来源缺角色或路径为空：%s（C12）" % (filename, role))
                     continue
@@ -1039,6 +1053,27 @@ def check_patrol(filename, text, spec, errors, warnings, first_impl_time, start_
 # pause
 # ---------------------------------------------------------------------------
 
+def resolve_pause_filename(reviews_dir, date_text):
+    """v6.2.1 C5：同日多轮 pause 记录命名兼容。
+
+    旧行为 <date>-pause.md 保持最高优先级（历史文件不改）；找不到时按 glob
+    <date>*-pause*.md 匹配 <date>-<suffix>-pause.md 与 <date>-pause-<suffix>.md，
+    多个候选取 mtime 最新（再按文件名兜底），同日多轮不会互相覆盖。
+    """
+    reviews = Path(str(reviews_dir))
+    exact = "%s-pause.md" % date_text
+    if (reviews / exact).is_file():
+        return exact
+    candidates = []
+    for item in reviews.glob("%s*-pause*.md" % date_text):
+        if item.is_file():
+            candidates.append(item)
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item.stat().st_mtime, item.name))
+    return candidates[-1].name
+
+
 def check_pause(filename, text, spec_real, spec, errors, warnings, root):
     prefix = filename
     if spec.get("status") != "paused":
@@ -1185,6 +1220,38 @@ def check_failure_log(filename, text, errors, warnings):
 # 主流程
 # ---------------------------------------------------------------------------
 
+_TEAM_WRITES_MODULE = None
+
+
+def team_writes_module():
+    """按路径加载同目录的 check_team_writes.py（独立可跑脚本）。"""
+    global _TEAM_WRITES_MODULE
+    if _TEAM_WRITES_MODULE is None:
+        import importlib.util
+
+        path = Path(__file__).resolve().parent / "check_team_writes.py"
+        if not path.is_file():
+            return None
+        spec = importlib.util.spec_from_file_location("shipit_check_team_writes", str(path))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _TEAM_WRITES_MODULE = module
+    return _TEAM_WRITES_MODULE
+
+
+def check_team_writes_gate(root, spec, errors, warnings):
+    """v6.2.1 C2：团队模式下实现写入必须有开发角色派发且早于首次实现写入。"""
+    module = team_writes_module()
+    if module is None:
+        errors.append("缺少 ship-it/scripts/check_team_writes.py（C2 机器校验）")
+        return
+    ok, messages = module.run_check(root, spec.get("rel") or None)
+    if ok:
+        warnings.append(messages[-1] if messages else "check_team_writes：PASS")
+    else:
+        errors.extend(messages)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description="校验独立审查 / 开工 / 暂停闸门（start/pause/sign/verify/accept）")
     parser.add_argument("--date", required=True, help="审查日期，格式 YYYY-MM-DD")
@@ -1319,7 +1386,8 @@ def main(argv=None):
             entry["ok"] = True
 
     elif args.stage == "pause":
-        pause_name = "%s-pause.md" % args.date
+        # v6.2.1 C5：<date>-pause.md 优先，其次 <date>*-pause*.md（同日多轮后缀）
+        pause_name = resolve_pause_filename(reviews_real, args.date) or ("%s-pause.md" % args.date)
         entry = report_entry(pause_name, "auditor")
         text = read_required(pause_name, entry)
         if text is not None:
@@ -1340,6 +1408,8 @@ def main(argv=None):
             entry["evidence_count"] = len([line for line in evidence_lines if ANY_LINE_RE.search(line) or CMD_RE.search(line)])
 
         if args.stage in ("verify", "accept"):
+            # v6.2.1 C2：团队模式实现写入必须有开发角色派发（非团队/无实现变更自动 SKIP）
+            check_team_writes_gate(root, spec, errors, warnings)
             first_commit, first_time = first_impl_commit(root, spec["rel"])
             require_c11 = _require_c11(spec)
             require_v472 = _require_v472(spec)

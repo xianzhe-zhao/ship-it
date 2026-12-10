@@ -40,6 +40,7 @@ SUITES = [
     "tests.test_v6_0_1_tooling",
     "tests.test_v6_0_2_gates",
     "tests.test_v6_1_0_fusion",
+    "tests.test_v6_2_1_process",
 ]
 DEFAULT_MAX_SECONDS = 360
 DEFAULT_OUT = "tmp/test-run.json"

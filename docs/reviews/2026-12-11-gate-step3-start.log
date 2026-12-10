@@ -1,0 +1,13 @@
+date   : 2026-12-11
+stage  : start
+reviews: D:\project\ship-it\docs\reviews
+spec   : D:\project\ship-it\docs\specs\2026-12-11-v6.2.0-discovery-and-board.md
+报告   : 2026-12-11-referee-start.md、2026-12-11-security-start.md、2026-12-11-auditor-start.md、2026-12-11-auditor-patrol.md
+  - 2026-12-11-referee-start.md        PASS 证据 0
+  - 2026-12-11-security-start.md       PASS 证据 0
+  - 2026-12-11-auditor-start.md        PASS 证据 0
+  - 2026-12-11-auditor-patrol.md       PASS 证据 0
+WARN   : first-write 标记：path=tests/test_v6_2_0_board.py first_write_at=2026-12-10T10:15:25+08:00
+WARN   : 尚无实现提交（docs/specs/2026-12-11-v6.2.0-discovery-and-board.md..HEAD 无实现文件提交），跳过 start/首轮早于实现的时序校验
+结果   : PASS（0 错误 / 2 警告）
+EXIT=0

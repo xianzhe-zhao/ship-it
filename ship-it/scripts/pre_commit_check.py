@@ -39,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 CHECK_SPEC = SCRIPT_DIR / "check_spec.py"
+TEAM_WRITES = SCRIPT_DIR / "check_team_writes.py"
 HOOK_MARKER = "ship-it v4.7.2 pre-commit"
 HOOK_BODY = """#!/bin/sh
 # ship-it v4.7.2 pre-commit gate (spec-first + hash_scope)
@@ -48,6 +49,23 @@ ROOT="$(git rev-parse --show-toplevel)"
 exec python "$ROOT/ship-it/scripts/pre_commit_check.py" check
 """
 NEW_RULES_FROM = date(2026, 11, 19)
+
+_TEAM_WRITES_MODULE = None
+
+
+def team_writes_gate(root: Path):
+    """v6.2.1 C2：团队模式下实现写入必须有开发角色派发（非团队/无实现变更自动 SKIP）。"""
+    global _TEAM_WRITES_MODULE
+    if _TEAM_WRITES_MODULE is None:
+        if not TEAM_WRITES.is_file():
+            return False, ["缺少 ship-it/scripts/check_team_writes.py（C2 机器校验）"]
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("shipit_check_team_writes_precommit", str(TEAM_WRITES))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _TEAM_WRITES_MODULE = module
+    return _TEAM_WRITES_MODULE.run_check(root)
 
 
 def run_git(root: Path, args, env=None):
@@ -195,6 +213,15 @@ def check(root: Path, base_override=None, as_json=False, allow_missing_origin_ma
     if not staged:
         print("PASS: 无暂存变更，跳过 pre-commit 闸门")
         return 0
+
+    # v6.2.1 C2（#75）：团队模式下实现写入必须有开发角色派发；非团队模式 / 无实现变更自动 SKIP
+    gate_ok, gate_messages = team_writes_gate(root)
+    for message in gate_messages[:-1]:
+        print("INFO: " + message)
+    if gate_messages:
+        print(("PASS: " if gate_ok else "FAIL: ") + gate_messages[-1])
+    if not gate_ok:
+        return 1
 
     base = base_override
     if not base:

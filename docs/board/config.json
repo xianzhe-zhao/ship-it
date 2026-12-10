@@ -1,7 +1,7 @@
 {
-  "spec": "docs/specs/2026-12-10-v6.1.0-gates-board-fusion.md",
-  "pinned_at": "2026-12-09T13:51:48+08:00",
-  "track": "feature",
+  "spec": "docs/specs/2026-12-10-v6.2.1-process-guardrails.md",
+  "pinned_at": "2026-12-10T12:10:40+08:00",
+  "track": "bug",
   "mode": "3 大改（团队）",
-  "issue": "记录并跟进"
+  "issue": "记录并跟进（#75/#76）"
 }

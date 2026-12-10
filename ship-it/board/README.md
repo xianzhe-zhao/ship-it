@@ -133,7 +133,7 @@ python ship-it/board/ledger.py new-round --spec docs/specs/<新spec>.md
 
 一条命令做三件事：写一条 `round` 事件 → `config` 锁定新 spec → `derive` 复位。derive 见到轮界后：九环全归 `pending`（gate/elapsed/note 清空）、进度归零、环完成的门禁追溯只认轮界之后的事件；旧轮事件全部保留在时间线与列表里，全量可查。连续两次 new-round，两轮各自独立归零。无 round 事件的旧 ledger 整本视为第 1 轮，derive 输出与旧版逐字节一致（向后兼容有用例钉住）。
 
-## 十类事件
+## 十一类事件
 
 | 类型 | 谁写 | 关键参数 | 说明 |
 | --- | --- | --- | --- |
@@ -147,8 +147,9 @@ python ship-it/board/ledger.py new-round --spec docs/specs/<新spec>.md
 | `block` | 主脑 | `--id K-n --desc --rounds` | 阻塞 |
 | `backlog` | 主脑 | `--id B-n --desc --severity` | 待办 |
 | `round` | 主脑 / 用户 | `--spec <路径>`（必须存在）`[--note]` | 开新一轮轮界；建议用 `new-round` 命令而非裸 emit |
+| `role_dispatch` | 主脑 | `--role 前端开发\|后端开发 --scope --source --reason` | 开发角色派发留痕（v6.2.1 C3；`check_team_writes` 据此判实现写入时序） |
 
-`--by` 决定权限：`gate` 必须是 `gate`；`ring`/`block`/`backlog` 是 `lead`；`decision`/`round` 是 `user` 或 `lead`；`patrol`/`pause` 是 `auditor`；`review` 是 `referee`/`security`；`test` 是 `tester`。写错会被 `emit` 当场拒绝。
+`--by` 决定权限：`gate` 必须是 `gate`；`ring`/`block`/`backlog`/`role_dispatch` 是 `lead`；`decision`/`round` 是 `user` 或 `lead`；`patrol`/`pause` 是 `auditor`；`review` 是 `referee`/`security`；`test` 是 `tester`。写错会被 `emit` 当场拒绝。
 
 ## 校验：三层
 
