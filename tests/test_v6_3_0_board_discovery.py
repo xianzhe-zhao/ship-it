@@ -441,7 +441,7 @@ class C5RecentFiveTest(BoardFixture):
             self.skipTest("本机没有可用的 Playwright Chromium（C12：真实环境缺失）")
         count = ("(() => ({cards: document.querySelectorAll('.grid2 .card:not([hidden])').length,"
                  " rows: document.querySelectorAll('#panel-test .test-row:not([hidden])').length,"
-                 " tl: document.querySelectorAll('.tl li:not(.tl-toggle-row):not([hidden])').length}))()")
+                 " tl: document.querySelectorAll('.tl li[data-kind]:not([hidden])').length}))()")
         with open_page(self.html_path(), 1280, 900) as (page, errors):
             before = page.evaluate(count)
             self.assertEqual(before, {"cards": 5, "rows": 5, "tl": 5}, "C5：默认各只显示最近 5 条，实际 %r" % before)
@@ -474,6 +474,50 @@ class C6TimelineDescTest(BoardFixture):
         self.assertGreaterEqual(len(times), 3, "C6：至少 3 条事件")
         self.assertEqual(times, sorted(times, reverse=True), "C6：时间线必须从上往下 = 最新在上，实际 %r" % times)
         self.assertEqual(times[0], "04:00", "C6：首条必须是最后发生的事件")
+
+
+@unittest.skipUnless(NODE, "需要 node 才能生成看板")
+class C6DaySeparatorTest(BoardFixture):
+    """C6 验收修复：跨天时间线插日期分隔行（人眼不再把「09:12 → 16:25」看成乱序）。"""
+
+    def test_c6_timeline_day_separator(self):
+        """C6：跨天插日期分隔行；<time> 仍只放 HH:MM；分隔行不带 data-kind；折叠跟随事件。"""
+        self.prepare([
+            ev_gate(1, "2026-12-08T09:00:00+08:00"),
+            ev_gate(2, "2026-12-09T10:00:00+08:00"),
+            ev_gate(3, "2026-12-10T11:00:00+08:00"),
+        ])
+        html = self.render()
+        days = re.findall(r'<li class="tl-day"><b>── (\d{4}-\d{2}-\d{2}) ──</b></li>', html)
+        self.assertEqual(days, ["2026-12-10", "2026-12-09", "2026-12-08"],
+                         "C6：日期分隔行必须按倒序插入且恰好 3 条，实际 %r" % days)
+        self.assertEqual(len(re.findall(r'<li class="tl-day', html)), 3, "C6：日期分隔行总数")
+        self.assertEqual(re.findall(r'<li class="tl-day[^"]*"[^>]*data-kind', html), [],
+                         "C6：日期分隔行不得带 data-kind（会污染事件计数）")
+        self.assertEqual(re.findall(r"<time>(\d{2}:\d{2})</time>", html), ["11:00", "10:00", "09:00"],
+                         "C6：<time> 里仍然只放 HH:MM")
+
+        # 折叠：默认 5 条事件；第 6 条起的事件与它们上方的日期分隔行一起隐藏
+        # 注意 ledger 必须是时间升序（追加序）：先 12-09 再 12-10，倒序后 12-10 才在最上面
+        events = [ev_gate(2, "2026-12-09T0%d:00:00+08:00" % i) for i in range(1, 4)]
+        events += [ev_gate(1, "2026-12-10T0%d:00:00+08:00" % i) for i in range(1, 6)]
+        self.prepare(events)
+        html2 = self.render()
+        self.assertEqual(re.findall(r'<li class="tl-day"><b>── (\S+) ──</b></li>', html2), ["2026-12-10"],
+                         "C6：默认视图只显示第一天的分隔行")
+        self.assertEqual(len(re.findall(r'<li class="tl-day tl-early" hidden>', html2)), 1,
+                         "C6：被折叠的日期分隔行必须带 hidden 且跟随事件")
+        self.assertIn("── 2026-12-09 ──", html2, "C6：折叠的日期分隔行仍在 DOM 里（不删数据）")
+
+        if not browser_available():
+            self.skipTest("本机没有可用的 Playwright Chromium（C12：真实环境缺失）")
+        with open_page(self.html_path(), 1280, 900) as (page, errors):
+            before = page.evaluate("document.querySelectorAll('.tl li.tl-day:not([hidden])').length")
+            self.assertEqual(before, 1, "C6：默认视图可见日期分隔行应为 1，实际 %r" % before)
+            page.evaluate("document.getElementById('tl-toggle').click()")
+            after = page.evaluate("document.querySelectorAll('.tl li.tl-day:not([hidden])').length")
+            self.assertEqual(after, 2, "C6：展开后可见日期分隔行应为 2，实际 %r" % after)
+            self.assertEqual(errors, [], "C6：页面不应有 JS 异常")
 
 
 # ===========================================================================

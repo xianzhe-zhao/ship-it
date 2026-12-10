@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-10T17:28:28+08:00",
+  "generated_at": "2026-12-10T18:29:28+08:00",
   "docs": [
     {
       "id": "docs-archive",
@@ -4700,8 +4700,8 @@
     {
       "id": "docs-reviews-r3-2026-12-10-auditor-patrol",
       "path": "docs/reviews/r3/2026-12-10-auditor-patrol.md",
-      "bytes": 15516,
-      "lines": 166,
+      "bytes": 17606,
+      "lines": 186,
       "headings": [
         "2026-12-10 监察员巡视记录（v6.3.0 第 7 轮，r3）",
         "第 1 轮 2026-12-10T15:00:21+08:00",
@@ -4711,14 +4711,15 @@
         "结论",
         "备注（追加说明，不改已有轮次）",
         "第 5 轮 2026-12-10T17:24:02+08:00",
-        "第 6 轮 2026-12-10T17:25:17+08:00"
+        "第 6 轮 2026-12-10T17:25:17+08:00",
+        "第 7 轮 2026-12-10T18:26:43+08:00"
       ],
       "frontmatter": {},
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "528eed0d91ae2ed25027cbb56f2ecf08888946999ff684bd184cc4545760c520",
-      "mtime": "2026-12-10T09:25:46+00:00"
+      "sha256": "a718b8c41e1b8f88bd6ed6c92d4e2fabb7125acf474a66ddffe4046ef0037c7e",
+      "mtime": "2026-12-10T10:26:57+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-auditor-start",
@@ -4745,7 +4746,7 @@
     {
       "id": "docs-reviews-r3-2026-12-10-auditor",
       "path": "docs/reviews/r3/2026-12-10-auditor.md",
-      "bytes": 5959,
+      "bytes": 6040,
       "lines": 45,
       "headings": [
         "2026-12-10 监察员终审报告（v6.3.0 第 7 轮，r3）",
@@ -4758,8 +4759,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "77cf1f76f7ed6fdb0e90956f2b39767aec17ac763eabaa549608098244e0753e",
-      "mtime": "2026-12-10T09:26:11+00:00"
+      "sha256": "825c859430dd1a5bc48830b3cb569c40583bd72dc2f07d30da6e98f9fb48f946",
+      "mtime": "2026-12-10T10:27:24+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-discovery",
@@ -4792,7 +4793,7 @@
     {
       "id": "docs-reviews-r3-2026-12-10-failure-log",
       "path": "docs/reviews/r3/2026-12-10-failure-log.md",
-      "bytes": 2461,
+      "bytes": 2382,
       "lines": 34,
       "headings": [
         "2026-12-10 失败日志（r3，v6.3.0 第 7 轮）"
@@ -4801,8 +4802,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "ecd28d92c4cf547424bbfb9e63dd83e9f6e6d8ce0a0c39c6fc1f4419fd6761f5",
-      "mtime": "2026-12-10T09:26:19+00:00"
+      "sha256": "3925b40e51f556a2ecd23512512c19c6e3c63a76e26a2369e7a2b1aefd90732f",
+      "mtime": "2026-12-10T10:28:57+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-referee-j1",
@@ -4927,15 +4928,15 @@
     {
       "id": "docs-reviews-r3-2026-12-10-v6-3-0-test-report",
       "path": "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md",
-      "bytes": 12117,
-      "lines": 152,
+      "bytes": 14806,
+      "lines": 160,
       "headings": [
         "2026-12-10 v6.3.0 测试报告（看板可读性 + Discovery + 术语统一 + #78）",
         "一、结论",
         "二、环境（C12 硬要求）",
         "三、全量套件（支柱 1：核心功能没修坏）",
-        "四、新增用例（支柱 2：新功能达标，18 条逐条）",
-        "五、Playwright 实测数值（C1 / C5 / C8 坐标断言）",
+        "四、新增用例（支柱 2：新功能达标，19 条逐条）",
+        "五、Playwright 实测数值（C1 / C5 / C6 / C8 坐标断言）",
         "六、测试窗口与文件哈希（核销真实性）",
         "七、异常路径（仅 spec §7 声明场景）",
         "八、发现的问题 / 观察（哪怕很小）",
@@ -4945,8 +4946,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "3a7b6ebb495bb8c8771b41b666e2539d30662a25ecbd40d9c83e4f2951a8f17d",
-      "mtime": "2026-12-10T09:17:42+00:00"
+      "sha256": "9ed0f688af208eee0ec7031fcc04d4037911e313d76ea9a8df963acc421f2f2b",
+      "mtime": "2026-12-10T10:24:51+00:00"
     },
     {
       "id": "docs-security-review-log",
@@ -6252,7 +6253,7 @@
     {
       "id": "docs-specs-2026-12-10-v6-3-0-board-discovery",
       "path": "docs/specs/2026-12-10-v6.3.0-board-discovery.md",
-      "bytes": 29984,
+      "bytes": 30024,
       "lines": 336,
       "headings": [
         "2026-12-10 v6.3.0 看板可读性 + Discovery 模式 + 术语统一 + 测试真实环境（#72 / #73 / #74 / #78）— spec 契约",
@@ -6302,8 +6303,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "c774961eb0a59c3aa95c701c51327ffdce3417e1b8c1f6907b330cc2c3d305a3",
-      "mtime": "2026-12-10T09:22:04+00:00"
+      "sha256": "a26fdc791b906bf2586f7cf8482dc8e1c5f509bb19b0186a0608401f5b0e742c",
+      "mtime": "2026-12-10T10:25:21+00:00"
     },
     {
       "id": "docs-specs-2026-12-11-v6-2-0-discovery-and-board",

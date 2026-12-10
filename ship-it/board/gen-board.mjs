@@ -541,14 +541,50 @@ const renderEvent = (e) => {
 }
 // C6（v6.3.0）：渲染层倒序（最新在上）；board.json 的 recent 仍是追加序（不变式）
 const tlDesc = recent.slice().reverse()
-const tlNewest = tlDesc.slice(0, TL_VISIBLE)
-const tlOlder = tlDesc.slice(TL_VISIBLE)
-const olderItems = tlOlder.map((e) => renderEvent(e).replace('<li ', '<li hidden class="tl-early" ')).join('')
-const toggleRow = tlOlder.length
+// C6 验收修复：跨天时插日期分隔行，否则「09:12 → 16:25」人眼像乱序（其实是前一天）。
+// 约束：<time> 里仍只放 HH:MM（既有用例按 HH:MM 正则提取）；分隔行不带 data-kind
+//（否则会污染 li[data-kind] 计数）；折叠时分隔行跟随它下方第一条事件一起显隐。
+const dayKeyOf = (t) => {
+  const d = toBeijing(t)
+  if (!d) return String(t ?? '').slice(0, 10)
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`
+}
+const tlRows = []
+{
+  let lastDay = ''
+  for (const e of tlDesc) {
+    const dk = dayKeyOf(e.at)
+    if (dk && dk !== lastDay) {
+      tlRows.push({ day: dk })
+      lastDay = dk
+    }
+    tlRows.push({ event: e })
+  }
+}
+const visibleRows = []
+const olderRows = []
+{
+  let seen = 0
+  for (const row of tlRows) {
+    const hidden = seen >= TL_VISIBLE
+    if (row.event) seen += 1
+    if (hidden) olderRows.push({ row, hidden })
+    else visibleRows.push({ row, hidden })
+  }
+}
+const tlRowHtml = ({ row, hidden }) => {
+  if (row.day) {
+    return `<li class="tl-day${hidden ? ' tl-early' : ''}"${hidden ? ' hidden' : ''}><b>── ${esc(row.day)} ──</b></li>`
+  }
+  const html = renderEvent(row.event)
+  return hidden ? html.replace('<li ', '<li hidden class="tl-early" ') : html
+}
+const tlOlderCount = tlDesc.length - Math.min(TL_VISIBLE, tlDesc.length)
+const toggleRow = tlOlderCount
   ? `<li class="tl-toggle-row" data-toggle-row="1"><button type="button" id="tl-toggle" aria-expanded="false" data-label="展开全部 ${recent.length} 条">展开全部 ${recent.length} 条</button></li>`
   : ''
 const timeline = recent.length
-  ? tlNewest.map(renderEvent).join('') + toggleRow + olderItems
+  ? visibleRows.map(tlRowHtml).join('') + toggleRow + olderRows.map(tlRowHtml).join('')
   : '<li class="empty">还没有事件。</li>'
 
 const closedRow = (x) => `<li><s>${esc(x.id)}</s> ${esc(x.desc ?? '')}</li>`
@@ -643,6 +679,10 @@ ${CSS}
 .tree-dot{display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;border-radius:9999px;background:var(--fill-2);font-size:12px}
 .tree-sub{margin-top:4px;font-size:12px;color:var(--text-3)}
 .artifact-table td{padding:8px}
+/* C6（v6.3.0 验收修复）：时间线日期分隔行——跨天时给人眼一个断点（不写死 px/颜色） */
+.tl-day{padding-bottom:4px;color:var(--text-3)}
+.tl-day::before{background:var(--border-2)}
+.tl-day b{font-size:var(--fs-xs);font-weight:600;letter-spacing:.04em}
 /* C1（v6.3.0）：图例整项换行，不拆词 */
 .seglegend{flex-wrap:wrap;row-gap:4px}
 .seglegend>span{white-space:nowrap}
