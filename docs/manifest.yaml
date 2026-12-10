@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-10T13:28:52+08:00",
+  "generated_at": "2026-12-10T13:39:19+08:00",
   "docs": [
     {
       "id": "docs-archive",
@@ -3845,7 +3845,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "e2b6519b6864bafe67066261f4a88a9fce228408db9d0f56c8489482f83e99dc",
-      "mtime": "2026-12-10T04:24:59+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-10-pause-v620",
@@ -3861,7 +3861,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "8fbf70c90685f1494d46b7ce577bf07cd0ecadd2fd1eb7a953ea4c5abb81981d",
-      "mtime": "2026-12-10T03:23:43+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-10-pause",
@@ -3913,7 +3913,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "8072f7915a0bf023dca0eb383922f8dbb5f1f63e6f80584f74d9791d3afad10a",
-      "mtime": "2026-12-10T04:00:49+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-10-referee-j1",
@@ -4161,7 +4161,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "daf17c91e1f7aa1af7203c88b4b335347b3184648bfb2d0a7efdbe71a3035dc3",
-      "mtime": "2026-12-10T03:28:16+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-11-auditor-start",
@@ -4183,7 +4183,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "ea2c8235e3149684001ad3ca7dea0e34f9d686f4a0cd99b4e703084fbf611b0e",
-      "mtime": "2026-12-10T01:41:25+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-11-discovery",
@@ -4212,7 +4212,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "21ecaa004207b6a19bb6ac30decdb012103294602f65816eb87d2f170d9d4a93",
-      "mtime": "2026-12-10T00:57:04+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-11-referee-j1",
@@ -4241,7 +4241,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "7d9f53e6373000f4ec08f61dd89ddf9ad5acf69d0ce6ec72896101f0028192f9",
-      "mtime": "2026-12-10T01:42:28+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-11-referee-j2",
@@ -4266,7 +4266,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "14cc91703c13a8f904c25edd4155222b9d198e4b7f03d634466da6b9d7aaa776",
-      "mtime": "2026-12-10T03:23:25+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-11-referee-start",
@@ -4285,7 +4285,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "c8a9e3e1d770174d8aa61eab6096c94a0627e5e9703118cf68bba39c4f827c6a",
-      "mtime": "2026-12-10T01:42:05+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-2026-12-11-security-start",
@@ -4314,7 +4314,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "ae3fe010325d46d1feae72b1113c7c159b61ce8d3200d9619c80728ba90f13f1",
-      "mtime": "2026-12-10T01:41:24+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-auditor-patrol",
@@ -4336,7 +4336,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "776a180cc9f13746263fcbd2b5ecc340c8ec3425019d05e005bb64c40d0f8f7b",
-      "mtime": "2026-12-10T05:17:10+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-auditor-start",
@@ -4358,7 +4358,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "978eed531d250da60f9402fcf2a31a24168a5eaef76e126373c996d9b1ba9462",
-      "mtime": "2026-12-10T04:08:37+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-auditor",
@@ -4377,7 +4377,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "01c256a85c4bb851bd9dc4028004aabb6bad05aa76628ab3aa44cf591d999122",
-      "mtime": "2026-12-10T05:17:06+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-cleanup-plan",
@@ -4397,7 +4397,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "8606039cca94bf2a9c3420e5ffa61a856ff5f1f57c65b44bdb31eb7510c654b8",
-      "mtime": "2026-12-10T05:27:04+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-failure-log",
@@ -4413,7 +4413,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "8531921ad3be9b645d11d8726d91512a444c4f71cdb2f7d17b85f96ccecf2c12",
-      "mtime": "2026-12-10T04:51:12+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-pr-body",
@@ -4432,7 +4432,49 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "4158f406c3f408c24bccfe009529fb6f71a382a5f1d864ed49946803165afa7a",
-      "mtime": "2026-12-10T05:28:51+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
+    },
+    {
+      "id": "docs-reviews-r2-2026-12-10-r2-archive-index",
+      "path": "docs/reviews/r2/2026-12-10-r2-archive-index.md",
+      "bytes": 2055,
+      "lines": 40,
+      "headings": [
+        "2026-12-10 v6.2.1 归档索引（流程护栏 #75 / #76）",
+        "一、先看三个",
+        "二、记录清单",
+        "A 交付物（长期保留）",
+        "B 证据（不删）",
+        "C 可删（下次可决定）",
+        "D 已清空",
+        "三、结束时状态",
+        "四、下次入口"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "718fbc4662bb502e67a1bc31e1f9925cf8a2f69a59a570058f6c0714c18af204",
+      "mtime": "2026-12-10T05:37:50+00:00"
+    },
+    {
+      "id": "docs-reviews-r2-2026-12-10-r2-retrospective",
+      "path": "docs/reviews/r2/2026-12-10-r2-retrospective.md",
+      "bytes": 2021,
+      "lines": 37,
+      "headings": [
+        "2026-12-10 v6.2.1 复盘（流程护栏 #75 / #76）",
+        "一、本轮做成了什么",
+        "二、踩到的坑（按性质）",
+        "三、清理实查",
+        "四、下一轮建议"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "651ed06a297a4039363b63dbd4a0e8a7fb89d20788addaa1c24fbfe12b04ee73",
+      "mtime": "2026-12-10T05:37:50+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-referee-j1",
@@ -4457,7 +4499,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "0d6da7d57ea8d78d92c51869cfed069a727139baa1a93584c2de8eeb9747bd41",
-      "mtime": "2026-12-10T04:09:17+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-referee-j2",
@@ -4483,7 +4525,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "946455f166803487daf0772bce1a4105368f45938d88a25ee9ac1d0d04ef7a08",
-      "mtime": "2026-12-10T05:18:00+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-referee-j3",
@@ -4509,7 +4551,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "823d933e040ad25d0f865161405437d8c97aa83437a6685239a9ee23c07a28ad",
-      "mtime": "2026-12-10T05:18:16+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-referee-j4",
@@ -4535,7 +4577,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "08d94a16988f97721f1ef454f623ffdfb584c451e8f3d366c9915cbf034cf232",
-      "mtime": "2026-12-10T05:27:58+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-referee-start",
@@ -4554,7 +4596,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "cd6a177312ab84f8307be4562ec926d91639433ff7308a91d1a525d50be7995f",
-      "mtime": "2026-12-10T04:08:55+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-security-start",
@@ -4582,7 +4624,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "72717609dd36c322219e1b3ead1b6fe20f2459da8002c77d5488b47a39119621",
-      "mtime": "2026-12-10T04:08:37+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-security",
@@ -4608,7 +4650,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "55dcbde08c559e8eeadda8a4d38f85ba750ae3b94f6189ba9bc4f0295d5c7250",
-      "mtime": "2026-12-10T04:44:42+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-tester",
@@ -4630,7 +4672,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "5fd330f662d6d3a6d4d68e8e07364463dea81b876d5328632171bc823cf21be9",
-      "mtime": "2026-12-10T05:14:22+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-reviews-r2-2026-12-10-v6-2-1-test-report",
@@ -4653,7 +4695,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "aaa4572f14c058b49319bb5c1bab9581fe4df0a673852a3807c3dcd35316261b",
-      "mtime": "2026-12-10T05:14:05+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-security-review-log",
@@ -5954,7 +5996,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "7d0db360289597433cf059472f0c673ec41c1e6d5231ec77ac6b11daa9f46a7b",
-      "mtime": "2026-12-10T05:23:21+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-specs-2026-12-11-v6-2-0-discovery-and-board",
@@ -6010,7 +6052,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "c4d0e09925fc39eeae05e7e850b0a833cacd83bf7a6d1c1fe3b38f54748af5c9",
-      "mtime": "2026-12-10T03:23:58+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     },
     {
       "id": "docs-templates-review-report",
@@ -6073,7 +6115,7 @@
       "inbound": 1,
       "orphan": false,
       "sha256": "33f313e0ed5d78fcbfa54d2da2013b81a1e0709f7f65649eefdee6ef2a2a442d",
-      "mtime": "2026-12-10T04:25:58+00:00"
+      "mtime": "2026-12-10T05:36:47+00:00"
     }
   ],
   "duplicates": [],
