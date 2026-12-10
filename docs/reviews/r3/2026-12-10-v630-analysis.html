@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>2026-12-10 v6.3.0 看板可读性 + Discovery 模式 + 术语统一 + 测试真实环境 · 方案分析</title>
+<style>
+body{font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;max-width:920px;margin:32px auto;padding:0 16px;color:#1f2329;background:#f7f8fa}
+h1{font-size:24px}h2{font-size:18px;margin-top:28px;border-bottom:1px solid #e5e6eb;padding-bottom:6px}
+.card{background:#fff;border:1px solid #e5e6eb;border-radius:10px;padding:16px 20px;margin:12px 0}
+.tree{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.9;background:#fafbfc;border:1px solid #e5e6eb;border-radius:8px;padding:14px 16px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#e8f3ff;color:#3370ff;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid #e5e6eb;padding:6px 10px;text-align:left}
+th{background:#f2f3f5}
+</style></head>
+<body>
+<h1>v6.3.0 看板可读性 + Discovery 模式 + 术语统一 + 测试真实环境 · 方案分析</h1>
+<p>批次日期：2026-12-10 ｜ 轨道：feature ｜ 形态：团队 + 前端开发 + 后端开发 ｜ 版本：6.3.0（minor）</p>
+
+<h2>一、需求清单（范围清单 4 条）</h2>
+<div class="card">
+<p><span class="tag">#72</span>看板前端可读性：图例拆词、概览无交付物入口、缺版本变更摘要；本轮扩展到 9 项（含概览首屏重排、时间线方向、工具栏与导出）。</p>
+<p><span class="tag">#73</span>主脑加 Discovery 模式：11 项内容清单 + 按需轮次 + 立项闸门（严格「立项」）+ 大白话。</p>
+<p><span class="tag">#74</span>术语统一：需求澄清 → 需求分析（看板 + SKILL + 模板 + 校验兼容，7 个文件 18 处）。</p>
+<p><span class="tag">#78</span>测试员必须真实环境验证：Playwright 可用（D:\project\ms-playwright），禁止未验证自动降级，报告须写环境声明。</p>
+<p>顺带 4 条 backlog 小修（不新开 issue 号）：B-50 看板「修订」为空、B-52 脚本注入未转义、B-53 路径越界、B-38 关闭事件 desc 为空。</p>
+</div>
+
+<h2>二、决策树</h2>
+<div class="tree">
+D1 概览「现在在哪」面板（263px 里 134px 空白，实测）
+├─ 选项 A：压成 48px 状态条 + 三卡（进度 / 交付物·快速链接 / 记录量）  ← 推荐
+├─ 选项 B：保留大卡，补四行（下一步 / 本轮契约 / 最近事件 / 轮次）
+└─ 选项 C：「现在在哪」并入进度卡，两栏布局
+   理由：A 总高 277px（现状 263px，只多 14px），同时落地「交付物卡」与「完成态去当前」；
+         B 交付物仍需另开一节（首屏约 490px）；C 总高 399px 反而更高。
+
+D2 事件时间线方向
+├─ 选项 A：最新在上（时间倒序）  ← 推荐
+└─ 选项 B：保持正序（旧在上）
+   理由：用户 2026-12-10 明确要求最新在上；需推翻已关闭的 issue 27 口径并改现有正序断言。
+
+D3 决策 / 测试 / 时间线默认条数
+├─ 选项 A：最近 5 条 + 「展开全部 N 条」  ← 推荐
+├─ 选项 B：10 条
+└─ 选项 C：维持 20 条
+   理由：首屏信息密度与「一眼看到最近发生什么」的平衡；折叠不删数据，board.json 仍全量。
+
+D4 交付物 / 快速链接入口位置
+├─ 选项 A：概览新增卡片，六项（契约 / 立项记录 / 分析页 / 演示 / 测试报告 / 门禁日志）  ← 推荐
+├─ 选项 B：只把头部 spec 变成链接
+└─ 选项 C：另开一个「交付物」页签
+   理由：用户要「一眼看见东西在哪」；A 与 D1 的第三卡合并实现，不额外增加首屏高度。
+
+D5 导出方式
+├─ 选项 A：去掉打印/复制 JSON，新增「导出 MD」链接（新窗口）  ← 推荐
+└─ 选项 B：三种都保留
+   理由：用户明确不要打印与复制 JSON；BOARD.md 已生成（33KB），只需入口。
+
+D6 Discovery 轮次机制
+├─ 选项 A：11 项内容清单 + 主脑按需决定轮次  ← 推荐
+├─ 选项 B：固定 11 轮
+└─ 选项 C：只写规则不做机器校验
+   理由：固定 11 轮负担过重（用户明确否决）；只写规则会再次被跳过，必须有 draft 阶段机器校验。
+
+D7 立项闸门
+├─ 选项 A：用户消息 strip() 后严格等于「立项」+ check_spec draft 校验 §1 含立项记录  ← 推荐
+├─ 选项 B：人工判断「聊清楚了」
+└─ 选项 C：不设闸门
+   理由：与「签约 / 验收」同构，唯一判定避免歧义；机器校验防跳过。
+
+D8 术语统一范围
+├─ 选项 A：全局统一（看板 + SKILL + references + runbook + 模板 + 校验兼容）  ← 推荐
+├─ 选项 B：只改看板环 1 显示
+└─ 选项 C：不改
+   理由：用户选择全局统一；check_spec 须同时接受新旧标题，历史 spec 不改。
+
+D9 测试真实环境
+├─ 选项 A：主脑先确认/配置 Playwright，禁止未验证降级；报告写环境声明；机器判红  ← 推荐
+├─ 选项 B：允许测试员自动降级为 DOM 断言
+└─ 选项 C：不要求浏览器验证
+   理由：本轮看板是纯前端可读性改造，必须真实浏览器量坐标；本机 D:\project\ms-playwright 与 Python playwright 均可用。
+
+D10 版本号
+├─ 选项 A：6.3.0 minor  ← 推荐
+└─ 选项 B：6.2.2 patch
+   理由：6.2.0 从未发布、6.2.1 已发；Discovery 模式与看板新能力按 SemVer 属 minor。
+</div>
+
+<h2>三、推荐方案</h2>
+<div class="card">
+<p><strong>看板（9 项）</strong>：①图例 <code>white-space:nowrap</code> + 容器换行；②概览交付物卡（缺失显示「还没有」、新窗口）；③头部「6.2.1 → 6.3.0 · 变更摘要」；④完成态去「当前」；⑤决策/测试/时间线最近 5 条 + 折叠；⑥时间线最新在上；⑦去打印/复制 JSON；⑧导出 MD 链接；⑨概览首屏重排（状态条 + 三卡）。</p>
+<p><strong>流程</strong>：Discovery 模式写入 SKILL + references（11 项清单、按需轮次、大白话、立项闸门）；<code>check_spec --stage draft</code> 校验 §1 立项记录；术语全局改为「需求分析」并让校验兼容新旧。</p>
+<p><strong>测试环境</strong>：主脑开工前确认 Playwright 路径与浏览器版本；测试报告必须写环境声明与是否降级；未验证即降级判红。</p>
+<p><strong>实现边界</strong>：<code>board.css</code> 是 hub 锁定快照，不改；新增样式写进 <code>gen-board.mjs</code> 内联 <code>&lt;style&gt;</code>（现有 <code>.seglegend</code> 同法）；间距只用 4px 刻度、颜色只用 token。</p>
+</div>
+
+<h2>四、危险假设</h2>
+<div class="card">
+<p>H1：Playwright 在本机能稳定驱动（Python 包已装、浏览器目录存在；Node 版未装，测试用 Python）。</p>
+<p>H2：推翻时间线方向不会破坏其它看板用例（需同步改 <code>tests/test_board.py</code> 的正序断言，属契约驱动变更）。</p>
+<p>H3：术语改名后 <code>check_spec</code> 兼容新旧标题，历史 spec 不受影响。</p>
+<p>H4：概览重排只改 <code>gen-board.mjs</code> 内联样式，不触发 <code>board.css</code> 设计锁。</p>
+</div>
+
+<h2>五、影响面与成本</h2>
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>脚本</td><td><code>ship-it/board/gen-board.mjs</code>、<code>ship-it/board/ledger.py</code>、<code>ship-it/scripts/check_spec.py</code>、<code>check_roles.py</code>、<code>check_docs.py</code></td></tr>
+<tr><td>文档</td><td><code>ship-it/SKILL.md</code>、<code>references/</code>（clarification / team-mode / spec-template / role-glossary / term-glossary）、<code>docs/deploy-runbook.md</code>、两份 CHANGELOG、<code>README.md</code></td></tr>
+<tr><td>测试</td><td><code>tests/test_v6_3_0_board_discovery.py</code>（新）、<code>tests/test_board.py</code>（时间线方向断言）、<code>tests/run_suite.py</code></td></tr>
+<tr><td>成本</td><td>无付费 API；全量套件预算 360 秒；看板生成 &lt; 1 秒、HTML &lt; 300KB（退化阈值不变）</td></tr>
+</table>
+</body>
+</html>
