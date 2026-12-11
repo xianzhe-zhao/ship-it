@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-11T09:26:37+08:00",
+  "generated_at": "2026-12-11T09:51:33+08:00",
   "docs": [
     {
       "id": "docs-archive",
@@ -95,7 +95,7 @@
       "inbound": 2,
       "orphan": false,
       "sha256": "4500ee37117bc1413c1db7d1f03c038d7bc2b9b8906dc7d232984e95ff1d114f",
-      "mtime": "2026-12-10T08:26:02+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-readme",
@@ -4719,7 +4719,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "a718b8c41e1b8f88bd6ed6c92d4e2fabb7125acf474a66ddffe4046ef0037c7e",
-      "mtime": "2026-12-10T10:26:57+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-auditor-start",
@@ -4741,7 +4741,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "d5aabbea3c12643f77deef7985ce3780baafb6d765490048f83fb14678ed031d",
-      "mtime": "2026-12-10T07:08:47+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-auditor",
@@ -4760,7 +4760,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "825c859430dd1a5bc48830b3cb569c40583bd72dc2f07d30da6e98f9fb48f946",
-      "mtime": "2026-12-10T10:27:24+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-discovery",
@@ -4788,7 +4788,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "5d85b8b539f11dc8e50eaa2670b9e0283db37f14c6e478d60d1b74cbe1f9b369",
-      "mtime": "2026-12-10T06:20:41+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-failure-log",
@@ -4803,7 +4803,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "3925b40e51f556a2ecd23512512c19c6e3c63a76e26a2369e7a2b1aefd90732f",
-      "mtime": "2026-12-10T10:28:57+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-pr-body",
@@ -4822,7 +4822,51 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "102510aceed73a7c9c983227e1decf8f4aaeab11d965824ec554856c55cead5d",
-      "mtime": "2026-12-11T01:17:29+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
+    },
+    {
+      "id": "docs-reviews-r3-2026-12-10-r3-archive-index",
+      "path": "docs/reviews/r3/2026-12-10-r3-archive-index.md",
+      "bytes": 4915,
+      "lines": 57,
+      "headings": [
+        "2026-12-10 v6.3.0 归档索引（看板可读性 + Discovery + 术语统一 + 测试真实环境）",
+        "一、先看三个",
+        "二、记录清单",
+        "A 交付物（长期保留）",
+        "B 证据（不删）",
+        "C 可删（下次可决定）",
+        "D 已清空",
+        "三、结束时状态",
+        "四、下次入口",
+        "五、遗留问题（登记 backlog，不阻断归档）"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "324332298bb87cf887bfa06beb98896a7c73dca255a270da62f91ca14e527a9c",
+      "mtime": "2026-12-11T01:51:03+00:00"
+    },
+    {
+      "id": "docs-reviews-r3-2026-12-10-r3-retrospective",
+      "path": "docs/reviews/r3/2026-12-10-r3-retrospective.md",
+      "bytes": 5233,
+      "lines": 58,
+      "headings": [
+        "2026-12-10 v6.3.0 复盘（看板可读性 + Discovery + 术语统一 + 测试真实环境）",
+        "一、本轮做成了什么",
+        "二、踩到的坑（按性质）",
+        "三、清理实查",
+        "四、下一轮建议",
+        "五、流程改进沉淀"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "8358cac4e28090f1c063d34cc33fedc6b8f8630d538b6a625ef28eb39f24753f",
+      "mtime": "2026-12-11T01:51:21+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-referee-j1",
@@ -4844,7 +4888,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "b513aaee043f61b2f78540661411c58925281cbcf8f1f431b28806e4de99a0f0",
-      "mtime": "2026-12-10T07:10:26+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-referee-j3",
@@ -4871,7 +4915,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "537e7859fd1e2e967f2d87cc51b7a270681020dd02d90f33530c31a931c4c65f",
-      "mtime": "2026-12-10T09:25:11+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-referee-j4",
@@ -4900,7 +4944,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "1f4c4e1f338904495c55ea9b6b93b7da9b87a6268aee1f1244147c71e8da5734",
-      "mtime": "2026-12-11T00:51:22+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-referee-start",
@@ -4918,7 +4962,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "b1c2da8f19852d89d3c25e9d13f2f1308956692ecd7a5eda5b47c51b5e827fb9",
-      "mtime": "2026-12-10T07:09:59+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-security-start",
@@ -4944,7 +4988,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "10e186a4549683e682b9f1c434c27a3a6b515dea05143ab81318d3982e54da08",
-      "mtime": "2026-12-10T07:08:17+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-security",
@@ -4971,13 +5015,13 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "0a34c1e648ef47d37dbbaf5ad7c0e300530d1ec31370220126f27683777ccd6f",
-      "mtime": "2026-12-10T09:26:49+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-v6-3-0-test-report",
       "path": "docs/reviews/r3/2026-12-10-v6.3.0-test-report.md",
-      "bytes": 14806,
-      "lines": 160,
+      "bytes": 15146,
+      "lines": 161,
       "headings": [
         "2026-12-10 v6.3.0 测试报告（看板可读性 + Discovery + 术语统一 + #78）",
         "一、结论",
@@ -4994,8 +5038,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "9ed0f688af208eee0ec7031fcc04d4037911e313d76ea9a8df963acc421f2f2b",
-      "mtime": "2026-12-10T10:24:51+00:00"
+      "sha256": "3de15481afebb09ef81073e31fba26a272e369ed7b7cc6c55f3cbfe06a52dd38",
+      "mtime": "2026-12-11T01:50:27+00:00"
     },
     {
       "id": "docs-security-review-log",
@@ -6301,7 +6345,7 @@
     {
       "id": "docs-specs-2026-12-10-v6-3-0-board-discovery",
       "path": "docs/specs/2026-12-10-v6.3.0-board-discovery.md",
-      "bytes": 30914,
+      "bytes": 30882,
       "lines": 336,
       "headings": [
         "2026-12-10 v6.3.0 看板可读性 + Discovery 模式 + 术语统一 + 测试真实环境（#72 / #73 / #74 / #78）— spec 契约",
@@ -6345,14 +6389,14 @@
         "accepted_by": "lead",
         "accepted_at": "2026-12-11T08:47:30+08:00",
         "accept_quote": "验收",
-        "accept_commit": "57ab5970895a022f0acf7e94f714d98c47cc8039",
+        "accept_commit": "dbd694de",
         "accepted_items": "A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A13,A14,A15,A16,A17"
       },
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "e63b910abb67c58e4cfec71274288edf3e7f34a596c9e6413682890e6aa65c85",
-      "mtime": "2026-12-11T00:59:03+00:00"
+      "sha256": "c6792a77da19bacb04101a47cb4bcb170c874b851da06ce054f6a4e29cd5497c",
+      "mtime": "2026-12-11T01:48:54+00:00"
     },
     {
       "id": "docs-specs-2026-12-11-v6-2-0-discovery-and-board",
@@ -6471,7 +6515,7 @@
       "inbound": 1,
       "orphan": false,
       "sha256": "fe0c21863f356c408107e97b272928a8f514e6b088e061f29c07a29c37dccac7",
-      "mtime": "2026-12-10T08:26:16+00:00"
+      "mtime": "2026-12-11T01:44:09+00:00"
     }
   ],
   "duplicates": [],
