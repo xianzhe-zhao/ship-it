@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-11T08:53:33+08:00",
+  "generated_at": "2026-12-11T09:22:53+08:00",
   "docs": [
     {
       "id": "docs-archive",
@@ -4806,6 +4806,25 @@
       "mtime": "2026-12-10T10:28:57+00:00"
     },
     {
+      "id": "docs-reviews-r3-2026-12-10-pr-body",
+      "path": "docs/reviews/r3/2026-12-10-pr-body.md",
+      "bytes": 5051,
+      "lines": 60,
+      "headings": [
+        "v6.3.0 看板可读性 + Discovery 模式 + 术语统一 + 测试真实环境",
+        "一、版本号与变更摘要",
+        "二、spec 路径 + 核销表 + 安全声明",
+        "三、测试情况",
+        "四、影响面与回滚"
+      ],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "102510aceed73a7c9c983227e1decf8f4aaeab11d965824ec554856c55cead5d",
+      "mtime": "2026-12-11T01:17:29+00:00"
+    },
+    {
       "id": "docs-reviews-r3-2026-12-10-referee-j1",
       "path": "docs/reviews/r3/2026-12-10-referee-J1.md",
       "bytes": 10015,
@@ -6282,7 +6301,7 @@
     {
       "id": "docs-specs-2026-12-10-v6-3-0-board-discovery",
       "path": "docs/specs/2026-12-10-v6.3.0-board-discovery.md",
-      "bytes": 30550,
+      "bytes": 30914,
       "lines": 336,
       "headings": [
         "2026-12-10 v6.3.0 看板可读性 + Discovery 模式 + 术语统一 + 测试真实环境（#72 / #73 / #74 / #78）— spec 契约",
@@ -6332,8 +6351,8 @@
       "links": [],
       "inbound": 0,
       "orphan": false,
-      "sha256": "fe2129e3d4beba86e401f799fed87b5eeb5eecfbac3960fa4dd66d3ff79bbd28",
-      "mtime": "2026-12-11T00:50:55+00:00"
+      "sha256": "e63b910abb67c58e4cfec71274288edf3e7f34a596c9e6413682890e6aa65c85",
+      "mtime": "2026-12-11T00:59:03+00:00"
     },
     {
       "id": "docs-specs-2026-12-11-v6-2-0-discovery-and-board",
