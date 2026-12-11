@@ -1,13 +1,13 @@
 # 看板 · ship-it
 
-更新：2026-12-11T09:24:30+08:00 ｜ spec：docs/specs/2026-12-10-v6.3.0-board-discovery.md ｜ 状态：accepted ｜ 修订：1
+更新：2026-12-11T10:04:30+08:00 ｜ spec：docs/specs/2026-12-10-v6.3.0-board-discovery.md ｜ 状态：accepted ｜ 修订：1
 
 ## 现在在哪
-Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：清理 + 记录
+Step 9 清理 + 记录 ｜ 门禁：cleanup（PASS）｜ 已用： ｜ 下一步：交付完成
 
-进度：已完成 7/9 步（78%）· 当前第 8 步 发布正式系统 ｜ 第 7 轮 ｜ 事件 407 条 ｜ 决策 56 条 ｜ 门禁 137 次
+进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 7 轮 ｜ 事件 411 条 ｜ 决策 56 条 ｜ 门禁 139 次
 
-> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 207 条未嵌入；全量见 docs/board/board.json。
+> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 211 条未嵌入；全量见 docs/board/board.json。
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
@@ -19,8 +19,8 @@ Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步�
 | 5 | 契约核销 | 完成 | check_spec verify |  | 核销 17/17；J3/安全/监察全 PASS |
 | 6 | 用户验收 | 完成 | check_spec accept |  | 用户 2026-12-11T08:47:30 严格「验收」；J4 PASS |
 | 7 | 版本 + PR | 完成 | check_roles accept |  | 版本 6.3.0 + PR #80 已创建（CI pass），等待用户合并 |
-| 8 | 发布正式系统 | 未开始 |  |  |  |
-| 9 | 清理 + 记录 | 未开始 |  |  |  |
+| 8 | 发布正式系统 | 完成 | main-ci |  | main e4a3022 CI success；junction 侧 6.3.0 已生效；无生产部署 |
+| 9 | 清理 + 记录 | 完成 | cleanup |  | tmp 81→0；两条分支本地+远端已删；#72/#73/#74/#78 关闭；归档索引+复盘入 main |
 
 ## 任务树（权重 1）
 - 需求分析 · 权重 1 · 100% · 完成（二级：check_spec draft）
@@ -30,16 +30,16 @@ Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步�
 - 契约核销 · 权重 1 · 100% · 完成（二级：check_spec verify）
 - 用户验收 · 权重 1 · 100% · 完成（二级：check_spec accept）
 - 版本 + PR · 权重 1 · 100% · 完成（二级：check_roles accept）
-- 发布正式系统 · 权重 1 · 0% · 未开始
-- 清理 + 记录 · 权重 1 · 0% · 未开始
+- 发布正式系统 · 权重 1 · 100% · 完成（二级：main-ci）
+- 清理 + 记录 · 权重 1 · 100% · 完成（二级：cleanup）
 
 ## 定时摘要
 | 窗口 | 门禁 | 决策 | 最近 3 条 |
 |---|---|---|---|
-| 最近 15m | 1 | 0 | pr-ci |
-| 最近 1h | 2 | 1 | check_spec · pr-ci · v6.3.0 是否验收 |
+| 最近 15m | 2 | 0 | main-ci · cleanup |
+| 最近 1h | 3 | 0 | pr-ci · main-ci · cleanup |
 
-分段进度：完成 7 / 进行 0 / 待开始 2 / 阻塞 0
+分段进度：完成 9 / 进行 0 / 待开始 0 / 阻塞 0
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 讨论 | 依据 |
@@ -241,6 +241,8 @@ Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步�
 | check_spec | step5-verify | 5 | 0 | PASS | 2026-12-10T17:21:00+08:00 | docs/reviews/r3/2026-12-10-gate-step5-spec-verify.log |
 | check_spec | step6-accept | 6 | 0 | PASS | 2026-12-11T08:52:00+08:00 | docs/reviews/r3/2026-12-10-gate-step6-accept.log |
 | pr-ci | step7 | 7 | 0 | PASS | 2026-12-11T09:24:00+08:00 | docs/reviews/r3/2026-12-10-pr-ci.log |
+| main-ci | step8 | 8 | 0 | PASS | 2026-12-11T10:03:00+08:00 | docs/reviews/r3/2026-12-10-gate-step8-main-ci.log |
+| cleanup | step9 | 9 | 0 | PASS | 2026-12-11T10:04:00+08:00 | docs/reviews/r3/2026-12-10-gate-step9-cleanup.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0

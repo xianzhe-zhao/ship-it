@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "D:\\project\\ship-it",
-  "generated_at": "2026-12-11T09:51:33+08:00",
+  "generated_at": "2026-12-11T10:06:05+08:00",
   "docs": [
     {
       "id": "docs-archive",
@@ -4846,7 +4846,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "324332298bb87cf887bfa06beb98896a7c73dca255a270da62f91ca14e527a9c",
-      "mtime": "2026-12-11T01:51:03+00:00"
+      "mtime": "2026-12-11T02:03:58+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-r3-retrospective",
@@ -4866,7 +4866,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "8358cac4e28090f1c063d34cc33fedc6b8f8630d538b6a625ef28eb39f24753f",
-      "mtime": "2026-12-11T01:51:21+00:00"
+      "mtime": "2026-12-11T02:03:58+00:00"
     },
     {
       "id": "docs-reviews-r3-2026-12-10-referee-j1",
@@ -5039,7 +5039,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "3de15481afebb09ef81073e31fba26a272e369ed7b7cc6c55f3cbfe06a52dd38",
-      "mtime": "2026-12-11T01:50:27+00:00"
+      "mtime": "2026-12-11T02:03:58+00:00"
     },
     {
       "id": "docs-security-review-log",
@@ -6396,7 +6396,7 @@
       "inbound": 0,
       "orphan": false,
       "sha256": "c6792a77da19bacb04101a47cb4bcb170c874b851da06ce054f6a4e29cd5497c",
-      "mtime": "2026-12-11T01:48:54+00:00"
+      "mtime": "2026-12-11T02:03:58+00:00"
     },
     {
       "id": "docs-specs-2026-12-11-v6-2-0-discovery-and-board",

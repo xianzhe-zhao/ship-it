@@ -9,16 +9,16 @@
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进（#72/#73/#74/#78）",
-    "updated": "2026-12-11T09:24:30+08:00",
+    "updated": "2026-12-11T10:04:30+08:00",
     "rounds": 7
   },
   "current": {
-    "step": 8,
-    "name": "发布正式系统",
-    "gate": "",
-    "gate_state": "PENDING",
+    "step": 9,
+    "name": "清理 + 记录",
+    "gate": "cleanup",
+    "gate_state": "PASS",
     "elapsed": "",
-    "next": "清理 + 记录"
+    "next": "交付完成"
   },
   "conflicts": [],
   "rings": [
@@ -81,18 +81,18 @@
     {
       "id": 8,
       "name": "发布正式系统",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "main-ci",
       "elapsed": "",
-      "note": ""
+      "note": "main e4a3022 CI success；junction 侧 6.3.0 已生效；无生产部署"
     },
     {
       "id": 9,
       "name": "清理 + 记录",
-      "state": "pending",
-      "gate": "",
+      "state": "done",
+      "gate": "cleanup",
       "elapsed": "",
-      "note": ""
+      "note": "tmp 81→0；两条分支本地+远端已删；#72/#73/#74/#78 关闭；归档索引+复盘入 main"
     }
   ],
   "gates": [
@@ -1327,6 +1327,24 @@
       "exit": 0,
       "at": "2026-12-11T09:24:00+08:00",
       "log": "docs/reviews/r3/2026-12-10-pr-ci.log",
+      "result": "PASS"
+    },
+    {
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "at": "2026-12-11T10:03:00+08:00",
+      "log": "docs/reviews/r3/2026-12-10-gate-step8-main-ci.log",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "at": "2026-12-11T10:04:00+08:00",
+      "log": "docs/reviews/r3/2026-12-10-gate-step9-cleanup.log",
       "result": "PASS"
     }
   ],
@@ -2871,10 +2889,10 @@
     }
   ],
   "stats": {
-    "events": 407,
-    "done": 7,
+    "events": 411,
+    "done": 9,
     "total": 9,
-    "gates": 137,
+    "gates": 139,
     "decisions": 56
   },
   "recent": [
@@ -7482,6 +7500,46 @@
       "gate": "check_roles accept",
       "elapsed": "",
       "note": "版本 6.3.0 + PR #80 已创建（CI pass），等待用户合并"
+    },
+    {
+      "at": "2026-12-11T10:03:00+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "main-ci",
+      "stage": "step8",
+      "step": 8,
+      "exit": 0,
+      "log": "docs/reviews/r3/2026-12-10-gate-step8-main-ci.log"
+    },
+    {
+      "at": "2026-12-11T10:03:30+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 8,
+      "state": "done",
+      "gate": "main-ci",
+      "elapsed": "",
+      "note": "main e4a3022 CI success；junction 侧 6.3.0 已生效；无生产部署"
+    },
+    {
+      "at": "2026-12-11T10:04:00+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "cleanup",
+      "stage": "step9",
+      "step": 9,
+      "exit": 0,
+      "log": "docs/reviews/r3/2026-12-10-gate-step9-cleanup.log"
+    },
+    {
+      "at": "2026-12-11T10:04:30+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 9,
+      "state": "done",
+      "gate": "cleanup",
+      "elapsed": "",
+      "note": "tmp 81→0；两条分支本地+远端已删；#72/#73/#74/#78 关闭；归档索引+复盘入 main"
     }
   ]
 }

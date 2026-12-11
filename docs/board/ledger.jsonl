@@ -405,3 +405,7 @@
 {"at": "2026-12-11T08:53:00+08:00", "type": "ring", "by": "lead", "id": 7, "state": "active", "gate": "check_roles accept", "elapsed": "", "note": "版本 6.3.0 + PR 准备"}
 {"at": "2026-12-11T09:24:00+08:00", "type": "gate", "by": "gate", "name": "pr-ci", "stage": "step7", "step": 7, "exit": 0, "log": "docs/reviews/r3/2026-12-10-pr-ci.log"}
 {"at": "2026-12-11T09:24:30+08:00", "type": "ring", "by": "lead", "id": 7, "state": "done", "gate": "check_roles accept", "elapsed": "", "note": "版本 6.3.0 + PR #80 已创建（CI pass），等待用户合并"}
+{"at": "2026-12-11T10:03:00+08:00", "type": "gate", "by": "gate", "name": "main-ci", "stage": "step8", "step": 8, "exit": 0, "log": "docs/reviews/r3/2026-12-10-gate-step8-main-ci.log"}
+{"at": "2026-12-11T10:03:30+08:00", "type": "ring", "by": "lead", "id": 8, "state": "done", "gate": "main-ci", "elapsed": "", "note": "main e4a3022 CI success；junction 侧 6.3.0 已生效；无生产部署"}
+{"at": "2026-12-11T10:04:00+08:00", "type": "gate", "by": "gate", "name": "cleanup", "stage": "step9", "step": 9, "exit": 0, "log": "docs/reviews/r3/2026-12-10-gate-step9-cleanup.log"}
+{"at": "2026-12-11T10:04:30+08:00", "type": "ring", "by": "lead", "id": 9, "state": "done", "gate": "cleanup", "elapsed": "", "note": "tmp 81→0；两条分支本地+远端已删；#72/#73/#74/#78 关闭；归档索引+复盘入 main"}
