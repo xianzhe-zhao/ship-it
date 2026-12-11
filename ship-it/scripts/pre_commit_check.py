@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""pre_commit_check.py — v4.7.2 C10 spec-first pre-commit gate.
+
+check 默认 --base HEAD（临时提交的父提交）；不需要 origin/main 或 root commit。
+
+用法：
+    python ship-it/scripts/pre_commit_check.py check [--root .] [--base REF] [--json]
+    python ship-it/scripts/pre_commit_check.py install-hooks [--root .] [--force]
+
+check：
+    1. git write-tree 取暂存区；git commit-tree -p HEAD 造临时提交（不移动 HEAD、不建 ref）。
+    2. 对 base..临时提交 中变更的 spec 逐个跑 check_spec --stage spec --git-check --base <base> --head <temp>。
+    3. 无 spec 变更时，对当前所有新规则 signed/accepted spec 跑同一检查（保证实现晚于最新 signed spec）。
+    spec 与实现同提交、spec 未签、实现先于 spec 均由 check_spec 判 FAIL。
+
+install-hooks：
+    写 $(git rev-parse --git-path hooks)/pre-commit；已有非本工具 hook 时需 --force。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+CHECK_SPEC = SCRIPT_DIR / "check_spec.py"
+TEAM_WRITES = SCRIPT_DIR / "check_team_writes.py"
+HOOK_MARKER = "ship-it v4.7.2 pre-commit"
+HOOK_BODY = """#!/bin/sh
+# ship-it v4.7.2 pre-commit gate (spec-first + hash_scope)
+# runs check_spec.py --stage spec --git-check --base <base> --head <simulated commit>
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+exec python "$ROOT/ship-it/scripts/pre_commit_check.py" check
+"""
+NEW_RULES_FROM = date(2026, 11, 19)
+
+_TEAM_WRITES_MODULE = None
+
+
+def team_writes_gate(root: Path):
+    """v6.2.1 C2：团队模式下实现写入必须有开发角色派发（非团队/无实现变更自动 SKIP）。"""
+    global _TEAM_WRITES_MODULE
+    if _TEAM_WRITES_MODULE is None:
+        if not TEAM_WRITES.is_file():
+            return False, ["缺少 ship-it/scripts/check_team_writes.py（C2 机器校验）"]
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("shipit_check_team_writes_precommit", str(TEAM_WRITES))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _TEAM_WRITES_MODULE = module
+    return _TEAM_WRITES_MODULE.run_check(root)
+
+
+def run_git(root: Path, args, env=None):
+    proc = subprocess.run(
+        ["git", "-C", str(root)] + list(args),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+    )
+    return proc.returncode, (proc.stdout or "").strip(), (proc.stderr or "").strip()
+
+
+def is_inside(path, root):
+    try:
+        child = os.path.normcase(os.path.realpath(str(path)))
+        parent = os.path.normcase(os.path.realpath(str(root)))
+        return os.path.commonpath([child, parent]) == parent
+    except (ValueError, OSError):
+        return False
+
+
+def detect_root(start: Path) -> Path:
+    code, out, err = run_git(start, ["rev-parse", "--show-toplevel"])
+    if code != 0:
+        raise SystemExit("不是 git 仓库：%s" % (err or start))
+    return Path(out).resolve()
+
+
+def staged_tree(root: Path):
+    code, out, err = run_git(root, ["write-tree"])
+    if code != 0:
+        raise SystemExit("git write-tree 失败：%s" % err)
+    return out
+
+
+def temp_commit(root: Path, tree: str, parent: str):
+    args = ["commit-tree", tree]
+    if parent:
+        args += ["-p", parent]
+    args += ["-m", "ship-it pre-commit check"]
+    env = os.environ.copy()
+    env.setdefault("GIT_AUTHOR_NAME", "ship-it pre-commit")
+    env.setdefault("GIT_AUTHOR_EMAIL", "ship-it-pre-commit@localhost")
+    env.setdefault("GIT_COMMITTER_NAME", "ship-it pre-commit")
+    env.setdefault("GIT_COMMITTER_EMAIL", "ship-it-pre-commit@localhost")
+    code, out, err = run_git(root, args, env=env)
+    if code != 0:
+        raise SystemExit("git commit-tree 失败：%s" % err)
+    return out
+
+
+def spec_date(name: str):
+    import re
+    match = re.match(r"^(\d{4})-(\d{2})-(\d{2})-", Path(name).name)
+    if not match:
+        return None
+    try:
+        return date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    except ValueError:
+        return None
+
+
+def _spec_status(path: Path):
+    """读取 spec front matter 的 status 字段（C8[A4] 用于过滤 paused spec）。"""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    head = text.split("---", 2)
+    front = head[1] if len(head) >= 3 else ""
+    for line in front.splitlines():
+        if line.strip().startswith("status:"):
+            return line.split(":", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
+def active_specs(root: Path):
+    code, out, _err = run_git(root, ["ls-files", "docs/specs/*.md", "ship-it/docs/specs/*.md"])  # legacy-layout
+    if code != 0:
+        return []
+    result = []
+    for rel in out.splitlines():
+        rel = rel.strip().replace("\\", "/")
+        if not rel:
+            continue
+        parsed_date = spec_date(rel)
+        if parsed_date is None or parsed_date < NEW_RULES_FROM:
+            continue
+        path = root / rel
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        head = text.split("---", 2)
+        front = head[1] if len(head) >= 3 else ""
+        status = ""
+        for line in front.splitlines():
+            if line.strip().startswith("status:"):
+                status = line.split(":", 1)[1].strip().strip('"').strip("'")
+                break
+        if status in ("signed", "accepted"):
+            result.append(rel)
+    return result
+
+
+def run_check(root: Path, base: str, head: str, specs):
+    failures = []
+    outputs = []
+    for spec in specs:
+        proc = subprocess.run(
+            [sys.executable, str(CHECK_SPEC), spec, "--stage", "spec", "--git-check", "--base", base, "--head", head],
+            cwd=str(root),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
+            errors="replace",
+        )
+        output = (proc.stdout or "") + (proc.stderr or "")
+        outputs.append({"spec": spec, "exit": proc.returncode, "output": output})
+        if proc.returncode != 0:
+            failures.append(spec)
+    return failures, outputs
+
+
+def _is_doc_path(path: str) -> bool:
+    """与 check_spec 的 is_doc_path 同口径：spec/reviews/CHANGELOG 算文档，其余算实现。"""
+    p = path.replace("\\", "/")
+    prefixes = ("docs/specs/", "docs/reviews/", "ship-it/docs/specs/", "ship-it/docs/reviews/")  # legacy-layout
+    name = p.rsplit("/", 1)[-1].upper()
+    if name == "CHANGELOG.MD":
+        return True
+    if p == "docs/manifest.yaml":
+        return True
+    return p.startswith(prefixes) and p.lower().endswith((".md", ".html", ".yaml", ".yml"))
+
+
+def check(root: Path, base_override=None, as_json=False, allow_missing_origin_main=False):
+    code, _out, _err = run_git(root, ["diff", "--cached", "--name-only"])
+    if code != 0:
+        print("FAIL: git diff --cached 失败")
+        return 1
+    staged = [line.strip().replace("\\", "/") for line in _out.splitlines() if line.strip()]
+    if not staged:
+        print("PASS: 无暂存变更，跳过 pre-commit 闸门")
+        return 0
+
+    # v6.2.1 C2（#75）：团队模式下实现写入必须有开发角色派发；非团队模式 / 无实现变更自动 SKIP
+    gate_ok, gate_messages = team_writes_gate(root)
+    for message in gate_messages[:-1]:
+        print("INFO: " + message)
+    if gate_messages:
+        print(("PASS: " if gate_ok else "FAIL: ") + gate_messages[-1])
+    if not gate_ok:
+        return 1
+
+    base = base_override
+    if not base:
+        code, mb, _err = run_git(root, ["merge-base", "origin/main", "HEAD"])
+        if code != 0 or not mb.strip():
+            if allow_missing_origin_main:
+                base = "HEAD"
+                print("WARN: origin/main 不可用，按 --allow-missing-origin-main 回退 HEAD")
+            else:
+                print("FAIL: 无法确定 origin/main 基线（先 git fetch origin）；"
+                      "确需跳过请显式加 --allow-missing-origin-main")
+                return 1
+        else:
+            base = mb.strip()
+    code, parent, _err = run_git(root, ["rev-parse", "--verify", "--quiet", "HEAD"])
+    parent = parent if code == 0 else ""
+    tree = staged_tree(root)
+    head = temp_commit(root, tree, parent)
+
+    changed_specs = []
+    code, out, _err = run_git(root, ["diff", "--name-only", base, head])
+    if code == 0:
+        changed_specs = [item.strip() for item in out.splitlines()
+                         if (item.strip().startswith("ship-it/docs/specs/") or item.strip().startswith("docs/specs/"))  # legacy-layout
+                         and item.strip().endswith(".md")
+                         and spec_date(item.strip()) is not None
+                         and spec_date(item.strip()) >= NEW_RULES_FROM]
+    specs = sorted(set(changed_specs))
+    # C8[A4]：过滤掉 paused spec（废弃契约流程中旧 spec 置 paused 是合法状态，不应被 spec-first 闸门拦截）
+    specs = [s for s in specs if _spec_status(root / s) not in ("paused",)]
+    if not specs:
+        code, changed_out, _err = run_git(root, ["diff", "--name-only", base, head])
+        impl_changed = [p.strip() for p in (changed_out or "").splitlines()
+                        if p.strip() and not _is_doc_path(p.strip())]
+        if impl_changed:
+            print("FAIL: 未提交契约就写实现：%s" % "、".join(impl_changed[:5]))
+            return 1
+        print("PASS: 无 spec 变更且无实现变更，跳过 pre-commit 闸门（staged=%d）" % len(staged))
+        return 0
+
+    failures, outputs = run_check(root, base, head, specs)
+    if as_json:
+        print(json.dumps({"ok": not failures, "base": base, "head": head, "staged": staged,
+                          "specs": outputs}, ensure_ascii=False, indent=2))
+    else:
+        for item in outputs:
+            print("--- %s (exit %d)" % (item["spec"], item["exit"]))
+            print(item["output"].rstrip())
+        print("PASS: pre-commit spec-first 闸门（%s）" % "、".join(specs) if not failures
+              else "FAIL: pre-commit spec-first 闸门失败：%s" % "、".join(failures))
+    return 0 if not failures else 1
+
+
+def install_hooks(root: Path, force=False):
+    code, hooks_dir, err = run_git(root, ["rev-parse", "--git-path", "hooks"])
+    if code != 0:
+        print("FAIL: 无法定位 hooks 目录：%s" % err)
+        return 1
+    hooks = Path(hooks_dir)
+    if not hooks.is_absolute():
+        hooks = (root / hooks)
+    hooks = Path(os.path.realpath(str(hooks)))
+    if not is_inside(hooks, root):
+        print("FAIL: hook 目录越出仓库根：%s（C3：core.hooksPath 不得越界）" % hooks)
+        return 1
+    hooks.mkdir(parents=True, exist_ok=True)
+    hook = hooks / "pre-commit"
+    if hook.exists():
+        try:
+            existing = hook.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            existing = ""
+        if HOOK_MARKER not in existing and not force:
+            print("FAIL: 已存在非 ship-it pre-commit hook：%s；确认后用 --force 覆盖" % hook)
+            return 1
+    with open(str(hook), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(HOOK_BODY)
+    try:
+        os.chmod(str(hook), 0o755)
+    except OSError:
+        pass
+    print("PASS: 已安装 pre-commit hook：%s" % hook)
+    return 0
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description="v4.7.1 C10 spec-first pre-commit gate")
+    parser.add_argument("command", nargs="?", choices=["check", "install-hooks"], default="check",
+                        help="check（默认）或 install-hooks")
+    parser.add_argument("--root", default=".", help="仓库根（默认当前目录）")
+    parser.add_argument("--base", help="git 基准 ref（默认 HEAD；pre-commit 与父提交比较）")
+    parser.add_argument("--allow-missing-origin-main", action="store_true",
+                        help="origin/main 不可用时回退 HEAD（默认 fail-closed）")
+    parser.add_argument("--force", action="store_true", help="install-hooks 覆盖已有 hook")
+    parser.add_argument("--json", action="store_true", help="JSON 输出")
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    root = detect_root(Path(args.root).resolve())
+    if args.command == "install-hooks":
+        return install_hooks(root, force=args.force)
+    return check(root, base_override=args.base, as_json=args.json,
+                 allow_missing_origin_main=args.allow_missing_origin_main)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

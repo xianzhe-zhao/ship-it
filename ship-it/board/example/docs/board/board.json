@@ -1,0 +1,426 @@
+{
+  "schema": 2,
+  "meta": {
+    "project": "example",
+    "spec": "docs/specs/2026-12-04-board-demo.md",
+    "revision": "1",
+    "sign_hash": "3a7f5c9e2b8d4f6a1c0e7b3d9a5f2e8c4b1d6a9e7c3f0b5d8a2e6c1f4b7d0a93",
+    "status": "signed",
+    "track": "",
+    "mode": "",
+    "issue": "",
+    "updated": "2026-12-04T10:28:00+08:00"
+  },
+  "current": {
+    "step": 3,
+    "name": "编码 + 自检",
+    "gate": "check_roles start",
+    "gate_state": "FAIL",
+    "elapsed": "18m",
+    "next": "测试两支柱"
+  },
+  "conflicts": [],
+  "rings": [
+    {
+      "id": 1,
+      "name": "需求分析",
+      "state": "done",
+      "gate": "check_spec draft",
+      "elapsed": "9m",
+      "note": "四零件齐"
+    },
+    {
+      "id": 2,
+      "name": "spec 契约 + 签约",
+      "state": "done",
+      "gate": "check_roles sign",
+      "elapsed": "21m",
+      "note": "sign_hash 已写"
+    },
+    {
+      "id": 3,
+      "name": "编码 + 自检",
+      "state": "active",
+      "gate": "check_roles start",
+      "elapsed": "18m",
+      "note": ""
+    },
+    {
+      "id": 4,
+      "name": "测试两支柱",
+      "state": "pending",
+      "gate": "",
+      "elapsed": "",
+      "note": ""
+    },
+    {
+      "id": 5,
+      "name": "契约核销",
+      "state": "pending",
+      "gate": "",
+      "elapsed": "",
+      "note": ""
+    },
+    {
+      "id": 6,
+      "name": "用户验收",
+      "state": "pending",
+      "gate": "",
+      "elapsed": "",
+      "note": ""
+    },
+    {
+      "id": 7,
+      "name": "版本 + PR",
+      "state": "pending",
+      "gate": "",
+      "elapsed": "",
+      "note": ""
+    },
+    {
+      "id": 8,
+      "name": "发布正式系统",
+      "state": "pending",
+      "gate": "",
+      "elapsed": "",
+      "note": ""
+    },
+    {
+      "id": 9,
+      "name": "清理 + 记录",
+      "state": "pending",
+      "gate": "",
+      "elapsed": "",
+      "note": ""
+    }
+  ],
+  "gates": [
+    {
+      "name": "check_spec",
+      "stage": "draft",
+      "step": 1,
+      "exit": 0,
+      "at": "2026-12-04T09:00:00+08:00",
+      "log": "docs/reviews/gate-draft.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_spec",
+      "stage": "spec",
+      "step": 2,
+      "exit": 0,
+      "at": "2026-12-04T09:10:00+08:00",
+      "log": "docs/reviews/gate-spec.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "sign",
+      "step": 2,
+      "exit": 0,
+      "at": "2026-12-04T09:25:00+08:00",
+      "log": "docs/reviews/gate-sign.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_roles",
+      "stage": "start",
+      "step": 3,
+      "exit": 0,
+      "at": "2026-12-04T10:05:00+08:00",
+      "log": "docs/reviews/gate-start.log",
+      "result": "PASS"
+    },
+    {
+      "name": "check_docs",
+      "stage": "verify",
+      "step": 3,
+      "exit": 1,
+      "at": "2026-12-04T10:28:00+08:00",
+      "log": "docs/reviews/gate-docs.log",
+      "result": "FAIL"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-001",
+      "at": "2026-12-04T09:20:00+08:00",
+      "step": 2,
+      "question": "看板数据源用 JSON 还是 Markdown",
+      "options": [
+        "A board.json（机器可读）",
+        "B board.md（人手写）"
+      ],
+      "chosen": "A",
+      "decided_by": "user",
+      "rationale": "要能被 check_board.py 机器校验，Markdown 解析不可靠",
+      "evidence": [
+        "docs/specs/2026-12-04-board-demo.md#1-背景与目标"
+      ],
+      "reversible": true
+    },
+    {
+      "id": "D-002",
+      "at": "2026-12-04T09:44:00+08:00",
+      "step": 2,
+      "question": "看板生成器要不要引入前端框架",
+      "options": [
+        "A 零依赖单文件",
+        "B React + Vite"
+      ],
+      "chosen": "A",
+      "decided_by": "agent",
+      "rationale": "要能离线双击打开、能进 git 审计，框架会带来构建依赖",
+      "evidence": [
+        "docs/specs/2026-12-04-board-demo.md#5-契约条款"
+      ],
+      "reversible": true
+    }
+  ],
+  "patrol": [
+    {
+      "at": "2026-12-04T10:25:00+08:00",
+      "type": "patrol",
+      "by": "auditor",
+      "round": 1,
+      "members": [
+        "lead",
+        "builder",
+        "tester"
+      ],
+      "abnormal": 0,
+      "last_active_at": "2026-12-04T10:25:00+08:00",
+      "_line": 12
+    }
+  ],
+  "pauses": [],
+  "reviews": [
+    {
+      "at": "2026-12-04T10:26:00+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J2",
+      "verdict": "PASS",
+      "report": "docs/reviews/gate-start.log",
+      "_line": 13
+    }
+  ],
+  "tests": [
+    {
+      "at": "2026-12-04T10:27:00+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1",
+        "C2"
+      ],
+      "cases": 12,
+      "pass": 11,
+      "fail": 1,
+      "skip": 0,
+      "report": "docs/reviews/gate-docs.log",
+      "_line": 14
+    }
+  ],
+  "blocks": [
+    {
+      "id": "K-1",
+      "desc": "check_docs 红：team-mode 有旧口径",
+      "since": "2026-12-04T10:21:00+08:00",
+      "rounds": 1,
+      "state": "open",
+      "evidence": []
+    }
+  ],
+  "blocks_closed": [],
+  "backlog": [
+    {
+      "id": "B-1",
+      "desc": "看板支持按环折叠历史",
+      "severity": "P2",
+      "source": "2026-12-04 讨论",
+      "state": "open",
+      "evidence": []
+    }
+  ],
+  "backlog_closed": [],
+  "stats": {
+    "events": 15,
+    "done": 2,
+    "total": 9,
+    "gates": 5,
+    "decisions": 2
+  },
+  "recent": [
+    {
+      "at": "2026-12-04T09:00:00+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "draft",
+      "step": 1,
+      "exit": 0,
+      "log": "docs/reviews/gate-draft.log"
+    },
+    {
+      "at": "2026-12-04T09:05:00+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 1,
+      "state": "done",
+      "gate": "check_spec draft",
+      "elapsed": "9m",
+      "note": "四零件齐"
+    },
+    {
+      "at": "2026-12-04T09:10:00+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_spec",
+      "stage": "spec",
+      "step": 2,
+      "exit": 0,
+      "log": "docs/reviews/gate-spec.log"
+    },
+    {
+      "at": "2026-12-04T09:20:00+08:00",
+      "type": "decision",
+      "by": "user",
+      "id": "D-001",
+      "step": 2,
+      "question": "看板数据源用 JSON 还是 Markdown",
+      "options": [
+        "A board.json（机器可读）",
+        "B board.md（人手写）"
+      ],
+      "chosen": "A",
+      "rationale": "要能被 check_board.py 机器校验，Markdown 解析不可靠",
+      "evidence": [
+        "docs/specs/2026-12-04-board-demo.md#1-背景与目标"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-04T09:25:00+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "sign",
+      "step": 2,
+      "exit": 0,
+      "log": "docs/reviews/gate-sign.log"
+    },
+    {
+      "at": "2026-12-04T09:30:00+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 2,
+      "state": "done",
+      "gate": "check_roles sign",
+      "elapsed": "21m",
+      "note": "sign_hash 已写"
+    },
+    {
+      "at": "2026-12-04T09:44:00+08:00",
+      "type": "decision",
+      "by": "lead",
+      "id": "D-002",
+      "step": 2,
+      "question": "看板生成器要不要引入前端框架",
+      "options": [
+        "A 零依赖单文件",
+        "B React + Vite"
+      ],
+      "chosen": "A",
+      "rationale": "要能离线双击打开、能进 git 审计，框架会带来构建依赖",
+      "evidence": [
+        "docs/specs/2026-12-04-board-demo.md#5-契约条款"
+      ],
+      "reversible": true
+    },
+    {
+      "at": "2026-12-04T10:05:00+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_roles",
+      "stage": "start",
+      "step": 3,
+      "exit": 0,
+      "log": "docs/reviews/gate-start.log"
+    },
+    {
+      "at": "2026-12-04T10:10:00+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 3,
+      "state": "active",
+      "gate": "check_roles start",
+      "elapsed": "18m",
+      "note": ""
+    },
+    {
+      "at": "2026-12-04T10:20:00+08:00",
+      "type": "backlog",
+      "by": "lead",
+      "id": "B-1",
+      "desc": "看板支持按环折叠历史",
+      "severity": "P2",
+      "source": "2026-12-04 讨论"
+    },
+    {
+      "at": "2026-12-04T10:21:00+08:00",
+      "type": "block",
+      "by": "lead",
+      "id": "K-1",
+      "desc": "check_docs 红：team-mode 有旧口径",
+      "rounds": 1
+    },
+    {
+      "at": "2026-12-04T10:25:00+08:00",
+      "type": "patrol",
+      "by": "auditor",
+      "round": 1,
+      "members": [
+        "lead",
+        "builder",
+        "tester"
+      ],
+      "abnormal": 0,
+      "last_active_at": "2026-12-04T10:25:00+08:00"
+    },
+    {
+      "at": "2026-12-04T10:26:00+08:00",
+      "type": "review",
+      "by": "referee",
+      "role": "referee",
+      "stage": "J2",
+      "verdict": "PASS",
+      "report": "docs/reviews/gate-start.log"
+    },
+    {
+      "at": "2026-12-04T10:27:00+08:00",
+      "type": "test",
+      "by": "tester",
+      "clauses": [
+        "C1",
+        "C2"
+      ],
+      "cases": 12,
+      "pass": 11,
+      "fail": 1,
+      "skip": 0,
+      "report": "docs/reviews/gate-docs.log"
+    },
+    {
+      "at": "2026-12-04T10:28:00+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "check_docs",
+      "stage": "verify",
+      "step": 3,
+      "exit": 1,
+      "log": "docs/reviews/gate-docs.log"
+    }
+  ]
+}
