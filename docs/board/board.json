@@ -9,16 +9,16 @@
     "track": "feature",
     "mode": "3 大改（团队）",
     "issue": "记录并跟进（#72/#73/#74/#78）",
-    "updated": "2026-12-11T08:53:00+08:00",
+    "updated": "2026-12-11T09:24:30+08:00",
     "rounds": 7
   },
   "current": {
-    "step": 7,
-    "name": "版本 + PR",
-    "gate": "check_roles accept",
+    "step": 8,
+    "name": "发布正式系统",
+    "gate": "",
     "gate_state": "PENDING",
     "elapsed": "",
-    "next": "发布正式系统"
+    "next": "清理 + 记录"
   },
   "conflicts": [],
   "rings": [
@@ -73,10 +73,10 @@
     {
       "id": 7,
       "name": "版本 + PR",
-      "state": "active",
+      "state": "done",
       "gate": "check_roles accept",
       "elapsed": "",
-      "note": "版本 6.3.0 + PR 准备"
+      "note": "版本 6.3.0 + PR #80 已创建（CI pass），等待用户合并"
     },
     {
       "id": 8,
@@ -1318,6 +1318,15 @@
       "exit": 0,
       "at": "2026-12-11T08:52:00+08:00",
       "log": "docs/reviews/r3/2026-12-10-gate-step6-accept.log",
+      "result": "PASS"
+    },
+    {
+      "name": "pr-ci",
+      "stage": "step7",
+      "step": 7,
+      "exit": 0,
+      "at": "2026-12-11T09:24:00+08:00",
+      "log": "docs/reviews/r3/2026-12-10-pr-ci.log",
       "result": "PASS"
     }
   ],
@@ -2862,10 +2871,10 @@
     }
   ],
   "stats": {
-    "events": 405,
-    "done": 6,
+    "events": 407,
+    "done": 7,
     "total": 9,
-    "gates": 136,
+    "gates": 137,
     "decisions": 56
   },
   "recent": [
@@ -7453,6 +7462,26 @@
       "gate": "check_roles accept",
       "elapsed": "",
       "note": "版本 6.3.0 + PR 准备"
+    },
+    {
+      "at": "2026-12-11T09:24:00+08:00",
+      "type": "gate",
+      "by": "gate",
+      "name": "pr-ci",
+      "stage": "step7",
+      "step": 7,
+      "exit": 0,
+      "log": "docs/reviews/r3/2026-12-10-pr-ci.log"
+    },
+    {
+      "at": "2026-12-11T09:24:30+08:00",
+      "type": "ring",
+      "by": "lead",
+      "id": 7,
+      "state": "done",
+      "gate": "check_roles accept",
+      "elapsed": "",
+      "note": "版本 6.3.0 + PR #80 已创建（CI pass），等待用户合并"
     }
   ]
 }

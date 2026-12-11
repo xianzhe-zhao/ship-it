@@ -403,3 +403,5 @@
 {"at": "2026-12-11T08:52:00+08:00", "type": "gate", "by": "gate", "name": "check_spec", "stage": "step6-accept", "step": 6, "exit": 0, "log": "docs/reviews/r3/2026-12-10-gate-step6-accept.log"}
 {"at": "2026-12-11T08:52:30+08:00", "type": "ring", "by": "lead", "id": 6, "state": "done", "gate": "check_spec accept", "elapsed": "", "note": "用户 2026-12-11T08:47:30 严格「验收」；J4 PASS"}
 {"at": "2026-12-11T08:53:00+08:00", "type": "ring", "by": "lead", "id": 7, "state": "active", "gate": "check_roles accept", "elapsed": "", "note": "版本 6.3.0 + PR 准备"}
+{"at": "2026-12-11T09:24:00+08:00", "type": "gate", "by": "gate", "name": "pr-ci", "stage": "step7", "step": 7, "exit": 0, "log": "docs/reviews/r3/2026-12-10-pr-ci.log"}
+{"at": "2026-12-11T09:24:30+08:00", "type": "ring", "by": "lead", "id": 7, "state": "done", "gate": "check_roles accept", "elapsed": "", "note": "版本 6.3.0 + PR #80 已创建（CI pass），等待用户合并"}
