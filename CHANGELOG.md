@@ -2,6 +2,10 @@
 
 > 本仓库的分发记录。skill 自身的版本变更见 [`ship-it/CHANGELOG.md`](ship-it/CHANGELOG.md)。
 
+## 6.3.0（2026-12-10）
+
+ship-it v6.3.0（minor，看板可读性 + Discovery + 术语统一 + 测试真实环境）：#72 看板 9 项；#73 Discovery 模式与立项闸门；#74 需求澄清 → 需求分析（看板环 1 / SKILL / references / runbook / 模板）；#78 测试员真实环境（报告须写 Playwright 路径 / 版本 / 浏览器 / 是否降级）；B-50/B-52/B-53/B-38 四条 backlog 小修。C1–C17 / A1–A17 全绿。详见 `ship-it/CHANGELOG.md`。
+
 ## 6.2.1（2026-12-10）
 
 ship-it v6.2.1（patch，流程护栏 #75/#76）：主脑职责边界硬规则 + `check_team_writes` 机器校验 + `role_dispatch` 事件；新 spec 日期 = 北京时间当天（check_docs/check_spec + CI TZ）；v6.2.0 主脑实现作废入 patch 与 failure-log。详见 `ship-it/CHANGELOG.md`。

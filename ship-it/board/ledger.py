@@ -71,7 +71,7 @@ CONFIG_NAME = "config.json"
 
 # 9 步（与 SKILL.md 流程总览一致）
 STEPS = [
-    (1, "需求澄清"),
+    (1, "需求分析"),
     (2, "spec 契约 + 签约"),
     (3, "编码 + 自检"),
     (4, "测试两支柱"),
@@ -207,20 +207,26 @@ def _rel(p: Path | None, root: Path | None) -> str:
 # ---------------------------------------------------------------- spec 读取
 
 def read_spec(path: Path) -> dict:
-    """只读 front matter 的 status / sign_hash / revision / name。"""
+    """只读 front matter 的 status / sign_hash / revision / name。
+
+    v6.3.0 C13：同时解析 `spec_revision` 与 `revision`，前者优先（旧 spec 只写
+    `revision:` 仍可读）；看板头部「修订」取 out["revision"]。
+    """
     if not path or not path.exists():
         return {}
     lines = read_text(path).splitlines()
     if not lines or lines[0].strip() != "---":
         return {}
     out: dict[str, str] = {}
-    pat = re.compile(r"^(status|sign_hash|revision|name|accepted_at|signed_at)\s*:\s*(.+?)\s*$")
+    pat = re.compile(r"^(status|sign_hash|spec_revision|revision|name|accepted_at|signed_at)\s*:\s*(.+?)\s*$")
     for line in lines[1:]:
         if line.strip() == "---":
             break
         m = pat.match(line)
         if m:
             out[m.group(1)] = m.group(2).strip().strip("\"'")
+    if out.get("spec_revision"):
+        out["revision"] = out["spec_revision"]
     return out
 
 
@@ -409,9 +415,11 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
             tests.append(ev)
         elif t == "block":
             bid = ev.get("id", "")
+            previous = blocks.get(bid) or {}
             blocks[bid] = {
                 "id": bid,
-                "desc": ev.get("desc", ""),
+                # v6.3.0 C16：关闭事件常不带 desc，沿用上一条同 id 的描述，避免看板出现 null
+                "desc": ev.get("desc") or previous.get("desc") or "",
                 "since": ev.get("at", ""),
                 "rounds": ev.get("rounds", 1),
                 "state": ev.get("state") or "open",
@@ -419,9 +427,11 @@ def derive(events: list[dict], spec: dict, spec_path: Path | None, project: str 
             }
         elif t == "backlog":
             bid = ev.get("id", "")
+            previous = backlog.get(bid) or {}
             backlog[bid] = {
                 "id": bid,
-                "desc": ev.get("desc", ""),
+                # v6.3.0 C16：关闭事件常不带 desc，沿用上一条同 id 的描述，避免看板出现 null
+                "desc": ev.get("desc") or previous.get("desc") or "",
                 "severity": ev.get("severity", "P2"),
                 "source": ev.get("source", ""),
                 "state": ev.get("state") or "open",

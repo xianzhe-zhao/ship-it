@@ -1,7 +1,7 @@
 ---
 name: ship-it
-description: "代码变更→测试→发布（契约模式），9 步不跳步：澄清→spec 签约→编码→测试→核销→验收→PR→发布→清理。用户提出需要修改代码并最终交付/发布的需求时启用。签约/验收分别只认只含“签约”“验收”两个字的用户消息；核销与全文一致性由机器校验。团队模式含代码安全员/监察员/裁判员。触发词：改代码、修 bug、加功能、重构、需求评审、安全审查、漏洞、写个 spec、契约、验收标准、写测试、回归测试、E2E、视觉自测、准备 PR、版本号、发布、上线、deploy、release。"
-version: 6.2.1
+description: "代码变更→测试→发布（契约模式），9 步不跳步：需求分析→spec 签约→编码→测试→核销→验收→PR→发布→清理。用户提出需要修改代码并最终交付/发布的需求时启用。签约/验收分别只认只含“签约”“验收”两个字的用户消息；核销与全文一致性由机器校验。团队模式含代码安全员/监察员/裁判员。触发词：改代码、修 bug、加功能、重构、需求评审、安全审查、漏洞、写个 spec、契约、验收标准、写测试、回归测试、E2E、视觉自测、准备 PR、版本号、发布、上线、deploy、release。"
+version: 6.3.0
 ---
 
 # ship-it（开发发布工作流 · 契约模式）
@@ -30,7 +30,8 @@ version: 6.2.1
 ## 文件地图
 
 - `references/rule-style.md` 文本铁律与硬禁用词；`references/security-review.md` 周期安全审查 playbook；`references/security-kb.md` 代码安全员审查库。
-- `references/spec-template.md` spec 模板（签约/验收块、入口清单、P1..Pn、5 列核销、5 变更轨道、C 条款 revision+修订台账、四零件清晰度自评、ai/human 验收方式）；`references/clarification.md` 澄清与签约细则（v5.5.0 C5 新建：Step 1 追问纪律/决策包/定稿判定、Step 2 方案自审七项/hash_scope/三分流/作废重立项/mini-spec 细则，SKILL 留钩子）；`references/self-check.md` 自检与坐标断言；`references/project-adaptation.md` 项目接入；`references/team-mode.md` 团队角色与派发协议；`references/role-glossary.md` 角色术语表（v5.0.0 新建，角色名规范与别名映射）；`references/term-glossary.md` 流程术语词典（v5.2.1 新建 C5，check_terms/check_terms 共享单一词典源）。
+- `references/spec-template.md` spec 模板（签约/验收块、入口清单、P1..Pn、5 列核销、5 变更轨道、C 条款 revision+修订台账、四零件清晰度自评、ai/human 验收方式）；`references/clarification.md` 需求分析与签约细则（v5.5.0 C5 新建：Step 1 追问纪律/决策包/定稿判定、Discovery 细则、Step 2 方案自审七项/hash_scope/三分流/作废重立项/mini-spec 细则，SKILL 留钩子）；`references/self-check.md` 自检与坐标断言。
+- `references/project-adaptation.md` 项目接入；`references/team-mode.md` 团队角色与派发协议；`references/role-glossary.md` 角色术语表（v5.0.0 新建，角色名规范与别名映射）；`references/term-glossary.md` 流程术语词典（v5.2.1 新建 C5，check_terms/check_terms 共享单一词典源）。
 - `scripts/check_spec.py` spec 四阶段（draft/spec/verify/accept）与 `--git-check`（v5.2.0 扩展 C9 条款 revision 校验）；`scripts/check_roles.py` 闸门（`--stage start|pause|sign|verify|accept`）；`scripts/check_docs.py` 全文一致性（默认选文件名版本号最高的 spec）；`scripts/check_text.py` 文本质量；`scripts/check_terms.py` 角色术语扫描（v5.0.0 新建）；`scripts/check_writes_before_sign.py` 规划期只读保护（v5.2.0 新建 C5，事前拦截签约前实现文件改动）；`scripts/spec_flow.py` sign/accept/reconcile 一条命令（v5.2.1 新建 C3）；`scripts/local_check.py` 本地复刻 CI 六步七跑（v6.1.0 扩展 scan_docs）。
 - `scripts/guard_large_write.py` 大文件写保护；`scripts/pre_commit_check.py` pre-commit（`check` / `install-hooks`，`--base` 默认 `HEAD`）；`scripts/install-hooks.py` 安装 git pre-commit hook；`scripts/spec_hash.py` spec 哈希计算；`scripts/watchdog_daemon.py` 监察员常驻守护（v5.0.0 新建 C34）。
 - `board/` 看板工具：`ledger.py`（emit / new-round / derive / status / config；emit 支持 `--args-file` JSON 传参防 shell 吃参）、`gen-board.mjs`（生成 BOARD.html + BOARD.md，产物超 300KB 自动退化只嵌最近 200 条）、`check_board.py`（A/B/C 三层校验 + `--protect-evidence` 证据白名单）、`DESIGN.md`（视觉规范）、`README.md`（用法与反例）。
@@ -71,7 +72,7 @@ version: 6.2.1
 
 ## 主脑职责边界（硬规则，v6.2.1 C1 / issue #75）
 
-- **只写文档与契约**：主脑可写 spec、契约、澄清与复盘记录、编排与汇总、看板事件；**不得 edit 实现文件**。
+- **只写文档与契约**：主脑可写 spec、契约、需求分析与复盘记录、编排与汇总、看板事件；**不得 edit 实现文件**。
 - **实现文件禁用清单**：`ship-it/scripts/`、`ship-it/board/`、`tests/`、`src/`、`lib/`、`app/`。这些目录主脑只读 review，不落笔。
 - **团队模式**：实现由前端开发 / 后端开发 subagent 写；主脑派发前先 `ledger.py emit role_dispatch`（role / scope / source / reason），首个开发写任务落 `tmp/first-write.json`。
 - **机器校验**：`check_team_writes.py --root . --spec <spec>` 退出码 1 = 有实现变更但无开发派发或派发晚于首写；pre-commit 与 `check_roles --stage verify` 都会调用。
@@ -89,7 +90,7 @@ version: 6.2.1
 
 | 阶段 | 步骤 | 产出物 | 闸门 |
 |---|---|---|---|
-| ① 问清楚 | 1 需求澄清与提示词优化 | 优化后需求 + 澄清记录 | 需求无歧义、技术可行 |
+| ① 问清楚 | 1 需求分析与提示词优化 | 优化后需求 + 需求分析记录 | 需求无歧义、技术可行 |
 | ② 说清楚 | 2 方案自审 + 技术蓝图 + spec 落盘 | spec（含方案自审/技术蓝图/入口清单） | 三问全过；用户严格“签约”；`check_spec --stage spec` 退出码 0 |
 | ③ 写代码 | 3 编码 + 自检 | 构建通过 | `check_roles --stage start` 退出码 0；语法/测试/门禁通过；UI 坐标断言；六项复查；>50KB guard 通过 |
 | ④ 可验证 | 4 测试（两支柱）+ 部署测试系统 | 用例（名字带条款号）+ 回归报告 | 核心没修坏；每条 C 有用例；入口逐条跳转；SKIP 退出码 2 |
@@ -111,7 +112,7 @@ version: 6.2.1
 
 | Step | 记什么 | 谁写 |
 |---|---|---|
-| 1 澄清 | `backlog`（待问项） | 主脑 |
+| 1 需求分析 | `backlog`（待问项） | 主脑 |
 | 2 spec | `decision`（口径 A/B）+ `ring 2 done` | 用户 / 主脑 |
 | 3 编码 | `ring 3 active` → `done` | 主脑 |
 | 4 测试 | `test`（条款 / 用例 / 通过 / 失败 / 跳过 / 报告） | 测试员 |
@@ -138,12 +139,19 @@ python ship-it/board/check_board.py --root .
 
 开新一轮一律用 `ledger.py new-round --spec <新 spec>`（v5.5.0 C1）：一条命令写 round 事件 + 锁定契约 + derive，九环归零、进度归零、门禁追溯按轮界切分，旧轮事件全量可查；不再手工连发 `ring pending` 模拟复位。
 
-## Step 1：需求澄清与提示词优化（每次做，分轻重）
+## Discovery（Step 0，所有新需求）
 
-- 三种手段按需组合：①联网搜索 ②向用户提问（有歧义点一次性问完）③主脑优化（口语化需求重写为专业、准确、可执行描述）；输出 = 优化后需求 + 需求澄清记录（原始→优化+说明+用户问答）→ spec 第 1 节，签约时展示给用户确认。
+收到需求先 Discovery：不写 spec、不派团队、不建看板轮次。
+- **11 项内容清单**（不是 11 轮）：目标 / 现状 / 谁受影响 / 使用场景 / 做什么 / 不做什么 / 约束 / 怎么算完成 / 风险与回滚 / 依赖与影响面 / 优先级时间。主脑按需决定聊几轮，不设上限；次要项由主脑（团队模式可派需求分析师）自填，不打扰用户。
+- **第二轮**：开头确认单干还是团队；聊完问三个固定问题——轨道（feature/bug/refactor/perf/framework/spike）/ 形态（0 单干–3 大改）/ issue 口径（不记录/只记录/记录并跟进），均带推荐。跟用户聊需求用大白话，新词先解释再使用。
+- **立项闸门**：用户消息 `strip()` 严格等于「立项」才继续（继续/同意/可以/开始 都不算）；立项前不写 spec、不出分析页、不派团队。立项记录（原话要点 + 时间 + 范围）写进 spec §1；`check_spec --stage draft` 对文件名日期 ≥ 2026-12-10 的新 spec 校验 §1 含「立项」关键词。立项后先出分析页（选项 / 推荐 / 理由 / 决策树）再落 spec；记录落 `docs/reviews/<date>-discovery.md`。细则见 `references/clarification.md` §0。
+
+## Step 1：需求分析与提示词优化（每次做，分轻重）
+
+- 三种手段按需组合：①联网搜索 ②向用户提问（有歧义点一次性问完）③主脑优化（口语化需求重写为专业、准确、可执行描述）；输出 = 优化后需求 + 需求分析记录（原始→优化+说明+用户问答）→ spec 第 1 节，签约时展示给用户确认。
 - 决策树+分轮追问：按依赖分轮，每问附推荐与理由，事实/决策分离；**每轮第一步摆决策包三项（轨道 / 形态 / issue 口径）带推荐请用户确认**，写进 spec §1 与看板徽标，issue 口径只问不拦；每轮 3–5 问、**用选择器提问**（DSH `ask_user_question`）、记录「查验 → 据此提问 → 用户答」入 spec §1。
 - **需求定稿 = 五问门槛（谁受影响 / 现状实际行为（核实过）/ 期望行为 / 为什么现在 / 怎么算完成（可观测））+ 范围锁定（做什么、不做什么、最小可用版本、失败模式与回滚）+ 草稿复核（摘要 + 条款摆给用户问「这准确吗？我哪里理解错了？」，用户明确认可才算定稿；机器闸门只做质量门）**；四零件检查单（角色/任务/背景/要求）与团队模式需求分析师/契约互审细则见 `references/clarification.md` §1。
-- 跨仓库主体确认：需求涉及 ≥2 个仓库/项目时，必须显式确认“规范基准是哪个项目？改动对象是哪个项目？”并写进需求澄清记录。
+- 跨仓库主体确认：需求涉及 ≥2 个仓库/项目时，必须显式确认“规范基准是哪个项目？改动对象是哪个项目？”并写进需求分析记录。
 - **C9[A5-P] 先分析后契约硬约束**：方案分析产出物（决策树 HTML，含选项/推荐/决策树/理由标记）未就绪不得进 Step 2 落盘 spec；Step 2 前 `check_spec.py --stage draft` 必须绿（含产出物存在性+决策树标记检查）。借 draft 先于 sign 的状态机保证"先分析后契约"，不靠人自觉。
 
 ## Step 2：方案自审 + 技术蓝图 + spec 契约落盘（签约后编码）
@@ -152,7 +160,7 @@ python ship-it/board/check_board.py --root .
 
 - 方案自审七项（写进 spec「方案自审」节）：①现有能力盘点（必须实际查）②三选一决策 A 复用 / B 扩展 / C 新建（选 C 必写复用成本 vs 新建成本对比；选 A/B 补“放弃了什么”）③影响面分析（优先 ast-grep/LSP，降级 grep 要注明精度有限）④入口清单（从实际架构扫描；无 UI 变更 → spec §2 写 `入口清单：无 UI 变更`）⑤成本预算 ⑥测试策略（3–5 条 DoD 升格 C 条款）⑦测试服务器配置（C2）：查 runbook 有无 test/staging 分支与部署脚本，有则 Step 7 先提 PR 到 test，无则直接提 main。
 - 技术蓝图（写进 spec「技术蓝图」节）：前端 / 后端 / 数据库 / 环境依赖，不涉及的写“无变更”。
-- 落盘 spec：默认 `docs/specs/YYYY-MM-DD-<英文短名>.md`，模板见 `references/spec-template.md`；节 1 背景+澄清记录 / 2 方案自审+入口清单+流程规则 P1..Pn / 3 技术蓝图 / 4 非目标 / 5 契约条款 C（前置/后置/失败/不变式，🔒 受保护）/ 6 验收标准 A / 7 边界与异常 / 8 三问+DoR。写条款四条硬标准：①可验证 ②一条一句 ③不写实现 ④失败行为必写；🔒 不可被悄悄改，改必须显式 Diff 等用户审批（防“同源共错”）。
+- 落盘 spec：默认 `docs/specs/YYYY-MM-DD-<英文短名>.md`，模板见 `references/spec-template.md`；节 1 背景+需求分析记录 / 2 方案自审+入口清单+流程规则 P1..Pn / 3 技术蓝图 / 4 非目标 / 5 契约条款 C（前置/后置/失败/不变式，🔒 受保护）/ 6 验收标准 A / 7 边界与异常 / 8 三问+DoR。写条款四条硬标准：①可验证 ②一条一句 ③不写实现 ④失败行为必写；🔒 不可被悄悄改，改必须显式 Diff 等用户审批（防“同源共错”）。
 - **日期口径（v6.2.1 C4 / issue #76）**：spec、审查记录的文件名与内容日期一律取 Asia/Shanghai 当天；同日多轮用 `-r2` 等后缀或子目录（如 `docs/reviews/r2/`），不得顺延到次日。`check_docs` / `check_spec` 校验新 spec 日期 = 北京时间今天，CI 固定 `TZ: Asia/Shanghai`。
 - 三问完整性检查（答不出任何一问 = 回去补）：①取值范围能否用正则/枚举/数值区间精确描述 ②有状态流程能否画成状态机（含触发与 guard）③每个输出的生成逻辑能否一句话描述；DoR 自检：需求无歧义、技术可行、影响面已盘。
 
@@ -233,6 +241,9 @@ python ship-it/board/check_board.py --root .
 
 用例操作方式必须与用户真实操作一致：鼠标拖选/点击/键盘输入，而不是 `editor.chain().setTextSelection()`、`element.click()`、直接改 store 等捷径；涉及定位/浮层/菜单/下拉的改动，必须真实鼠标触发（`page.mouse.move/down/up`）；技术限制必须用 API 捷径时，额外补一个“模拟用户鼠标”的对照用例；不一致以用户路径为准。根因教训：API 路径通过 ≠ 用户路径通过。
 
+### 测试真实环境（v6.3.0 C12 / #78）
+测试员开工前必须确认并配置真实浏览器环境，**未验证即降级 = FAIL**：Python `playwright` 可导入、`PLAYWRIGHT_BROWSERS_PATH` 指向浏览器目录（本项目 `D:\project\ms-playwright`）、能真实启动 Chromium 并量到 `getBoundingClientRect`；配置尝试的命令与报错原文要留证。测试报告必须有「环境」节，写清 Playwright 路径 / Playwright 版本 / 浏览器版本 / 是否降级（是 / 否）；声明降级时附尝试配置的证据（命令 + 报错或日志），否则 `check_roles --stage verify` 判红；降级仍须用户确认。
+
 ### 测试报告与 SKIP
 
 报告落 `docs/reviews/<YYYY-MM-DD>-test-report.md`：用例名、命令、退出码、SKIP 数、失败项；核销表 `- 测试报告：` 必须指向它。每个测试文件记录 `path/pre_sha256/post_sha256/run_started_at/run_finished_at`（多文件逐个记录）；`run_started_at` 晚于文件最后修改时间，运行窗口内测试文件不得变更；任一 hash 与当前文件不一致 = 证据作废。SKIP ≠ PASS：测试脚本遇 SKIP 必须退出码 2；退出码 0 + SKIP = 假绿，FAIL。四套测试在冻结快照 <5 分钟；报告记录 `run_started`/`run_finished`；慢测试标 `@slow` 并支持 `--fast`；不写死调用次数。
@@ -267,7 +278,7 @@ python ship-it/board/check_board.py --root .
 
 ## Step 7：版本号 + PR
 
-先找项目版本来源：`package.json` / `pyproject.toml` / `VERSION` / `CHANGELOG.md` 顶部 / git tag。有则按 SemVer 递增，无则从 `1.0.0` 起。在项目里明确唯一来源，别让两处版本号打架。本 skill 自身三处一致：`ship-it/SKILL.md` frontmatter、`ship-it/CHANGELOG.md`、根 `CHANGELOG.md`（当前 v6.0.1）。
+先找项目版本来源：`package.json` / `pyproject.toml` / `VERSION` / `CHANGELOG.md` 顶部 / git tag。有则按 SemVer 递增，无则从 `1.0.0` 起。在项目里明确唯一来源，别让两处版本号打架。本 skill 自身三处一致：`ship-it/SKILL.md` frontmatter、`ship-it/CHANGELOG.md`、根 `CHANGELOG.md`（当前 v6.3.0）。
 
 提交：`git checkout main && git pull` → `git checkout -b feature/<简短描述>` → `git add -A` → `git commit -m "<type>(<scope>): <摘要> [v<版本号>]"` → `git push origin <branch>` → `gh pr create --base main --head <branch>`。
 
@@ -313,7 +324,7 @@ PR 说明四块缺一不可：①版本号 + 变更摘要；②spec 契约（文
 | 新功能 | minor | `1.4.3` → `1.5.0` |
 | 破坏性更新 | major | `1.5.0` → `2.0.0` |
 
-破坏性变更必须在变更摘要里显式标注 ⚠️。本 skill 版本三处一致（当前 v6.0.1），改一处必须同步另两处。
+破坏性变更必须在变更摘要里显式标注 ⚠️。本 skill 版本三处一致（当前 v6.3.0），改一处必须同步另两处。
 
 ## 关键原则
 1. 不跳步：Step 6 用户验收不能省——自动化通过 ≠ 用户验收通过。2. 每步汇报：先更新看板再汇报，再讲做了什么 / 结果 / 下一步。3. 遇阻即停：任何一步失败停下修或等指示，不带病推进。4. spec-first：需求变更先改 spec，再派生代码与测试。5. 默认复用：A/B 优先，选 C 新建必须写成本对比。6. 自测两层性：逻辑正确（条款核销）+ 路径真实（鼠标操作 + 坐标断言）；只过第一层就交付 = 返工。7. 垃圾文件零容忍。8. 凭据纪律。9. 测试只读、只打测试环境。10. 禁止自证：agent 不可自判合规，关键节点（mini-spec 资格 / 纯文档免流程资格 / 核销 ✅ / 能力声明）必须机器可查或用户确认；执行者 ≠ 裁定者 🔒。11. 监督分离：监察员是主脑唯一汇总接口；测试员只做验收测试；代码安全员代码审查+安全检查；裁判员只审契约（不审代码/不测试）；三者只读、只报告，裁判员 PASS 不替代用户验收与机器校验；主脑不得代写审查记录、不得直接给子代理发结束令 🔒。
@@ -321,7 +332,7 @@ PR 说明四块缺一不可：①版本号 + 变更摘要；②spec 契约（文
 ## 常见坑（通用根因）
 | 坑 | 对策 |
 |---|---|
-| 需求没澄清就做方案 | Step 1 需求澄清（每次做） |
+| 需求没分析就做方案 | Step 1 需求分析（每次做） |
 | 只测 happy path | Step 4 异常路径（按 spec 声明） |
 | 属性断言当视觉验收 | Step 3 坐标数值断言 |
 | API 捷径当用户路径 | Step 4 路径真实性核销 |
@@ -348,7 +359,7 @@ PR 说明四块缺一不可：①版本号 + 变更摘要；②spec 契约（文
 ## 反偷懒红线（不可自判）
 1. 滥用 mini-spec：三条门槛由客观事实判定；任一不符 = 完整 spec；疑义时走完整 spec 或问用户。
 2. 滥用纯文档免流程：判断口径由客观事实判定；涉及流程规则/skill/agent 行为约束不可免流程。
-3. 跳过需求澄清：Step 1 每次做、分轻重；澄清记录进 spec 第 1 节并展示用户。
+3. 跳过需求分析：Step 1 每次做、分轻重；分析记录进 spec 第 1 节并展示用户。
 4. 测试从代码派生 / 核销表自填 ✅：测试从契约派生；核销 ✅ 必须有用例名+用例文件+报告路径，机器校验退出码 0。
 5. 监督角色形同虚设：报告原文必须附入汇报；无 `path:line`/命令+退出码不得 PASS；主脑不得自判核销/验收。
 ## 反越权红线（不可自判）

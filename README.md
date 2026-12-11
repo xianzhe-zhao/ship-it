@@ -8,7 +8,7 @@
 
 | skill | 版本 | 用途 | 触发 |
 |---|---|---|---|
-| [ship-it](ship-it/SKILL.md) | 6.2.1 | 代码变更 → 测试 → 发布（9 步契约流程） | 改代码、修 bug、加功能、发布、PR |
+| [ship-it](ship-it/SKILL.md) | 6.3.0 | 代码变更 → 测试 → 发布（9 步契约流程） | 改代码、修 bug、加功能、发布、PR |
 | [docs-architect](docs-architect/SKILL.md) | 1.0.0 | 文档体系审计与结构性重构（信息架构 / agent 友好 / token 效率） | 文档体系、信息架构、目录重构、迁移清单 |
 
 文档入口与地图见 [`docs/README.md`](docs/README.md)；机器索引见 [`docs/manifest.yaml`](docs/manifest.yaml)。
@@ -64,7 +64,7 @@
 
 ```
 /
-├── ship-it/                  # 入口 skill：9 步流程与闸门（6.2.1）
+├── ship-it/                  # 入口 skill：9 步流程与闸门（6.3.0）
 │   ├── SKILL.md
 │   ├── scripts/              # check_spec / check_roles / check_docs / check_text / ...
 │   ├── board/                # 看板工具（ledger / gen-board / check_board）

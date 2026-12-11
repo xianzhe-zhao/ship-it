@@ -1,45 +1,45 @@
 # 看板 · ship-it
 
-更新：2026-12-10T13:38:33+08:00 ｜ spec：docs/specs/2026-12-10-v6.2.1-process-guardrails.md ｜ 状态：accepted ｜ 修订：1
+更新：2026-12-11T09:24:30+08:00 ｜ spec：docs/specs/2026-12-10-v6.3.0-board-discovery.md ｜ 状态：accepted ｜ 修订：1
 
 ## 现在在哪
-Step 9 清理 + 记录 ｜ 门禁：cleanup（PENDING）｜ 已用： ｜ 下一步：交付完成
+Step 8 发布正式系统 ｜ 门禁：（PENDING）｜ 已用： ｜ 下一步：清理 + 记录
 
-进度：已完成 9/9 步（100%）· 当前第 9 步 清理 + 记录 ｜ 第 6 轮 ｜ 事件 377 条 ｜ 决策 54 条 ｜ 门禁 130 次
+进度：已完成 7/9 步（78%）· 当前第 8 步 发布正式系统 ｜ 第 7 轮 ｜ 事件 407 条 ｜ 决策 56 条 ｜ 门禁 137 次
 
-> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 177 条未嵌入；全量见 docs/board/board.json。
+> 退化模式（C2）：预估产物超 300KB，各视图只保留最近 200 条，更早 207 条未嵌入；全量见 docs/board/board.json。
 
 ## 环进度
 | 步 | 名称 | 状态 | 门禁 | 用时 | 备注 |
 |---|---|---|---|---|---|
-| 1 | 需求澄清 | 完成 | check_spec draft |  | Discovery R1 + 立项；分析页与契约落盘 |
-| 2 | spec 契约 + 签约 | 完成 | check_spec spec |  | 签约：用户严格「签约」 |
-| 3 | 编码 + 自检 | 完成 | check_roles start |  | 编码完成：后端开发实现 C1–C6，主脑未写实现 |
-| 4 | 测试两支柱 | 完成 | test-report |  | 测试：新增 6/6，全量 269/0/0/1 |
-| 5 | 契约核销 | 完成 | check_spec verify |  | 核销 6/6；J2/J3 PASS；安全 PASS |
-| 6 | 用户验收 | 完成 | check_spec accept |  | 用户严格「验收」 |
-| 7 | 版本 + PR | 完成 | check_roles accept |  | PR #77 已创建并由用户合并（merge 14dc426） |
-| 8 | 发布正式系统 | 完成 | main-ci |  | main CI success；无生产部署 |
-| 9 | 清理 + 记录 | 完成 | cleanup |  | 清理完成：tmp 53→0、分支删除、#75/#76 关闭 |
+| 1 | 需求分析 | 完成 | check_spec draft |  | Discovery 3 轮 + 立项 + 分析页 + 契约 draft 绿 |
+| 2 | spec 契约 + 签约 | 完成 | check_roles sign |  | J1 v2 PASS + 用户严格「签约」+ spec 已提交 |
+| 3 | 编码 + 自检 | 完成 | check_roles start |  | 前端开发实现 C1-C8/C14/C15 + 后端开发实现 C9-C13/C16/C17；主脑未写实现 |
+| 4 | 测试两支柱 | 完成 | check_roles verify |  | 全量 287/0/0/1 + 新增 18/18；真实 Playwright 未降级 |
+| 5 | 契约核销 | 完成 | check_spec verify |  | 核销 17/17；J3/安全/监察全 PASS |
+| 6 | 用户验收 | 完成 | check_spec accept |  | 用户 2026-12-11T08:47:30 严格「验收」；J4 PASS |
+| 7 | 版本 + PR | 完成 | check_roles accept |  | 版本 6.3.0 + PR #80 已创建（CI pass），等待用户合并 |
+| 8 | 发布正式系统 | 未开始 |  |  |  |
+| 9 | 清理 + 记录 | 未开始 |  |  |  |
 
 ## 任务树（权重 1）
-- 需求澄清 · 权重 1 · 100% · 完成（二级：check_spec draft）
-- spec 契约 + 签约 · 权重 1 · 100% · 完成（二级：check_spec spec）
+- 需求分析 · 权重 1 · 100% · 完成（二级：check_spec draft）
+- spec 契约 + 签约 · 权重 1 · 100% · 完成（二级：check_roles sign）
 - 编码 + 自检 · 权重 1 · 100% · 完成（二级：check_roles start）
-- 测试两支柱 · 权重 1 · 100% · 完成（二级：test-report）
+- 测试两支柱 · 权重 1 · 100% · 完成（二级：check_roles verify）
 - 契约核销 · 权重 1 · 100% · 完成（二级：check_spec verify）
 - 用户验收 · 权重 1 · 100% · 完成（二级：check_spec accept）
 - 版本 + PR · 权重 1 · 100% · 完成（二级：check_roles accept）
-- 发布正式系统 · 权重 1 · 100% · 完成（二级：main-ci）
-- 清理 + 记录 · 权重 1 · 100% · 完成（二级：cleanup）
+- 发布正式系统 · 权重 1 · 0% · 未开始
+- 清理 + 记录 · 权重 1 · 0% · 未开始
 
 ## 定时摘要
 | 窗口 | 门禁 | 决策 | 最近 3 条 |
 |---|---|---|---|
-| 最近 15m | 4 | 1 | cleanup · check_roles · v6.2.1 是否验收 |
-| 最近 1h | 7 | 1 | cleanup · check_roles · v6.2.1 是否验收 |
+| 最近 15m | 1 | 0 | pr-ci |
+| 最近 1h | 2 | 1 | check_spec · pr-ci · v6.3.0 是否验收 |
 
-分段进度：完成 9 / 进行 0 / 待开始 0 / 阻塞 0
+分段进度：完成 7 / 进行 0 / 待开始 2 / 阻塞 0
 
 ## 决策台账
 | 编号 | 步 | 问题 | 选择 | 由谁 | 讨论 | 依据 |
@@ -98,6 +98,8 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PENDING）｜ 已用： ｜ 下一
 | D-052 | 1 | 流程修复轮是否立项（#75/#76） | 立项（2026-12-10T11:57，strip 后严格等于「立项」） | 我拍的板 | — | docs/reviews/2026-12-10-r2-discovery.md |
 | D-053 | 2 | v6.2.1 流程护栏是否签约 | 签约（2026-12-10T12:14，strip 后严格等于「签约」） | 我拍的板 | — | docs/specs/2026-12-10-v6.2.1-process-guardrails.md |
 | D-054 | 6 | v6.2.1 是否验收 | 验收（2026-12-10T13:2x，strip 后严格等于「验收」） | 我拍的板 | — | docs/reviews/r2/2026-12-10-v6.2.1-test-report.md |
+| D-055 | 2 | v6.3.0 契约是否定稿（草稿复核） | 准确（2026-12-10T15:59，用户确认「准确」） | 我拍的板 | — | docs/specs/2026-12-10-v6.3.0-board-discovery.md |
+| D-056 | 6 | v6.3.0 是否验收 | 验收（2026-12-11T08:47:30，strip 后严格等于「验收」） | 我拍的板 | — | docs/reviews/r3/2026-12-10-v6.3.0-test-report.md |
 
 ## 门禁留痕
 | 检查 | 阶段 | 步 | 退出码 | 结果 | 时间 | 日志 |
@@ -232,6 +234,13 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PENDING）｜ 已用： ｜ 下一
 | main-ci | step8 | 8 | 0 | PASS | 2026-12-10T13:38:01+08:00 | docs/reviews/r2/2026-12-10-gate-step8-main-ci.log |
 | cleanup | step9 | 9 | 0 | PASS | 2026-12-10T13:38:04+08:00 | docs/reviews/r2/2026-12-10-gate-step9-cleanup.log |
 | check_roles | step7-accept | 7 | 0 | PASS | 2026-12-10T13:38:31+08:00 | docs/reviews/r2/2026-12-10-gate-step7-roles-accept.log |
+| check_spec | step1-draft | 1 | 0 | PASS | 2026-12-10T15:59:00+08:00 | docs/reviews/r3/2026-12-10-gate-step1-draft.log |
+| check_roles | step2-sign | 2 | 0 | PASS | 2026-12-10T16:13:00+08:00 | docs/reviews/r3/2026-12-10-gate-step2-sign.log |
+| check_roles | step3-start | 3 | 0 | PASS | 2026-12-10T16:17:30+08:00 | docs/reviews/r3/2026-12-10-gate-step3-start.log |
+| check_roles | step5-verify | 4 | 0 | PASS | 2026-12-10T17:15:50+08:00 | docs/reviews/r3/2026-12-10-gate-step5-roles-verify.log |
+| check_spec | step5-verify | 5 | 0 | PASS | 2026-12-10T17:21:00+08:00 | docs/reviews/r3/2026-12-10-gate-step5-spec-verify.log |
+| check_spec | step6-accept | 6 | 0 | PASS | 2026-12-11T08:52:00+08:00 | docs/reviews/r3/2026-12-10-gate-step6-accept.log |
+| pr-ci | step7 | 7 | 0 | PASS | 2026-12-11T09:24:00+08:00 | docs/reviews/r3/2026-12-10-pr-ci.log |
 
 ## 测试
 - 2026-12-08T13:22:49+08:00 条款 C1-C13：用例 14，通过 14，失败 0，跳过 0
@@ -245,6 +254,7 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PENDING）｜ 已用： ｜ 下一
 - 2026-12-09T14:43:36+08:00 条款 C1/C2/C3/C4/C5/C6/C7/C8/C9：用例 15，通过 14，失败 1，跳过 0
 - 2026-12-09T14:49:33+08:00 条款 C1/C2/C3/C4/C5/C6/C7/C8/C9：用例 15，通过 15，失败 0，跳过 0
 - 2026-12-10T13:15:43+08:00 条款 C1/C2/C3/C4/C5/C6：用例 6，通过 6，失败 0，跳过 0
+- 2026-12-10T18:24:00+08:00 条款 C1/C2/C3/C4/C5/C6/C7/C8/C9/C10/C11/C12/C13/C14/C15/C16/C17：用例 19，通过 19，失败 0，跳过 0
 
 ## 待办与阻塞
 - [待办] B-1（P2）把 /ship-it 拆成 skill 集合（插件化管理）
@@ -285,8 +295,8 @@ Step 9 清理 + 记录 ｜ 门禁：cleanup（PENDING）｜ 已用： ｜ 下一
 - [已完成] B-30 已回填 issue 并跟进（#51-#55，见 docs/backlog.md）
 - [已完成] B-31 已回填 issue 并跟进（#51-#55，见 docs/backlog.md）
 - [已完成] B-32 已回填 issue 并跟进（#51-#55，见 docs/backlog.md）
-- [已完成] B-33 null
-- [已完成] B-34 null
-- [已完成] B-35 null
-- [已完成] B-36 null
-- [已完成] B-37 null
+- [已完成] B-33 交付物展示方式：每一步要看哪些产出物（看板 BOARD.html / 分析页 / spec / 测试报告 / 核销表 / PR 四块）
+- [已完成] B-34 文档重构边界：只新增地图/索引/归档/模板，还是允许移动现有文件与目录
+- [已完成] B-35 新 skill 产出物形态：审计报告 + 机器清单，是否附带可执行迁移脚本
+- [已完成] B-36 团队模式角色范围：全角色（监察员/裁判员/代码安全员/测试员）还是精简为只读审查 + 测试
+- [已完成] B-37 验收方式：A1–A10 逐条人工核对，还是机器校验为主 + 人工抽检

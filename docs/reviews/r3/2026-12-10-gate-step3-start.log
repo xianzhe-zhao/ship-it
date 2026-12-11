@@ -1,0 +1,12 @@
+date   : 2026-12-10
+stage  : start
+reviews: D:\project\ship-it\docs\reviews\r3
+spec   : D:\project\ship-it\docs\specs\2026-12-10-v6.3.0-board-discovery.md
+报告   : 2026-12-10-referee-start.md、2026-12-10-security-start.md、2026-12-10-auditor-start.md、2026-12-10-auditor-patrol.md
+  - 2026-12-10-referee-start.md        PASS 证据 0
+  - 2026-12-10-security-start.md       PASS 证据 0
+  - 2026-12-10-auditor-start.md        PASS 证据 0
+  - 2026-12-10-auditor-patrol.md       PASS 证据 0
+WARN   : first-write 标记：path=ship-it/board/gen-board.mjs first_write_at=2026-12-10T16:17:07+08:00
+WARN   : 第一个实现提交：d3fc18269fe5（2026-12-10T16:15:15+08:00）
+结果   : PASS（0 错误 / 2 警告）
