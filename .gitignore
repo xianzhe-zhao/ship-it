@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# 构建产物
+dist/
+*.skill
+
+# 临时文件
+.tmp/
+tmp/
+
+# 工作区（worktree）一律建在项目根内，见 AGENTS.md §二.6
+.claude/worktrees/
+
+# DSH 运行时记忆库（v5.5.0 C3：不入库；本地保留，历史归档见 knowledge-base 40-Archive/ship-it/）
+.dsh-project-memory/
