@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "root": ".",
+  "generated_at": "YYYY-MM-DDTHH:MM:SS+08:00",
+  "docs": [
+    {
+      "id": "docs-readme",
+      "path": "docs/README.md",
+      "bytes": 0,
+      "lines": 0,
+      "headings": [],
+      "frontmatter": {},
+      "links": [],
+      "inbound": 0,
+      "orphan": false,
+      "sha256": "",
+      "mtime": ""
+    }
+  ],
+  "duplicates": [],
+  "warnings": []
+}

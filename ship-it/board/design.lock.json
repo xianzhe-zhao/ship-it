@@ -1,0 +1,6 @@
+{
+    "board_css_sha256":  "6ab2fe5f17f82114d18f41bdefb0eb8325917796340a5e1480cf51579be21621",
+    "design_version":  1,
+    "note":  "改 board.css 后更新本文件 hash（design_version +1）；默认只提示，--strict-style 才判红",
+    "theme":  "Ant Design"
+}

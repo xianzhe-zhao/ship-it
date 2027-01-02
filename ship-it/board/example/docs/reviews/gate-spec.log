@@ -1,0 +1,3 @@
+check_spec --stage spec
+退出码：0
+结论：签约块 + 三问 通过

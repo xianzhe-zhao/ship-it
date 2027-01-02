@@ -1,0 +1,4 @@
+# 统一换行，避免 Windows 上把 .sh 写成 CRLF 导致 Linux 端执行失败
+* text=auto eol=lf
+# 看板 ledger 只追加：多分支合并时用 union 驱动，两边的追加都保留（v8.0.2 C1）
+docs/board/ledger.jsonl merge=union
